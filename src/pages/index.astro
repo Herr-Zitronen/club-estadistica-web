@@ -100,15 +100,22 @@ const secciones = [
   const relieve = portada?.querySelector<HTMLElement>('[data-relieve]');
   if (portada && relieve) luz(relieve, portada);
 
-  // La historia se prepara al acercarse: al abrir la página no hay nada que calcular.
+  // La historia se prepara con la página ya cargada y en reposo, no en pleno desplazamiento. Si alguien llega
+  // antes a ella, al acercarse.
   const pista = document.querySelector<HTMLElement>('[data-escena]');
   if (pista) {
-    const cerca = new IntersectionObserver(([e]) => {
-      if (!e?.isIntersecting) return;
+    let hecha = false;
+    const preparar = () => {
+      if (hecha) return;
+      hecha = true;
       cerca.disconnect();
       iniciarEscena(pista).catch((error) => { document.documentElement.classList.remove('escena-viva'); console.error(error); });
-    }, { rootMargin: '100% 0px' });
+    };
+    const cerca = new IntersectionObserver(([e]) => { if (e?.isIntersecting) preparar(); }, { rootMargin: '100% 0px' });
     cerca.observe(pista);
+    const enReposo = () => setTimeout(preparar, 300);
+    if (document.readyState === 'complete') enReposo();
+    else addEventListener('load', enReposo, { once: true });
   }
 </script>
 <style>

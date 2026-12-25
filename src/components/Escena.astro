@@ -47,8 +47,8 @@ import { GUION_ESCENA } from '../lib/escena-arranque.mjs';
   .es-dentro{font-size:1rem;line-height:1.5;min-height:3em;margin-top:12px;max-width:22em}
   .es-tamanos{display:none}
 
-  /* Alto de la pantalla menos la barra, y 170svh de recorrido: src/lib/escena.ts lo reparte. */
-  :global(.escena-viva) .es-pista{--alto:calc(max(100svh,500px) - 3.5rem);height:calc(var(--alto) + 170svh)}
+  /* Alto de la pantalla menos la barra, y 200svh de recorrido: src/lib/escena/guion.mjs lo reparte. */
+  :global(.escena-viva) .es-pista{--alto:calc(max(100svh,500px) - 3.5rem);height:calc(var(--alto) + 200svh)}
   :global(.escena-viva) .es-marco{position:sticky;top:3.5rem;height:var(--alto)}
   :global(.escena-viva) .es-puntos{position:absolute;inset:0;height:100%}
   :global(.escena-viva) .es-n{position:absolute;inset:0;padding-block:0}

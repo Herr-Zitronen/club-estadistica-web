@@ -84,3 +84,22 @@ test('las flechas cambian de persona en el directorio', async ({ page }) => {
   await page.keyboard.press('ArrowUp');
   await elegida(0);
 });
+
+// Safari 26 parece teñir sus barras con el fondo de lo que está fijo junto a los bordes. Esto solo vigila esa
+// condición: el tinte en sí no se ve en ningún navegador de pruebas y se comprueba en un iPhone.
+test('nada fijo con fondo oscuro queda junto a los bordes de la pantalla', async ({ page }) => {
+  await page.goto('/');
+  const revisar = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('body *')].filter((e) => {
+    const s = getComputedStyle(e), r = e.getBoundingClientRect();
+    if ((s.position !== 'fixed' && s.position !== 'sticky') || s.visibility === 'hidden' || r.height === 0) return false;
+    const [rojo = 0, verde = 0, azul = 0, alfa = 1] = (s.backgroundColor.match(/[\d.]+/g) ?? []).map(Number);
+    const oscuro = alfa > 0 && 0.2126 * rojo + 0.7152 * verde + 0.0722 * azul < 128;
+    return oscuro && (r.top < 80 && r.bottom > 0 || r.bottom > innerHeight - 80 && r.top < innerHeight);
+  }).map((e) => e.className));
+  const fin = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  const paradas = Array.from({ length: Math.ceil(fin / 300) + 1 }, (_, i) => Math.min(fin, i * 300));
+  for (const y of [...paradas, ...paradas.toReversed()]) {
+    await irA(page, y);
+    expect(await revisar(), `en ${y} px`).toEqual([]);
+  }
+});
