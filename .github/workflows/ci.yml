@@ -1,5 +1,5 @@
-# Comprueba la web. No despliega: de eso se encarga Cloudflare Pages al recibir el cambio.
-# Un fallo de peso en un cambio del editor avisa por correo, pero no impide que se publique.
+# Comprueba la web en cada PR y, al llegar a main, actualiza la vista previa (contenido de ejemplo).
+# La publicación oficial no sale de aquí: está en docs/DESPLIEGUE.md.
 name: CI
 
 on:
@@ -9,7 +9,8 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # En main no se corta: podría dejar un despliegue a medias.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
@@ -32,7 +33,7 @@ jobs:
   # Con datos inventados y completos: así se prueban fechas, fotos, proyectos y el modo de publicación
   # aunque el contenido real todavía tenga marcadores.
   navegador:
-    name: Playwright, axe y Lighthouse
+    name: Playwright y axe
     needs: contenido
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -49,15 +50,61 @@ jobs:
       - run: npm run test:dist
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
-      - name: Lighthouse
-        run: npx --yes @lhci/cli@0.15.1 autorun
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: informes
           path: |
             playwright-report
             test-results
-            .lighthouseci/informes
+          retention-days: 14
+
+  # Informa y no bloquea: las cifras varían en máquinas compartidas y sin tarjeta gráfica.
+  lighthouse:
+    name: Lighthouse (informativo)
+    needs: contenido
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    env:
+      CONTENIDO: prueba
+      PUBLICAR: '1'
+      SITE_URL: https://ejemplo.test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .node-version, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npx --yes @lhci/cli@0.15.1 autorun
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: lighthouse
+          path: .lighthouseci/informes
           include-hidden-files: true
           retention-days: 14
+
+  desplegar:
+    name: Vista previa en Cloudflare Pages
+    needs: [contenido, navegador]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CONTENIDO: muestra
+      SITE_URL: https://club-estadistica-avance.pages.dev
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .node-version, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:dist
+      - name: Subir a Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" -a -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Faltan los secretos de Cloudflare (docs/DESPLIEGUE.md)."; exit 1; }
+          npx --yes wrangler@4.177.0 pages deploy dist --project-name club-estadistica-avance --branch main

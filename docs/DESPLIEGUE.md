@@ -1,22 +1,14 @@
 # Poner la web en línea
 
-> **Solo se ha probado con una cuenta real la vista previa (subida a mano); la publicación oficial de esta guía, no.** Los pasos marcados **[sin probar]** salen de la documentación oficial, consultada el 24-12-2026. Los nombres de los botones pueden variar. Lo que sí se comprobó en la laptop se indica como tal.
+> **La publicación oficial de esta guía no se ha probado con cuentas reales.** Los pasos marcados **[sin probar]** salen de la documentación oficial, consultada el 24-12-2026. Los nombres de los botones pueden variar. Lo que sí se comprobó en la laptop se indica como tal.
 
-## Vista previa en línea (hecha el 25-12-2026)
+## Vista previa en línea
 
 https://club-estadistica-avance.pages.dev
 
-- Proyecto de Cloudflare **Pages** `club-estadistica-avance`, en la cuenta personal de Joel, subido a mano (sin GitHub).
-- Contenido de `muestra/contenido`: todo rotulado como ejemplo, sin datos de personas. Con `noindex`; la abre quien tenga el enlace.
-- **Comprobado en línea:** las páginas responden 200, una inexistente 404, llegan las cabeceras de `_headers`, sin errores en consola y la historia arranca.
-- No se actualiza sola. Para subir cambios, en PowerShell:
-
-```powershell
-$env:SITE_URL='https://club-estadistica-avance.pages.dev'; $env:CONTENIDO='muestra'
-npm run build
-npx wrangler@4 pages deploy dist --project-name club-estadistica-avance --branch main
-Remove-Item Env:SITE_URL, Env:CONTENIDO
-```
+- Proyecto de Cloudflare **Pages** `club-estadistica-avance`, con el contenido de `muestra/contenido`: todo rotulado como ejemplo, sin datos de personas. Con `noindex`; la abre quien tenga el enlace.
+- **Se actualiza sola:** cada push a `main` pasa las pruebas en GitHub Actions y, si salen bien, el trabajo `desplegar` de `.github/workflows/ci.yml` sube la web. Lighthouse informa, pero no bloquea.
+- Necesita dos secretos en el repositorio: `CLOUDFLARE_API_TOKEN` (permiso *Cloudflare Pages: Edit*) y `CLOUDFLARE_ACCOUNT_ID`. Se guardan con `gh secret set NOMBRE`, que pide el valor sin mostrarlo.
 
 La versión oficial seguirá los pasos de abajo, con una cuenta del club. Las secciones 2 a 5 siguen sin probar.
 
@@ -24,7 +16,7 @@ La versión oficial seguirá los pasos de abajo, con una cuenta del club. Las se
 
 - Un correo del club que se herede, y no uno personal. Todas las cuentas se crean con él.
 - Verificación en dos pasos y dos personas con acceso a cada cuenta. El docente guarda los códigos de recuperación.
-- Decidir si el repositorio será privado. Lo recomiendo: contiene nombres y fotos, y su historial no olvida.
+- **El repositorio es público: no subir ningún nombre ni foto sin el permiso previo de la persona.** `consentimiento: false` impide publicar la web, pero el dato queda a la vista en el repositorio y en su historial, y Pages CMS guarda directamente en `main`. Antes de cargar datos reales, decidir si pasa a privado.
 
 ## Cómo decide la web si se publica
 
@@ -46,12 +38,13 @@ $env:CONTENIDO = 'prueba'; npm run dev
 
 La política de seguridad no actúa con `npm run dev`. Para verla hay que construir y usar `npm run preview`.
 
-## 1. GitHub [sin probar]
+## 1. GitHub
 
-1. Crear una organización del club y, dentro, un repositorio vacío.
-2. Antes del primer push, decidir con qué correo quedan firmados los commits: el historial actual usa uno personal, y GitHub ofrece uno que no lo muestra.
-3. Subir el proyecto y fusionarlo en `main`.
-4. En la pestaña Actions, esperar a que la CI termine en verde. Playwright y Lighthouse solo se ejecutan ahí.
+El código ya está en GitHub, en una cuenta personal. Para la versión oficial:
+
+1. Crear una organización del club y transferirle el repositorio **[sin probar]**.
+2. Volver a guardar los secretos si la transferencia no los conserva.
+3. Los cambios de código entran por PR, con la CI en verde.
 
 ## 2. Cloudflare Pages [sin probar]
 
