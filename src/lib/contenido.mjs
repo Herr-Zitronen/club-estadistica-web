@@ -2,10 +2,9 @@
 // Hay dos niveles, y solo se publica si ambos están vacíos:
 //   errores  → un dato mal escrito o que falta. Se corrige.
 //   bloqueos → está bien escrito, pero pendiente: marcadores [ ] y consentimientos.
-import { esFechaValida, esHoraValida } from './eventos.mjs';
+import { esFechaValida, esHoraValida } from './fechas.mjs';
 
 const TIPOS_INTEGRANTE = ['directiva', 'docente'];
-const MODALIDADES = ['presencial', 'en línea', 'híbrida'];
 
 // ---------- Marcadores ----------
 
@@ -32,8 +31,7 @@ const conMarcador = (v) => typeof v === 'string' && marcadoresEnTexto(v).length 
 
 const ETIQUETAS = {
   institucion: 'institución', descripcion: 'descripción', direccionWeb: 'dirección web', area: 'área',
-  titulo: 'título', fechaFin: 'fecha de fin', horaFin: 'hora de fin', inscripcion: 'enlace de inscripción',
-  limiteInscripcion: 'límite de inscripción', quienes: 'quiénes', actualizado: 'fecha de actualización', alt: 'texto alternativo', imagenCompartir: 'imagen para compartir',
+  titulo: 'título', metodo: 'método', reunion: 'reunión', quienes: 'quiénes', actualizado: 'fecha de actualización', alt: 'texto alternativo', imagenCompartir: 'imagen para compartir',
 };
 const etiqueta = (paso) => (typeof paso === 'number' ? `${paso + 1}.º` : ETIQUETAS[paso] ?? paso);
 const escribirRuta = (ruta) => ruta.map(etiqueta).join(' › ');
@@ -145,33 +143,14 @@ const integrante = objeto({
   area: [texto(60), 'opcional'],
 });
 
-const evento = objeto({
-  id: [identificador, 'obligatorio'],
-  titulo: [texto(100), 'obligatorio'],
-  resumen: [texto(160), 'obligatorio'],
-  cancelado: [siONo, 'opcional'],
+// Sin fecha es válido y publicable: la web dirá que está por confirmar.
+const reunion = objeto({
+  titulo: [texto(100), 'opcional'],
   fecha: [fecha, 'opcional'],
-  fechaFin: [fecha, 'opcional'],
   hora: [hora, 'opcional'],
-  horaFin: [hora, 'opcional'],
   lugar: [texto(120), 'opcional'],
-  modalidad: [opcion(MODALIDADES), 'opcional'],
-  descripcion: [texto(), 'opcional'],
-  requisitos: [texto(240), 'opcional'],
-  inscripcion: [enlaceWeb, 'opcional'],
-  limiteInscripcion: [fecha, 'opcional'],
-  programa: [listaConFilasVacias(objeto({ hora: [hora, 'opcional'], titulo: [texto(100), 'obligatorio'], detalle: [texto(240), 'opcional'] })), 'opcional'],
-}, (e, ruta, anotar) => {
-  if (vacio(e.fecha)) {
-    for (const campo of ['fechaFin', 'hora']) if (!vacio(e[campo])) anotar([...ruta, campo], 'no se puede usar sin una fecha. Añade la fecha o deja este campo vacío.');
-  }
-  if (vacio(e.hora) && !vacio(e.horaFin)) anotar([...ruta, 'horaFin'], 'no se puede usar sin una hora de inicio.');
-  if (esFechaValida(e.fecha)) {
-    if (esFechaValida(e.fechaFin) && e.fechaFin < e.fecha) anotar([...ruta, 'fechaFin'], 'es anterior a la fecha de inicio.');
-    if (esFechaValida(e.limiteInscripcion) && e.limiteInscripcion > (esFechaValida(e.fechaFin) ? e.fechaFin : e.fecha)) anotar([...ruta, 'limiteInscripcion'], 'es posterior al evento.');
-  }
-  const mismoDia = vacio(e.fechaFin) || e.fechaFin === e.fecha;
-  if (mismoDia && esHoraValida(e.hora) && esHoraValida(e.horaFin) && e.horaFin <= e.hora) anotar([...ruta, 'horaFin'], 'debe ser posterior a la hora de inicio. Si termina otro día, añade la fecha de fin.');
+}, (r, ruta, anotar) => {
+  if (vacio(r.fecha) && !vacio(r.hora)) anotar([...ruta, 'hora'], 'no se puede usar sin una fecha. Añade la fecha o deja este campo vacío.');
 });
 
 const actividad = objeto({
@@ -199,6 +178,12 @@ const proyecto = objeto({
   titulo: [texto(100), 'obligatorio'],
   resumen: [texto(240), 'obligatorio'],
   periodo: [texto(40), 'obligatorio'],
+  pregunta: [texto(240), 'obligatorio'],
+  datos: [texto(600), 'obligatorio'],
+  metodo: [texto(600), 'obligatorio'],
+  resultado: [texto(600), 'obligatorio'],
+  // Puede quedar vacía: un proyecto se publica aunque sus autores no quieran aparecer.
+  autores: [listaConFilasVacias(texto(80)), 'opcional'],
   figura: [figura, 'obligatorio'],
   enlace: [enlaceWeb, 'opcional'],
 });
@@ -210,6 +195,17 @@ const sinRepetir = (repetido) => (elementos, ruta, anotar) => {
     if (vistos.has(e.id)) anotar([...ruta, i, 'id'], repetido(e.id));
     vistos.add(e.id);
   });
+};
+
+const filas = (v) => (Array.isArray(v) ? v : []);
+const autoresSinPermiso = (integrantes) => (proyectos) => {
+  if (integrantes === undefined) return [];
+  const conPermiso = new Set(filas(integrantes).filter((p) => p?.consentimiento === true && typeof p.nombre === 'string').map((p) => p.nombre.trim()));
+  // Un marcador ya bloquea por sí mismo.
+  return filas(proyectos).flatMap((p, i) => filas(p?.autores).flatMap((autor, j) => (
+    typeof autor === 'string' && autor.trim() && !conMarcador(autor) && !conPermiso.has(autor.trim())
+      ? [{ ruta: escribirRuta(['proyectos', i, 'autores', j]), mensaje: `«${autor}» no está en el equipo con su permiso confirmado. Escribe el nombre igual que en Equipo o quítalo de los autores.` }]
+      : [])));
 };
 
 // ---------- Resultado ----------
@@ -231,20 +227,21 @@ const sinConsentimiento = (personas) => (Array.isArray(personas) ? personas : []
 
 export const validarSitio = (v) => validar(sitio, v, 'sitio');
 export const validarIntegrantes = (v) => validar(lista(integrante), v, 'integrantes', sinConsentimiento);
-export const validarEventos = (v) => validar(lista(evento, sinRepetir((id) => `ya lo usa otro evento: «${id}». Dos páginas no pueden tener la misma dirección.`)), v, 'eventos');
-export const validarProyectos = (v) => validar(lista(proyecto, sinRepetir((id) => `ya lo usa otro proyecto: «${id}». Cada uno necesita el suyo.`)), v, 'proyectos');
+export const validarReunion = (v) => validar(reunion, v, 'reunion');
+/** Con `integrantes` comprueba además que cada autor esté en esa lista y haya dado su permiso. */
+export const validarProyectos = (v, integrantes) => validar(lista(proyecto, sinRepetir((id) => `ya lo usa otro proyecto: «${id}». Cada uno necesita el suyo.`)), v, 'proyectos', autoresSinPermiso(integrantes));
 export const validarActividades = (v) => validar(lista(actividad), v, 'actividades');
 export const validarPrivacidad = (v) => validar(privacidad, v, 'privacidad');
 
-/** Valida todo el contenido: { sitio, integrantes, eventos, actividades, privacidad, proyectos }. */
+/** Valida todo el contenido: { sitio, integrantes, reunion, actividades, privacidad, proyectos }. */
 export function validarContenido(contenido) {
   const partes = [
     validarSitio(contenido.sitio),
     validarIntegrantes(contenido.integrantes),
-    validarEventos(contenido.eventos),
+    validarReunion(contenido.reunion),
     validarActividades(contenido.actividades),
     validarPrivacidad(contenido.privacidad),
-    validarProyectos(contenido.proyectos),
+    validarProyectos(contenido.proyectos, contenido.integrantes ?? []),
   ];
   const errores = partes.flatMap((p) => p.errores);
   const bloqueos = partes.flatMap((p) => p.bloqueos);

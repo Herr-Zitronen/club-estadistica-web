@@ -51,12 +51,11 @@ La política de seguridad no actúa con `npm run dev`. Para verla hay que constr
 5. Proteger las vistas previas con Cloudflare Access. `noindex` solo se lo pide a los buscadores: cualquiera con el enlace vería a personas que aún no han dado su permiso.
 6. Activar un aviso por correo cuando falle una construcción. Sin él, quien edita no sabrá que su cambio no salió.
 
-Los pesos no están en el comando de construcción a propósito: un evento más podría pasar el límite, y quien edita no sabría arreglarlo. Los vigila la CI.
+Los pesos no están en el comando de construcción a propósito: un proyecto más podría pasar el límite, y quien edita no sabría arreglarlo. Los vigila la CI.
 
 Después del primer despliegue, comprobar:
 
 - [ ] Una dirección inventada devuelve el código 404 y muestra la página propia.
-- [ ] Un archivo `.ics` se abre en el calendario del iPhone y de Android.
 - [ ] Las cabeceras de `public/_headers` llegan, y las de `/_astro/` incluyen la caché de un año.
 - [ ] La consola del navegador no muestra bloqueos de la política de seguridad.
 
@@ -68,7 +67,7 @@ Si Cloudflare añade un script propio, como su analítica, la política lo bloqu
 2. Abrir el proyecto. La configuración está en `.pages.yml`.
 3. En Collaborators, invitar por correo a quienes editarán. No necesitan cuenta de GitHub.
 4. Hacer una prueba completa antes de entregarlo:
-   - [ ] Editar un evento, dejar campos vacíos, guardar y confirmar que la web se construye.
+   - [ ] Editar la próxima reunión, dejar campos vacíos, guardar y confirmar que la web se construye.
    - [ ] Subir una foto desde un celular y confirmar que se ve.
    - [ ] Revisar en GitHub que el cambio no borró otros campos.
 
@@ -80,15 +79,13 @@ El orden importa: si el registro se crea antes que el dominio en Pages, la web d
 
 1. Con un despliegue de producción ya hecho, en el proyecto: Custom domains → Set up a custom domain, y escribir el subdominio.
 2. Pedir a la institución un registro **CNAME** del subdominio hacia `<proyecto>.pages.dev`. Si su dominio tiene registros CAA, deben permitir las autoridades que indica Cloudflare: `letsencrypt.org`, `pki.goog` y `ssl.com`.
-3. Cuando esté activo, cambiar `SITE_URL` a la dirección nueva y volver a construir. Con eso se actualizan las direcciones canónicas, el mapa del sitio y los calendarios.
+3. Cuando esté activo, cambiar `SITE_URL` a la dirección nueva y volver a construir. Con eso se actualizan las direcciones canónicas y el mapa del sitio.
 4. Cambiar también la dirección en «Datos del club», que es informativa.
 5. Redirigir la dirección `pages.dev` a la nueva con Bulk Redirects.
 
-Los eventos conservan su identificador de calendario aunque cambie el dominio.
-
 ## 5. Reconstrucción semanal (opcional, apagada)
 
-La web oculta sola los eventos pasados en el navegador. Reconstruirla solo pone al día a los buscadores y a quien navega sin JavaScript. Para encenderla **[sin probar]**:
+La web oculta sola la reunión pasada en el navegador. Reconstruirla solo pone al día a los buscadores y a quien navega sin JavaScript. Para encenderla **[sin probar]**:
 
 1. En Cloudflare Pages, crear un deploy hook de la rama `main`.
 2. En GitHub, guardar su dirección como el secreto `CLOUDFLARE_DEPLOY_HOOK`. Es una llave: no se comparte.
@@ -107,6 +104,6 @@ La web oculta sola los eventos pasados en el navegador. Reconstruirla solo pone 
 
 ## Si algo sale mal
 
-- **La construcción falla:** el registro de Cloudflare enumera cada dato con su ubicación, como `eventos › 2.º › hora`. La versión anterior sigue en línea.
+- **La construcción falla:** el registro de Cloudflare enumera cada dato con su ubicación, como `proyectos › 2.º › resultado`. La versión anterior sigue en línea.
 - **Salió algo incorrecto:** en Deployments, volver a la última versión buena **[sin probar]** y después corregir el contenido. Si no, el siguiente cambio lo publicará otra vez.
 - **Hay que irse de Cloudflare:** `dist/` funciona en cualquier alojamiento de archivos. Solo habría que trasladar las cabeceras de `public/_headers`.

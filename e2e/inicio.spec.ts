@@ -12,12 +12,12 @@ test('la barra aparece tras la portada, se queda al bajar y su índice se maneja
   const indice = page.getByRole('navigation', { name: 'Índice de Inicio' });
   await expect(barra).toBeHidden();
 
-  const equipo = await arribaDe(page, '#equipo');
-  await irA(page, equipo);
+  const proyectos = await arribaDe(page, '#proyectos');
+  await irA(page, proyectos);
   await expect(barra).toBeInViewport();
-  await irA(page, equipo + 300);
+  await irA(page, proyectos + 300);
   await expect(barra).toBeInViewport();
-  await expect(boton).toContainText('Equipo');
+  await expect(boton).toContainText('Proyectos');
 
   await boton.focus();
   await page.keyboard.press('Enter');
@@ -35,17 +35,17 @@ test('el índice lleva a una sección, y «atrás» devuelve al mismo punto', as
   const barra = page.locator('[data-barra]');
   await barra.locator('summary').click();
   const antes = await posicion(page);
-  await barra.locator('a[href="#equipo"]').click();
-  await expect(page).toHaveURL(/#equipo$/);
+  await barra.locator('a[href="#el-club"]').click();
+  await expect(page).toHaveURL(/#el-club$/);
   // Se admite el hueco que deja la barra.
-  await expect.poll(() => page.locator('#equipo').evaluate((e) => Math.abs(e.getBoundingClientRect().top))).toBeLessThanOrEqual(120);
+  await expect.poll(() => page.locator('#el-club').evaluate((e) => Math.abs(e.getBoundingClientRect().top))).toBeLessThanOrEqual(120);
   await page.goBack();
   await expect.poll(lejosDe(page, antes)).toBeLessThanOrEqual(100);
 });
 
 test('recargar a mitad de la página conserva la posición', async ({ page }) => {
   await page.goto('/');
-  await irA(page, (await arribaDe(page, '#equipo')) + 100);
+  await irA(page, (await arribaDe(page, '#el-club')) + 100);
   // El navegador guarda la posición un momento después de desplazarse.
   await page.waitForTimeout(600);
   const antes = await posicion(page);
@@ -70,7 +70,7 @@ test('con movimiento reducido se ven los tres márgenes', async ({ page }) => {
 });
 
 test('las flechas cambian de persona en el directorio', async ({ page }) => {
-  await page.goto('/equipo/');
+  await page.goto('/el-club/');
   const personas = page.locator('[data-directorio] button[aria-expanded]');
   await expect(personas).toHaveCount(3);
   const elegida = async (i: number) => {

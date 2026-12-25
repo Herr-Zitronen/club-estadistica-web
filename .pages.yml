@@ -20,110 +20,33 @@ settings:
       rename: "contenido: renombrar {filename}"
 
 content:
-  - name: eventos
-    label: Eventos
+  - name: reunion
+    label: Próxima reunión
     type: file
-    path: contenido/eventos.json
-    list: true
+    path: contenido/reunion.json
     operations: { create: false, delete: false }
     fields:
       - name: titulo
-        label: Nombre del evento
+        label: Título
+        description: "Opcional. Por ejemplo: Taller de muestreo."
         type: string
-        required: true
         options: { maxlength: 100 }
-      - name: id
-        label: Dirección de la página
-        description: "Solo minúsculas sin tildes, números y guiones. Por ejemplo: taller-de-muestreo. No la cambies después de publicar, porque se rompen los enlaces compartidos."
-        type: string
-        required: true
-        pattern:
-          regex: '^(\[.*\]|[a-z0-9]+(-[a-z0-9]+)*)$'
-          message: "Usa solo minúsculas sin tildes, números y guiones."
-      - name: resumen
-        label: Resumen
-        description: "Qué se hará, en una frase. Máximo 160 caracteres."
-        type: text
-        required: true
-        options: { maxlength: 160 }
-      - name: cancelado
-        label: "¿Se canceló?"
-        description: "Actívalo en lugar de borrar el evento: quien guardó el enlace verá que se canceló."
-        type: boolean
       - name: fecha
         label: Fecha
-        description: "Déjala vacía si aún no se sabe: saldrá como «por confirmar»."
-        type: date
-        options: { format: yyyy-MM-dd }
-      - name: fechaFin
-        label: Último día
-        description: "Solo si dura más de un día."
+        description: "Déjala vacía si aún no se sabe: la web dirá que está por confirmar. Cuando pase, lo dirá sola."
         type: date
         options: { format: yyyy-MM-dd }
       - name: hora
-        label: Hora de inicio
-        description: "Hora de Ecuador, de 24 horas. Por ejemplo: 18:30."
+        label: Hora
+        description: "Hora de Ecuador, de 24 horas. Por ejemplo: 18:30. Necesita la fecha."
         type: string
         pattern:
           regex: '^(|\[.*\]|([01]\d|2[0-3]):[0-5]\d)$'
           message: "Escribe la hora con la forma 18:30."
-      - name: horaFin
-        label: Hora de fin
-        description: "Por ejemplo: 20:00."
-        type: string
-        pattern:
-          regex: '^(|\[.*\]|([01]\d|2[0-3]):[0-5]\d)$'
-          message: "Escribe la hora con la forma 20:00."
       - name: lugar
         label: Lugar
         type: string
         options: { maxlength: 120 }
-      - name: modalidad
-        label: Modalidad
-        type: select
-        options:
-          values: [presencial, en línea, híbrida]
-      - name: descripcion
-        label: Descripción
-        description: "Qué se aprenderá y para quién es. Deja una línea en blanco entre párrafos."
-        type: text
-      - name: requisitos
-        label: Qué hace falta
-        description: "Por ejemplo: traer computadora. Si no hace falta nada, escribe Ninguno."
-        type: string
-        options: { maxlength: 240 }
-      - name: inscripcion
-        label: Enlace de inscripción
-        description: "Dirección completa, con https://."
-        type: string
-        pattern:
-          regex: '^(|\[.*\]|https://\S+)$'
-          message: "El enlace debe empezar por https://."
-      - name: limiteInscripcion
-        label: Último día para inscribirse
-        type: date
-        options: { format: yyyy-MM-dd }
-      - name: programa
-        label: Programa
-        description: "Las partes del evento, en orden. Es opcional."
-        type: object
-        list:
-          collapsible: { summary: "{fields.titulo}" }
-        fields:
-          - name: hora
-            label: Hora
-            type: string
-            pattern:
-              regex: '^(|\[.*\]|([01]\d|2[0-3]):[0-5]\d)$'
-              message: "Escribe la hora con la forma 18:30."
-          - name: titulo
-            label: Título
-            type: string
-            options: { maxlength: 100 }
-          - name: detalle
-            label: Detalle
-            type: string
-            options: { maxlength: 240 }
 
   - name: integrantes
     label: Equipo
@@ -246,8 +169,8 @@ content:
         required: true
         options: { maxlength: 100 }
       - name: id
-        label: Identificador
-        description: "Solo minúsculas sin tildes, números y guiones. Cada proyecto, uno distinto."
+        label: Dirección de la página
+        description: "Solo minúsculas sin tildes, números y guiones. Cada proyecto, uno distinto. No la cambies después de publicar, porque se rompen los enlaces compartidos."
         type: string
         required: true
         pattern:
@@ -265,6 +188,36 @@ content:
         type: string
         required: true
         options: { maxlength: 40 }
+      - name: pregunta
+        label: Pregunta
+        description: "Qué se quería saber."
+        type: text
+        required: true
+        options: { maxlength: 240 }
+      - name: datos
+        label: Datos
+        description: "Qué datos se usaron y de dónde salen."
+        type: text
+        required: true
+        options: { maxlength: 600 }
+      - name: metodo
+        label: Método
+        description: "Cómo se analizaron."
+        type: text
+        required: true
+        options: { maxlength: 600 }
+      - name: resultado
+        label: Resultado
+        description: "Qué se encontró y con cuánta certeza."
+        type: text
+        required: true
+        options: { maxlength: 600 }
+      - name: autores
+        label: Autores
+        description: "Opcional. Cada nombre, igual que en Equipo y con su permiso. Si no, no se publica ningún cambio."
+        type: string
+        list: true
+        options: { maxlength: 80 }
       - name: figura
         label: Gráfico de barras
         type: object

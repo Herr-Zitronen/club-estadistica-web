@@ -3,7 +3,7 @@ module.exports = {
   ci: {
     collect: {
       staticDistDir: './dist',
-      url: ['/', '/eventos/', '/eventos/completo/', '/equipo/', '/unirme/'],
+      url: ['/', '/proyectos/', '/proyectos/estudio/', '/el-club/', '/unirme/'],
       numberOfRuns: 5, // Una corrida varía mucho en una máquina compartida: se usa la mediana.
     },
     assert: {

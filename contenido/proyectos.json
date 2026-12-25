@@ -4,6 +4,11 @@
     "titulo": "Ejemplo: [Título del proyecto 1]",
     "resumen": "[Qué se preguntó y qué se encontró, en una o dos frases]",
     "periodo": "[Periodo]",
+    "pregunta": "[Qué se quería saber]",
+    "datos": "[Qué datos se usaron y de dónde salen]",
+    "metodo": "[Cómo se analizaron]",
+    "resultado": "[Qué se encontró y con cuánta certeza]",
+    "autores": ["[Nombre y apellido]"],
     "figura": {
       "pie": "[Qué muestra el gráfico y de dónde salen los datos]",
       "unidad": "[unidad]",
@@ -19,6 +24,11 @@
     "titulo": "Ejemplo: [Título del proyecto 2]",
     "resumen": "[Qué se preguntó y qué se encontró, en una o dos frases]",
     "periodo": "[Periodo]",
+    "pregunta": "[Qué se quería saber]",
+    "datos": "[Qué datos se usaron y de dónde salen]",
+    "metodo": "[Cómo se analizaron]",
+    "resultado": "[Qué se encontró y con cuánta certeza]",
+    "autores": ["[Nombre y apellido]"],
     "figura": {
       "pie": "[Qué muestra el gráfico y de dónde salen los datos]",
       "unidad": "[unidad]",

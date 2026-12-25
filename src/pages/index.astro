@@ -1,26 +1,18 @@
 ---
-import Actividades from '../components/Actividades.astro';
 import Barra from '../components/Barra.astro';
+import Curva from '../components/Curva.astro';
 import DatosEstructurados from '../components/DatosEstructurados.astro';
-import Directorio from '../components/Directorio.astro';
 import Escena from '../components/Escena.astro';
-import Portada from '../components/Portada.astro';
-import FilaEvento from '../components/FilaEvento.astro';
 import Flecha from '../components/Flecha.astro';
-import HojaEvento from '../components/HojaEvento.astro';
+import Portada from '../components/Portada.astro';
 import Proyectos from '../components/Proyectos.astro';
 import Relieve from '../components/Relieve.astro';
+import Reunion from '../components/Reunion.astro';
 import Solicitud from '../components/Solicitud.astro';
-import Vacio from '../components/Vacio.astro';
-import Vigencia from '../components/Vigencia.astro';
 import Base from '../layouts/Base.astro';
 import { real } from '../lib/contenido.mjs';
-import { actividades, ahora, directiva, docentes, eventos, proyectos, sitio } from '../lib/datos';
-import { recientes, turnos, vigencia } from '../lib/vigencia.mjs';
+import { proyectos, sitio } from '../lib/datos';
 
-const { lista, vacioDesde } = turnos(eventos, ahora);
-const hechos = recientes(eventos, ahora, 3);
-const porConfirmar = eventos.some((e) => !e.fecha && !e.cancelado);
 const organizacion = real(sitio.nombre) && {
   '@type': 'Organization',
   name: sitio.nombre,
@@ -31,11 +23,10 @@ const organizacion = real(sitio.nombre) && {
   ...(real(sitio.institucion) && { parentOrganization: { '@type': 'Organization', name: sitio.institucion } }),
 };
 const secciones = [
+  { id: 'proxima', texto: 'Próxima reunión' },
   ...(proyectos.length > 0 ? [{ id: 'proyectos', texto: 'Proyectos' }] : []),
   { id: 'encuesta', texto: 'La encuesta' },
-  { id: 'proxima', texto: 'Próxima reunión' },
-  ...(actividades.length > 0 ? [{ id: 'actividades', texto: 'Qué hacemos' }] : []),
-  { id: 'equipo', texto: 'Equipo' },
+  { id: 'el-club', texto: 'El club' },
   { id: 'unirse', texto: 'Unirse al club' },
 ];
 ---
@@ -44,42 +35,29 @@ const secciones = [
 
   <Portada />
   <Barra secciones={secciones} />
-  <Proyectos />
+  <Reunion />
+  {proyectos.length > 0 && (
+    <section id="proyectos" class="ancho proyectos" aria-labelledby="proyectos-titulo" tabindex="-1">
+      <Curva />
+      <h2 id="proyectos-titulo" data-titular>Proyectos</h2>
+      <Proyectos proyectos={proyectos.slice(0, 3)} nivel={3} />
+      <p class="mas"><a class="enlace" href="/proyectos/">Ver todos los proyectos<Flecha /></a></p>
+    </section>
+  )}
   <Escena />
 
-  <section id="proxima" class="ancho proxima" aria-labelledby="proxima-titulo" tabindex="-1">
-    <h2 id="proxima-titulo">Próxima reunión</h2>
-    <div class="turno">
-      {lista.map(({ evento, desde, hasta }) => <HojaEvento evento={evento} nivel={3} {...vigencia({ desde, hasta }, ahora)} />)}
-      <Vacio titulo={porConfirmar ? 'La fecha está por confirmar' : 'Todavía no hay una reunión anunciada'} {...vigencia({ desde: vacioDesde }, ahora)}>
-        <p>{porConfirmar
-          ? <a class="enlace" href="/eventos/">Ver los eventos en preparación<Flecha /></a>
-          : <Fragment>Puedes <a href="/unirme/">unirte al club</a>. La siguiente aparecerá aquí.</Fragment>}</p>
-      </Vacio>
-    </div>
-    {hechos.primero && (
-      <div class="hechos" {...vigencia({ desde: hechos.primero }, ahora)}>
-        <h3>Lo que ya hicimos</h3>
-        <ul>
-          {hechos.lista.map(({ evento, desde, hasta }) => <FilaEvento evento={evento} nivel={4} {...vigencia({ desde, hasta }, ahora)} />)}
-        </ul>
-      </div>
-    )}
-    <Vigencia />
-  </section>
-
-  <Actividades />
-
-  <section id="equipo" class="ancho equipo" aria-labelledby="equipo-titulo" tabindex="-1">
-    <h2 id="equipo-titulo" data-titular>Equipo</h2>
-    <p class="entrada" data-entra>{docentes.length > 0 ? `La directiva de ${sitio.periodo} y el docente que respalda al club.` : `La directiva de ${sitio.periodo}.`}</p>
-    <div class="personas"><Directorio docentes={docentes} directiva={directiva} nivel={3} /></div>
+  <section id="el-club" class="ancho club" aria-labelledby="el-club-titulo" tabindex="-1">
+    <Curva />
+    <h2 id="el-club-titulo" data-titular>El club</h2>
+    <p class="entrada" data-entra>Qué hacemos y quiénes lo organizan.</p>
+    <p class="mas" data-entra><a class="enlace" href="/el-club/">Conocer el club<Flecha /></a></p>
   </section>
 
   <section id="unirse" class="unirse" aria-labelledby="unirse-titulo" tabindex="-1">
     <div class="fondo"><Relieve variante="cierre" /></div>
     <div class="ancho columnas">
       <div>
+        <Curva />
         <h2 id="unirse-titulo" data-titular>Unirse al club</h2>
         <p class="entrada" data-entra>Está abierto a {sitio.ingreso.quienes}. No hace falta experiencia previa en estadística.</p>
       </div>
@@ -119,15 +97,10 @@ const secciones = [
   }
 </script>
 <style>
-  .proxima{padding-block:clamp(56px,9vw,128px)}
-  .turno{margin-top:32px}
-  .hechos{margin-top:clamp(48px,6vw,80px)}
-  .hechos ul{margin-top:8px}
-  .equipo{padding-block:clamp(56px,9vw,128px)}
-  /* La curva de la sección siguiente tapa hasta 72 px del final de la anterior. */
-  .proxima{padding-bottom:calc(clamp(56px,9vw,128px) + 40px)}
+  .proyectos{padding-block:clamp(32px,6vw,80px) 0}
+  .club{padding-block:clamp(56px,9vw,128px)}
   .entrada{margin-top:18px}
-  .personas{margin-top:clamp(32px,5vw,64px)}
+  .mas{margin-top:20px}
   .unirse{position:relative;isolation:isolate;padding-block:var(--entre) 300px}
   .fondo{position:absolute;inset:0;z-index:-1}
   .columnas{display:grid;gap:40px}

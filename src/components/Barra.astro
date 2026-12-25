@@ -6,8 +6,8 @@ interface Props {
 }
 const { secciones } = Astro.props;
 const paginas = [
-  { ruta: '/eventos/', texto: 'Eventos' },
-  { ruta: '/equipo/', texto: 'Equipo' },
+  { ruta: '/proyectos/', texto: 'Proyectos' },
+  { ruta: '/el-club/', texto: 'El club' },
   { ruta: '/privacidad/', texto: 'Privacidad' },
 ];
 ---
@@ -39,6 +39,7 @@ const paginas = [
   .barra.visible{transform:none;visibility:visible;transition-delay:0s}
   .ancho{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:3.5rem}
   details{min-width:0}
+  [data-actual]{display:inline-block}
   summary{display:flex;align-items:center;gap:10px;min-height:3.5rem;font-weight:500;cursor:pointer;list-style:none}
   summary::-webkit-details-marker{display:none}
   summary:focus-visible{outline-offset:-4px}

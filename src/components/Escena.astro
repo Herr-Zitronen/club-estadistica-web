@@ -70,7 +70,8 @@ import { GUION_ESCENA } from '../lib/escena-arranque.mjs';
   :global(.escena-viva) .es-margenes p{grid-area:1/1;font-size:1rem;line-height:1.4;transition:opacity .3s}
   :global(.escena-viva) .es-margenes p:not(.es-on){opacity:0;visibility:hidden}
   :global(.escena-viva) .es-tamanos{display:flex;align-items:center;gap:8px;margin-top:14px;color:var(--mut);font-size:1rem}
-  .es-tamanos button{font:400 1.0625rem var(--f-texto);min-height:44px;min-width:58px;background:none;color:var(--ink);border:1px solid var(--borde);border-radius:3px;cursor:pointer;transition:background .25s,color .25s}
+  .es-tamanos button{font:400 1.0625rem var(--f-texto);min-height:44px;min-width:58px;background:none;color:var(--ink);border:1px solid var(--borde);border-radius:3px;cursor:pointer;transition:background .25s,color .25s,transform .12s}
+  .es-tamanos button:active{transform:scale(.96)}
   .es-tamanos button[aria-pressed=true]{background:var(--acc);color:var(--sobre-acc);border-color:var(--acc)}
   .es-tamanos span{margin-left:6px}
 

@@ -43,7 +43,7 @@ function destino(url, desde) {
 }
 
 test('hay páginas y están todas las previstas', () => {
-  for (const p of ['index.html', 'eventos/index.html', 'equipo/index.html', 'unirme/index.html', 'privacidad/index.html', '404.html', 'robots.txt', '_headers', 'sitemap-index.xml']) assert.ok(conjunto.has(p), `falta ${p}`);
+  for (const p of ['index.html', 'proyectos/index.html', 'el-club/index.html', 'unirme/index.html', 'privacidad/index.html', '404.html', 'robots.txt', '_headers', 'sitemap-index.xml']) assert.ok(conjunto.has(p), `falta ${p}`);
 });
 
 test('no hay enlaces ni archivos internos rotos', () => {
@@ -133,7 +133,6 @@ test('los marcadores no llegan a enlaces, fechas ni datos estructurados, y al pu
     }
     if (PUBLICAR) assert.deepEqual(marcadoresEnTexto(decodificar(p.marcado)), [], p.url);
   }
-  for (const a of archivos.filter((x) => x.endsWith('.ics'))) assert.match(leer(a).toString(), /^BEGIN:VCALENDAR\r\n[\s\S]*\r\nEND:VCALENDAR\r\n$/, a);
 });
 
 test('la política de seguridad permite cada bloque en línea y solo esos', () => {

@@ -2,12 +2,12 @@
 import { sitio } from '../lib/datos';
 
 const paginas = [
-  { ruta: '/eventos/', texto: 'Eventos' },
-  { ruta: '/equipo/', texto: 'Equipo' },
+  { ruta: '/proyectos/', texto: 'Proyectos' },
+  { ruta: '/el-club/', texto: 'El club' },
   { ruta: '/unirme/', texto: 'Unirme', boton: true },
 ];
 const actual = Astro.url.pathname;
-// «page» es la propia página; «true», una página interior de esa sección (un evento).
+// «page» es la propia página; «true», una página interior de esa sección (un proyecto).
 const marca = (ruta: string) => (actual === ruta ? 'page' : actual.startsWith(ruta) ? 'true' : undefined);
 ---
 <header class="ancho">

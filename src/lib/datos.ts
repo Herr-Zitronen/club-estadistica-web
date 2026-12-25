@@ -11,16 +11,11 @@ export interface Sitio {
   ingreso: { quienes: string; tiempo: string; responde: string; plazo: string };
 }
 export interface Integrante { tipo: 'directiva' | 'docente'; nombre: string; cargo: string; frase: string; orden: number; area?: string; foto?: Imagen; enlaces: Enlace[] }
-export interface Parte { hora?: string; titulo: string; detalle?: string }
-export interface Evento {
-  id: string; titulo: string; resumen: string; cancelado: boolean;
-  fecha?: string; fechaFin?: string; hora?: string; horaFin?: string;
-  lugar?: string; modalidad?: string; descripcion?: string; requisitos?: string;
-  inscripcion?: string; limiteInscripcion?: string; programa: Parte[];
-}
+export interface Reunion { titulo?: string; fecha?: string; hora?: string; lugar?: string }
 export interface Actividad { nombre: string; descripcion: string; orden: number; frecuencia?: string }
 export interface Proyecto {
   id: string; titulo: string; resumen: string; periodo: string; enlace?: string;
+  pregunta: string; datos: string; metodo: string; resultado: string; autores: string[];
   figura: { pie: string; unidad: string; datos: { etiqueta: string; valor: number }[] };
 }
 export interface Privacidad { actualizado?: string; secciones: { titulo: string; texto: string }[] }
@@ -29,12 +24,12 @@ export interface Privacidad { actualizado?: string; secciones: { titulo: string;
 export const publicar = process.env['PUBLICAR'] === '1';
 
 const dePrueba = process.env['CONTENIDO'] === 'prueba';
-if (dePrueba && process.env['CF_PAGES']) throw new Error('CONTENIDO=prueba usa personas y eventos inventados: no se puede desplegar. Quita esa variable en Cloudflare.');
+if (dePrueba && process.env['CF_PAGES']) throw new Error('CONTENIDO=prueba usa personas, proyectos y una reunión inventados: no se puede desplegar. Quita esa variable en Cloudflare.');
 
 const archivos = import.meta.glob<unknown>(['/contenido/*.json', '/pruebas/contenido/*.json'], { eager: true, import: 'default' });
 const leer = (nombre: string) => archivos[`${dePrueba ? '/pruebas' : ''}/contenido/${nombre}.json`];
 
-const crudo = { sitio: leer('sitio'), integrantes: leer('integrantes'), eventos: leer('eventos'), actividades: leer('actividades'), privacidad: leer('privacidad'), proyectos: leer('proyectos') };
+const crudo = { sitio: leer('sitio'), integrantes: leer('integrantes'), reunion: leer('reunion'), actividades: leer('actividades'), privacidad: leer('privacidad'), proyectos: leer('proyectos') };
 const revision = validarContenido(crudo);
 comprobarConstruccion(revision, { publicar, direccion: process.env['SITE_URL']?.trim() });
 if (!publicar && revision.bloqueos.length) console.warn(`[contenido] Borrador: faltan ${revision.bloqueos.length} datos o permisos para poder publicar.`);
@@ -69,15 +64,13 @@ const integrantes = lista(crudo.integrantes).map((p) => {
 });
 export const { directiva, docentes } = agruparIntegrantes(integrantes) as { directiva: Integrante[]; docentes: Integrante[] };
 
-const CON_FORMATO = ['id', 'fecha', 'fechaFin', 'hora', 'horaFin', 'inscripcion', 'limiteInscripcion'];
-export const eventos = lista(crudo.eventos).map((e, i) => ({
-  // Un borrador puede tener el id pendiente y aun así necesita una dirección.
-  id: `pendiente-${i + 1}`,
-  ...sinPendientes(e, CON_FORMATO),
-  cancelado: e['cancelado'] === true,
-  programa: ((e['programa'] ?? []) as Objeto[]).map((p) => sinPendientes(p, ['hora'])),
-}) as unknown as Evento);
+export const reunion = sinPendientes((limpiar(crudo.reunion) ?? {}) as Objeto, ['fecha', 'hora']) as Reunion;
 
 export const actividades = (lista(crudo.actividades) as unknown as Actividad[]).sort((a, b) => a.orden - b.orden);
-export const proyectos = lista(crudo.proyectos).map((p, i) => ({ id: `pendiente-${i + 1}`, ...sinPendientes(p, ['id', 'enlace']) }) as unknown as Proyecto);
+export const proyectos = lista(crudo.proyectos).map((p, i) => ({
+  // Un borrador puede tener el id pendiente y aun así necesita una dirección.
+  id: `pendiente-${i + 1}`,
+  autores: [],
+  ...sinPendientes(p, ['id', 'enlace']),
+}) as unknown as Proyecto);
 export const privacidad = { secciones: [], ...sinPendientes(limpiar(crudo.privacidad) as Objeto, ['actualizado']) } as Privacidad;

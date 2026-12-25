@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { buscarMarcadores } from '../lib/contenido.mjs';
 import { privacidad } from '../lib/datos';
-import { formatearFecha } from '../lib/eventos.mjs';
+import { formatearFecha } from '../lib/fechas.mjs';
 
 const borrador = buscarMarcadores(privacidad).length > 0;
 ---

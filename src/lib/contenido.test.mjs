@@ -6,12 +6,12 @@ import * as c from './contenido.mjs';
 const leer = (nombre) => JSON.parse(readFileSync(new URL(`../../contenido/${nombre}.json`, import.meta.url), 'utf8'));
 // Valores de prueba, no datos del club.
 const persona = (extra = {}) => ({ tipo: 'directiva', nombre: 'Persona de prueba', cargo: 'Cargo de prueba', frase: 'Frase de prueba.', orden: 1, consentimiento: true, ...extra });
-const evento = (extra = {}) => ({ id: 'prueba', titulo: 'Evento de prueba', resumen: 'Resumen de prueba.', fecha: '2026-12-05', ...extra });
+const reunion = (extra = {}) => ({ titulo: 'Reunión de prueba', fecha: '2026-12-05', hora: '18:00', lugar: 'Aula de prueba', ...extra });
 const sitio = (extra = {}) => ({ nombre: 'Club de prueba', institucion: 'Institución de prueba', descripcion: 'Descripción de prueba.', periodo: 'Periodo de prueba', direccionWeb: 'https://ejemplo.test', correo: 'prueba@ejemplo.test', formulario: 'https://ejemplo.test/formulario', ingreso: { quienes: 'estudiantes de prueba', tiempo: 'Una hora.', responde: 'Prueba', plazo: 'tres días' }, ...extra });
 const privacidad = { secciones: [{ titulo: 'Título de prueba', texto: 'Texto de prueba.' }] };
 const actividad = { nombre: 'Actividad de prueba', descripcion: 'Descripción de prueba.', orden: 1 };
 
-const proyecto = (extra = {}) => ({ id: 'prueba', titulo: 'Proyecto de prueba', resumen: 'Resumen de prueba.', periodo: '2026', figura: { pie: 'Pie de prueba.', unidad: 'u', datos: [{ etiqueta: 'A', valor: 0 }] }, ...extra });
+const proyecto = (extra = {}) => ({ id: 'prueba', titulo: 'Proyecto de prueba', resumen: 'Resumen de prueba.', periodo: '2026', pregunta: '¿Pregunta?', datos: 'Datos de prueba.', metodo: 'Método de prueba.', resultado: 'Resultado de prueba.', figura: { pie: 'Pie de prueba.', unidad: 'u', datos: [{ etiqueta: 'A', valor: 0 }] }, ...extra });
 
 const bien = (r) => assert.deepEqual(r, { errores: [], bloqueos: [], publicable: true });
 function falla(r, ruta, mensaje) {
@@ -22,7 +22,7 @@ function falla(r, ruta, mensaje) {
 }
 
 test('los ejemplos cumplen el contrato, pero sus marcadores impiden publicar', () => {
-  const r = c.validarContenido({ sitio: leer('sitio'), integrantes: leer('integrantes'), eventos: leer('eventos'), actividades: leer('actividades'), privacidad: leer('privacidad'), proyectos: leer('proyectos') });
+  const r = c.validarContenido({ sitio: leer('sitio'), integrantes: leer('integrantes'), reunion: leer('reunion'), actividades: leer('actividades'), privacidad: leer('privacidad'), proyectos: leer('proyectos') });
   assert.deepEqual(r.errores, []);
   assert.ok(r.bloqueos.length > 0);
   assert.equal(r.publicable, false);
@@ -30,7 +30,7 @@ test('los ejemplos cumplen el contrato, pero sus marcadores impiden publicar', (
 });
 
 test('contenido completo y listas vacías se pueden publicar', () => {
-  const r = c.validarContenido({ sitio: sitio(), integrantes: [persona()], eventos: [], actividades: [actividad], privacidad, proyectos: [proyecto()] });
+  const r = c.validarContenido({ sitio: sitio(), integrantes: [persona()], reunion: {}, actividades: [actividad], privacidad, proyectos: [proyecto()] });
   bien(r);
   assert.doesNotThrow(() => c.exigirPublicable(r));
 });
@@ -79,19 +79,13 @@ test('directiva y docentes se separan y se ordenan', () => {
   assert.deepEqual(g.docentes.map((p) => p.nombre), ['D']);
 });
 
-test('evento: sin fecha es válido, pero no con hora suelta', () => {
-  bien(c.validarEventos([evento({ fecha: '' })]));
-  falla(c.validarEventos([evento({ fecha: '', hora: '18:00' })]), 'eventos › 1.º › hora', /sin una fecha/);
-});
-
-test('evento: fechas, horas e identificadores', () => {
-  falla(c.validarEventos([evento({ fecha: '2026-02-30' })]), 'eventos › 1.º › fecha', /exista.*2026-02-30/);
-  falla(c.validarEventos([evento({ fechaFin: '2026-12-04' })]), 'eventos › 1.º › fecha de fin', /anterior/);
-  falla(c.validarEventos([evento({ limiteInscripcion: '2026-12-06' })]), 'eventos › 1.º › límite de inscripción', /posterior/);
-  falla(c.validarEventos([evento({ hora: '18:00', horaFin: '17:00' })]), 'eventos › 1.º › hora de fin', /posterior/);
-  bien(c.validarEventos([evento({ fechaFin: '2026-12-06', hora: '18:00', horaFin: '02:00' })]));
-  falla(c.validarEventos([evento({ id: 'Taller Uno' })]), 'eventos › 1.º › id', /minúsculas/);
-  falla(c.validarEventos([evento(), evento()]), 'eventos › 2.º › id', /ya lo usa/);
+test('reunión: sin fecha es válida y publicable, pero no con hora suelta', () => {
+  bien(c.validarReunion({ titulo: '', fecha: '', hora: null, lugar: '' }));
+  bien(c.validarReunion({}));
+  bien(c.validarReunion(reunion()));
+  falla(c.validarReunion(reunion({ fecha: '' })), 'reunión › hora', /sin una fecha/);
+  falla(c.validarReunion(reunion({ fecha: '2026-02-30' })), 'reunión › fecha', /exista.*2026-02-30/);
+  falla(c.validarReunion(reunion({ hora: '6pm' })), 'reunión › hora', /HH:MM/);
 });
 
 test('sitio: datos que faltan o con formato incorrecto', () => {
@@ -103,23 +97,16 @@ test('sitio: datos que faltan o con formato incorrecto', () => {
 });
 
 test('un archivo ausente o con otra forma da un mensaje, no una excepción', () => {
-  const r = c.validarContenido({ integrantes: {}, eventos: [null], actividades: [actividad] });
+  const r = c.validarContenido({ integrantes: {}, proyectos: [null], actividades: [actividad] });
   falla(r, 'sitio', /grupo de campos/);
   falla(r, 'integrantes', /lista/);
-  falla(r, 'eventos › 1.º', /grupo de campos/);
+  falla(r, 'proyectos › 1.º', /grupo de campos/);
 });
 
 test('los campos que el editor guarda vacíos no son errores', () => {
   bien(c.validarSitio(sitio({ formulario: '', instagram: null, imagenCompartir: { ruta: '', alt: null } })));
-  bien(c.validarEventos([evento({ cancelado: null, fechaFin: '', hora: null, horaFin: '', lugar: '', modalidad: null, inscripcion: '', limiteInscripcion: null, programa: [{ hora: '', titulo: '', detalle: null }] })]));
-  bien(c.validarEventos([evento({ programa: [] })]));
-  // Una fila a medias sí se avisa.
-  falla(c.validarEventos([evento({ programa: [{ hora: '18:00', titulo: '' }] })]), 'eventos › 1.º › programa › 1.º › título', /falta/);
-});
-
-test('evento: cancelado es sí o no', () => {
-  bien(c.validarEventos([evento({ cancelado: true })]));
-  falla(c.validarEventos([evento({ cancelado: 'sí' })]), 'eventos › 1.º › cancelado', /true/);
+  bien(c.validarProyectos([proyecto({ autores: [], enlace: null })]));
+  bien(c.validarProyectos([proyecto({ autores: ['', null] })], []));
 });
 
 test('sitio y privacidad: los textos de Unirme y del aviso pasan por la misma compuerta', () => {
@@ -165,4 +152,24 @@ test('los proyectos de ejemplo detienen la publicación, cada uno', () => {
     assert.deepEqual(r.errores, []);
     assert.equal(r.publicable, false);
   }
+});
+
+test('proyecto: pregunta, datos, método y resultado son obligatorios', () => {
+  for (const [campo, etiqueta] of [['pregunta', 'pregunta'], ['datos', 'datos'], ['metodo', 'método'], ['resultado', 'resultado']]) {
+    falla(c.validarProyectos([proyecto({ [campo]: '' })]), `proyectos › 1.º › ${etiqueta}`, /obligatorio/);
+  }
+});
+
+test('proyecto: un autor fuera del equipo o sin permiso bloquea la publicación', () => {
+  const equipo = [persona({ nombre: 'Con Permiso' }), persona({ nombre: 'Sin Permiso', consentimiento: false })];
+  bien(c.validarProyectos([proyecto({ autores: [' Con Permiso '] })], equipo));
+  for (const autor of ['Sin Permiso', 'Desconocida']) {
+    const r = c.validarProyectos([proyecto({ autores: [autor] })], equipo);
+    assert.deepEqual(r.errores, []);
+    assert.equal(r.bloqueos[0].ruta, 'proyectos › 1.º › autores › 1.º');
+    assert.match(r.bloqueos[0].mensaje, new RegExp(autor));
+    assert.equal(r.publicable, false);
+  }
+  const todo = c.validarContenido({ sitio: sitio(), integrantes: [], reunion: {}, actividades: [], privacidad, proyectos: [proyecto({ autores: ['Desconocida'] })] });
+  assert.equal(todo.publicable, false);
 });

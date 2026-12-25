@@ -29,7 +29,7 @@ jobs:
       - run: npm run build
       - run: npm run test:dist
 
-  # Con datos inventados y completos: así se prueban fechas, fotos, calendario y el modo de publicación
+  # Con datos inventados y completos: así se prueban fechas, fotos, proyectos y el modo de publicación
   # aunque el contenido real todavía tenga marcadores.
   navegador:
     name: Playwright, axe y Lighthouse

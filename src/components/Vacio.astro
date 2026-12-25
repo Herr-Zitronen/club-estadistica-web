@@ -5,15 +5,12 @@ interface Props {
   nivel?: 2 | 3 | 4 | undefined;
   /** Sin marco, para ponerlo dentro de otra hoja. */
   marco?: boolean | undefined;
-  'data-desde'?: number | undefined;
-  'data-hasta'?: number | undefined;
-  hidden?: boolean | undefined;
 }
-const { titulo, nivel = 3, marco = true, ...atributos } = Astro.props;
+const { titulo, nivel = 3, marco = true } = Astro.props;
 const Titulo = `h${nivel}` as const;
 const curvas = [18, 46, 74, 102].map((y, i) => `M0 ${y}c${70 + i * 12}-34 ${170 + i * 8}-34 300 0s${200 - i * 10} 30 300 0`).join('');
 ---
-<div data-vacio class:list={['vacio', marco && 'hoja']} {...atributos}>
+<div class:list={['vacio', marco && 'hoja']}>
   {marco && <svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"><path d={curvas} /></svg>}
   <div class="texto">
     <Titulo class="t3">{titulo}</Titulo>

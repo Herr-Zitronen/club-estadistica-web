@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const PAGINAS = ['/', '/eventos/', '/eventos/completo/', '/eventos/cancelado/', '/equipo/', '/unirme/', '/privacidad/', '/no-existe/'];
+const PAGINAS = ['/', '/proyectos/', '/proyectos/estudio/', '/proyectos/biblioteca/', '/el-club/', '/unirme/', '/privacidad/', '/no-existe/'];
 
 for (const ruta of PAGINAS) {
   test(`${ruta}: accesible, sin desbordes y sin errores`, async ({ page }) => {
@@ -33,11 +33,11 @@ test('el primer tabulador lleva al contenido', async ({ page }) => {
 test('sin JavaScript se lee todo lo esencial', async ({ browser }) => {
   const contexto = await browser.newContext({ javaScriptEnabled: false });
   const page = await contexto.newPage();
-  await page.goto('/equipo/');
+  await page.goto('/el-club/');
   await expect(page.locator('[data-directorio] > li')).toHaveCount(3);
   await page.goto('/unirme/');
   await expect(page.getByRole('link', { name: 'Abrir el formulario' })).toHaveAttribute('href', /^https:/);
-  await page.goto('/eventos/completo/');
-  await expect(page.getByRole('link', { name: 'Añadir al calendario' })).toBeVisible();
+  await page.goto('/proyectos/estudio/');
+  await expect(page.getByRole('heading', { name: 'Método' })).toBeVisible();
   await contexto.close();
 });

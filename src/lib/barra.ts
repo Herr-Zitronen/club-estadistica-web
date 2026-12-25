@@ -1,5 +1,6 @@
 // Barra de Inicio (Barra.astro): cuándo se ve, qué sección nombra y su índice. Se importa y actúa.
 const raiz = document.documentElement;
+const quieto = matchMedia('(prefers-reduced-motion:reduce)');
 const barra = document.querySelector<HTMLElement>('[data-barra]');
 const indice = barra?.querySelector('details');
 const titulo = barra?.querySelector('[data-actual]');
@@ -35,7 +36,10 @@ if (barra && indice && titulo) {
       if (!a) continue;
       for (const otro of secciones.values()) otro.removeAttribute('aria-current');
       a.setAttribute('aria-current', 'true');
+      if (titulo.textContent === a.textContent) continue;
       titulo.textContent = a.textContent;
+      // El nombre entra con suavidad en lugar de saltar de un texto a otro.
+      if (!quieto.matches) titulo.animate({ opacity: [0, 1], transform: ['translateY(6px)', 'none'] }, { duration: 220, easing: 'ease-out' });
     }
   }, { rootMargin: '-40% 0px -59%' });
   for (const s of secciones.keys()) vigia.observe(s);

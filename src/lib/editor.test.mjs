@@ -11,7 +11,7 @@ test('el editor conoce todos los campos del contrato, y ninguno más', () => {
   const malo = { desconocido: 1 };
   const contrato = {
     sitio: c.validarSitio(malo), privacidad: c.validarPrivacidad(malo),
-    integrantes: c.validarIntegrantes([malo]), eventos: c.validarEventos([malo]), actividades: c.validarActividades([malo]),
+    integrantes: c.validarIntegrantes([malo]), reunion: c.validarReunion(malo), actividades: c.validarActividades([malo]),
     proyectos: c.validarProyectos([malo]),
   };
   assert.deepEqual(bloques.map((b) => b.split('\n')[0]).sort(), Object.keys(contrato).sort());

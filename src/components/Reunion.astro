@@ -1,0 +1,23 @@
+---
+// La próxima reunión en una línea. Pasado su día, el navegador cambia sola a «fecha por confirmar».
+import { ahora, reunion } from '../lib/datos';
+import { finDelDia, formatearFecha } from '../lib/fechas.mjs';
+import { vigencia } from '../lib/vigencia.mjs';
+import Vigencia from './Vigencia.astro';
+
+const { titulo, fecha, hora, lugar } = reunion;
+const fin = finDelDia(fecha);
+---
+<section id="proxima" class="ancho reunion" aria-label="Próxima reunión" tabindex="-1">
+  {fecha && fin && (
+    <p {...vigencia({ hasta: fin }, ahora)}><strong>Próxima reunión:</strong> {titulo && `${titulo} · `}<time datetime={hora ? `${fecha}T${hora}-05:00` : fecha}>{formatearFecha(fecha)}{hora && `, ${hora}`}</time>{lugar && ` · ${lugar}`}</p>
+  )}
+  <p {...vigencia({ desde: fin }, ahora)}><strong>Próxima reunión:</strong> fecha por confirmar</p>
+  <Vigencia />
+</section>
+
+<style>
+  .reunion{padding-block:24px}
+  p{padding-block:16px;border-block:1px solid var(--lin)}
+  strong{font-weight:500}
+</style>

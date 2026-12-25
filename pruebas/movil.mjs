@@ -25,7 +25,7 @@ const TIPOS = {
 /** Lo que dura cada sentido del recorrido por la escena. */
 const MS_SENTIDO = 2500;
 const ANCHOS_REVISION = [320, 360, 390, 430, 1280];
-const SECCIONES = ['proxima', 'equipo', 'actividades', 'unirse'];
+const SECCIONES = ['proxima', 'proyectos', 'el-club', 'unirse'];
 
 const espera = (ms) => new Promise((listo) => setTimeout(listo, ms));
 const cifra = (n, d = 1) => n.toFixed(d).replace('.', ',');
@@ -185,9 +185,9 @@ async function asentar(page, ms = 250) {
 
 async function vistas(navegador, base, { carpeta, anchos, solo }) {
   mkdirSync(carpeta, { recursive: true });
-  const detalle = paginas().find((r) => /^\/eventos\/[^/]+\/$/.test(r));
-  if (!detalle) console.log('No hay ninguna página de detalle de evento.');
-  const interiores = [['eventos', '/eventos/'], ...(detalle ? [['evento', detalle]] : []), ['equipo', '/equipo/'], ['unirme', '/unirme/'], ['privacidad', '/privacidad/'], ['404', '/no-existe/']];
+  const detalle = paginas().find((r) => /^\/proyectos\/[^/]+\/$/.test(r));
+  if (!detalle) console.log('No hay ninguna página de proyecto.');
+  const interiores = [['proyectos', '/proyectos/'], ...(detalle ? [['proyecto', detalle]] : []), ['el-club', '/el-club/'], ['unirme', '/unirme/'], ['privacidad', '/privacidad/'], ['404', '/no-existe/']];
   let hechas = 0;
   for (const ancho of anchos) {
     const ctx = await contexto(navegador, ancho, ancho < 700 ? 2 : 1), page = await ctx.newPage();

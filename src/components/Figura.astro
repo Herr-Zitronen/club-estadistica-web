@@ -1,0 +1,30 @@
+---
+// Gráfico de barras de un proyecto. Se dibuja al construir, sin JS.
+import type { Proyecto } from '../lib/datos';
+
+interface Props { figura: Proyecto['figura'] }
+const { figura } = Astro.props;
+const numero = new Intl.NumberFormat('es');
+const maximo = Math.max(...figura.datos.map((d) => d.valor)) || 1;
+---
+<figure>
+  <ul>
+    {figura.datos.map(({ etiqueta, valor }) => (
+      <li class="apoyo">
+        <span>{etiqueta}</span>
+        <span class="valor">{numero.format(valor)} {figura.unidad}</span>
+        <svg width="100%" height="10" aria-hidden="true" focusable="false"><rect width={`${(valor / maximo) * 100}%`} height="10" rx="3" /></svg>
+      </li>
+    ))}
+  </ul>
+  <figcaption class="apoyo tenue">{figura.pie}</figcaption>
+</figure>
+
+<style>
+  ul{display:grid;gap:14px}
+  li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:4px;align-items:end}
+  .valor{text-align:right}
+  svg{display:block;grid-column:1/-1}
+  rect{fill:var(--acc)}
+  figcaption{margin-top:18px}
+</style>

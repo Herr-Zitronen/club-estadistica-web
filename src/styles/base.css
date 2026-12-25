@@ -17,7 +17,7 @@
 
 *,::before,::after{box-sizing:border-box}
 *{margin:0}
-/* Imprescindible: sin esto se verían a la vez los eventos pasados y los futuros. */
+/* Imprescindible: sin esto se verían a la vez la reunión pasada y el aviso de fecha por confirmar. */
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}
 body{font:300 1.125rem/1.6 var(--f-texto);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
@@ -43,7 +43,8 @@ h3,.t3{font-size:1.5rem;line-height:1.22;letter-spacing:-.016em}
 .solo-lector{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 .boton{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:0 26px;background:var(--acc);color:var(--sobre-acc);text-decoration:none;font:400 1.0625rem/1.2 var(--f-texto);border:0;border-radius:3px;cursor:pointer;transition:background .2s,transform .2s var(--sal)}
-.boton:active{transform:scale(.985)}
+/* El botón se hunde mientras el dedo está encima. */
+.boton:active{transform:scale(.96)}
 .enlace{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:400;text-decoration:underline 1px;text-underline-offset:.35em}
 .boton svg,.enlace svg{flex:none;width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6;transition:transform .3s var(--sal)}
 @media(hover:hover){.boton:hover{background:var(--acc2)}:is(.boton,.enlace):hover svg{transform:translateX(4px)}}
