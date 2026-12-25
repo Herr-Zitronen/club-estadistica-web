@@ -1,0 +1,29 @@
+---
+// Lo que hace falta para asistir, en pares de término y dato.
+import { ahora, type Evento } from '../lib/datos';
+import { cierreInscripcion, finEvento, formatearFecha } from '../lib/eventos.mjs';
+import { vigencia } from '../lib/vigencia.mjs';
+import EstadoEvento from './EstadoEvento.astro';
+import FechaEvento from './FechaEvento.astro';
+
+interface Props { evento: Evento }
+const { evento } = Astro.props;
+const cierre = cierreInscripcion(evento);
+const fin = finEvento(evento);
+const activo = !evento.cancelado;
+---
+<dl>
+  <div><dt>Estado</dt><dd><EstadoEvento evento={evento} /></dd></div>
+  <div><dt>Cuándo</dt><dd><FechaEvento evento={evento} /></dd></div>
+  <div><dt>Dónde</dt><dd>{evento.lugar ?? (evento.modalidad === 'en línea' ? 'En línea' : 'Lugar por confirmar')}</dd></div>
+  {evento.modalidad && <div><dt>Modalidad</dt><dd>{evento.modalidad}</dd></div>}
+  {evento.requisitos && <div><dt>Qué necesitas</dt><dd>{evento.requisitos}</dd></div>}
+  {activo && evento.limiteInscripcion && <div><dt>Inscripción hasta</dt><dd><time datetime={evento.limiteInscripcion}>{formatearFecha(evento.limiteInscripcion)}</time></dd></div>}
+</dl>
+{activo && evento.inscripcion && (
+  <Fragment>
+    <p {...vigencia({ hasta: cierre }, ahora)}><a href={evento.inscripcion} target="_blank" rel="noopener">Inscribirme<span> (se abre en otra pestaña)</span></a></p>
+    {cierre && <p {...vigencia({ desde: cierre }, ahora)}>La inscripción está cerrada.</p>}
+  </Fragment>
+)}
+{activo && fin && <p {...vigencia({ hasta: fin }, ahora)}><a href={`/eventos/${evento.id}.ics`}>Añadir al calendario</a></p>}

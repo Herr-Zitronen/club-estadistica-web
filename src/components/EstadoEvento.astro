@@ -1,0 +1,17 @@
+---
+import { ahora, type Evento } from '../lib/datos';
+import { estadoEvento, finEvento } from '../lib/eventos.mjs';
+import { vigencia } from '../lib/vigencia.mjs';
+
+interface Props { evento: Evento }
+const { evento } = Astro.props;
+const estado = estadoEvento(evento, ahora);
+const fin = finEvento(evento);
+const fijo = estado === 'cancelado' ? 'Cancelado' : estado === 'por confirmar' ? 'Por confirmar' : null;
+---
+{fijo ? <span data-estado={estado}>{fijo}</span> : (
+  <Fragment>
+    <span data-estado="próximo" {...vigencia({ hasta: fin }, ahora)}>Próximo</span>
+    <span data-estado="realizado" {...vigencia({ desde: fin }, ahora)}>Realizado</span>
+  </Fragment>
+)}

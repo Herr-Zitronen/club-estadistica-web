@@ -1,0 +1,30 @@
+[
+  {
+    "tipo": "directiva",
+    "nombre": "[Nombre y apellido]",
+    "cargo": "[Cargo 1]",
+    "frase": "[Frase breve de la persona]",
+    "orden": 1,
+    "consentimiento": false,
+    "area": "[Área o interés]",
+    "foto": { "ruta": "[Ruta de la foto]", "alt": "[Qué se ve en la foto]" },
+    "enlaces": [{ "texto": "[Red social]", "url": "[Enlace con https://]" }]
+  },
+  {
+    "tipo": "directiva",
+    "nombre": "[Nombre y apellido]",
+    "cargo": "[Cargo 2]",
+    "frase": "[Frase breve de la persona]",
+    "orden": 2,
+    "consentimiento": false
+  },
+  {
+    "tipo": "docente",
+    "nombre": "[Nombre y apellido]",
+    "cargo": "[Cargo docente y facultad]",
+    "frase": "[Su papel en el club, en una o dos frases]",
+    "orden": 1,
+    "consentimiento": false,
+    "enlaces": [{ "texto": "[Correo institucional]", "url": "[mailto: y el correo]" }]
+  }
+]

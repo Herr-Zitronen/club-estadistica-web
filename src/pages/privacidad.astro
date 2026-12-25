@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import { buscarMarcadores } from '../lib/contenido.mjs';
+import { privacidad } from '../lib/datos';
+import { formatearFecha } from '../lib/eventos.mjs';
+
+const borrador = buscarMarcadores(privacidad).length > 0;
+---
+<Base titulo="Privacidad" descripcion="Qué datos trata el club, para qué y a quién escribir.">
+  <h1>Privacidad</h1>
+  {borrador && <p role="note">Borrador. Lo que va entre corchetes está por confirmar y este texto aún no es un aviso válido.</p>}
+  {privacidad.actualizado && <p>Actualizado el <time datetime={privacidad.actualizado}>{formatearFecha(privacidad.actualizado)}</time>.</p>}
+  {privacidad.secciones.map(({ titulo, texto }) => (
+    <section>
+      <h2>{titulo}</h2>
+      {texto.split(/\n\s*\n/).map((p) => <p>{p}</p>)}
+    </section>
+  ))}
+</Base>

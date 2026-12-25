@@ -1,0 +1,23 @@
+---
+import Solicitud from '../components/Solicitud.astro';
+import Base from '../layouts/Base.astro';
+import { actividades, sitio } from '../lib/datos';
+
+const { ingreso } = sitio;
+---
+<Base titulo="Unirme" descripcion="Para quién es el club, qué se pide, quién te responde y cuándo.">
+  <h1>Unirse al club</h1>
+  <p>Está abierto a {ingreso.quienes}. No hace falta experiencia previa en estadística.</p>
+  <dl>
+    {actividades.length > 0 && (
+      <div>
+        <dt>Qué harás</dt>
+        {actividades.map(({ nombre, descripcion, frecuencia }) => <dd><strong>{nombre}.</strong> {descripcion}{frecuencia && ` (${frecuencia})`}</dd>)}
+      </div>
+    )}
+    <div><dt>Cuánto tiempo pide</dt><dd>{ingreso.tiempo}</dd></div>
+    <div><dt>Qué pasa después</dt><dd>{ingreso.responde} te escribe en un plazo de {ingreso.plazo} con la fecha y el lugar de la siguiente reunión.</dd></div>
+    <div><dt>Si tienes dudas</dt><dd>Escribe a {sitio.correoEnlace ? <a href={`mailto:${sitio.correoEnlace}`}>{sitio.correo}</a> : sitio.correo}.</dd></div>
+  </dl>
+  <Solicitud />
+</Base>

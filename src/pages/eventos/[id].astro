@@ -1,0 +1,70 @@
+---
+import DatosEstructurados from '../../components/DatosEstructurados.astro';
+import DatosEvento from '../../components/DatosEvento.astro';
+import Vigencia from '../../components/Vigencia.astro';
+import Base from '../../layouts/Base.astro';
+import { real, sinPendientes } from '../../lib/contenido.mjs';
+import { eventos, sitio, type Evento } from '../../lib/datos';
+
+export function getStaticPaths() {
+  return eventos.map((evento) => ({ params: { id: evento.id }, props: { evento } }));
+}
+interface Props { evento: Evento }
+const { evento } = Astro.props;
+const parrafos = (evento.descripcion ?? '').split(/\n\s*\n/).filter((p) => p.trim());
+
+// Datos para buscadores: solo si hay fecha y lugar reales, que son los que exigen.
+const e = sinPendientes(evento, ['titulo', 'resumen', 'lugar', 'modalidad']) as Partial<Evento>;
+const enLinea = e.modalidad === 'en línea';
+const lugares = [
+  ...(e.lugar && !enLinea ? [{ '@type': 'Place', name: e.lugar, address: e.lugar }] : []),
+  ...(enLinea || e.modalidad === 'híbrida' ? [{ '@type': 'VirtualLocation', url: e.inscripcion ?? Astro.url.href }] : []),
+];
+const conHora = (fecha: string, hora: string | undefined) => (hora ? `${fecha}T${hora}:00-05:00` : fecha);
+const ultimo = e.fechaFin ?? e.fecha;
+const asistencia = enLinea ? 'Online' : e.modalidad === 'híbrida' ? 'Mixed' : 'Offline';
+const datos = e.titulo && e.fecha && ultimo && lugares.length > 0 && {
+  '@type': 'Event',
+  name: e.titulo,
+  ...(e.resumen && { description: e.resumen }),
+  startDate: conHora(e.fecha, e.hora),
+  // Sin hora de fin conocida no se inventa: basta con el día.
+  ...(e.horaFin ? { endDate: conHora(ultimo, e.horaFin) } : e.fechaFin && { endDate: ultimo }),
+  eventStatus: `https://schema.org/${evento.cancelado ? 'EventCancelled' : 'EventScheduled'}`,
+  eventAttendanceMode: `https://schema.org/${asistencia}EventAttendanceMode`,
+  location: lugares.length === 1 ? lugares[0] : lugares,
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  ...(real(sitio.nombre) && { organizer: { '@type': 'Organization', name: sitio.nombre, url: new URL('/', Astro.site).href } }),
+};
+---
+<Base titulo={evento.titulo} descripcion={evento.resumen}>
+  {datos && <DatosEstructurados slot="cabeza" datos={datos} />}
+  <article>
+    <p><a href="/eventos/">Todos los eventos</a></p>
+    <h1>{evento.titulo}</h1>
+    <p>{evento.resumen}</p>
+    {evento.cancelado && <p role="note"><strong>Este evento se canceló.</strong> <a href="/eventos/">Mira los próximos</a>.</p>}
+    <DatosEvento evento={evento} />
+    <Vigencia />
+    {parrafos.length > 0 && (
+      <section aria-labelledby="sobre">
+        <h2 id="sobre">Sobre el evento</h2>
+        {parrafos.map((p) => <p>{p}</p>)}
+      </section>
+    )}
+    {evento.programa.length > 0 && (
+      <section aria-labelledby="programa">
+        <h2 id="programa">Programa</h2>
+        <ol>
+          {evento.programa.map((parte) => (
+            <li>
+              {parte.hora && <p><time datetime={parte.hora}>{parte.hora}</time></p>}
+              <h3>{parte.titulo}</h3>
+              {parte.detalle && <p>{parte.detalle}</p>}
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+  </article>
+</Base>

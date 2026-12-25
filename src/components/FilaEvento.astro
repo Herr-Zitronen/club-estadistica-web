@@ -1,0 +1,20 @@
+---
+// Un evento dentro de una lista. Debe ir en un <ul>.
+import type { Evento } from '../lib/datos';
+import EstadoEvento from './EstadoEvento.astro';
+import FechaEvento from './FechaEvento.astro';
+
+interface Props {
+  evento: Evento;
+  'data-desde'?: number | undefined;
+  'data-hasta'?: number | undefined;
+  hidden?: boolean | undefined;
+}
+const { evento, ...atributos } = Astro.props;
+---
+<li data-fila-evento {...atributos}>
+  <h3><a href={`/eventos/${evento.id}/`}>{evento.titulo}</a></h3>
+  <p><FechaEvento evento={evento} /></p>
+  {evento.cancelado && <p><EstadoEvento evento={evento} /></p>}
+  <p>{evento.resumen}</p>
+</li>

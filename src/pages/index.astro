@@ -1,0 +1,56 @@
+---
+import DatosEstructurados from '../components/DatosEstructurados.astro';
+import FiguraEncuesta from '../components/FiguraEncuesta.astro';
+import HojaEvento from '../components/HojaEvento.astro';
+import Relieve from '../components/Relieve.astro';
+import Vacio from '../components/Vacio.astro';
+import Vigencia from '../components/Vigencia.astro';
+import Base from '../layouts/Base.astro';
+import { real } from '../lib/contenido.mjs';
+import { ahora, eventos, sitio } from '../lib/datos';
+import { turnos, vigencia } from '../lib/vigencia.mjs';
+
+const { lista, vacioDesde } = turnos(eventos, ahora);
+const porConfirmar = eventos.some((e) => !e.fecha && !e.cancelado);
+const organizacion = real(sitio.nombre) && {
+  '@type': 'Organization',
+  name: sitio.nombre,
+  url: new URL('/', Astro.site).href,
+  ...(real(sitio.descripcion) && { description: sitio.descripcion }),
+  ...(sitio.correoEnlace && { email: sitio.correoEnlace }),
+  ...(sitio.instagram && { sameAs: [sitio.instagram] }),
+  ...(real(sitio.institucion) && { parentOrganization: { '@type': 'Organization', name: sitio.institucion } }),
+};
+---
+<Base>
+  {organizacion && <DatosEstructurados slot="cabeza" datos={organizacion} />}
+
+  <section>
+    <Relieve variante="portada" />
+    <h1>Aprender qué dicen los datos, y con cuánta certeza.</h1>
+    <p>Somos el Club de Estadística de {sitio.institucion}: estudiantes que se reúnen para analizar datos reales con método.</p>
+    <p><a href="/unirme/">Unirme al club</a> <a href="/equipo/">Conocer al equipo</a></p>
+  </section>
+
+  <section aria-labelledby="proxima">
+    <h2 id="proxima">Próxima reunión</h2>
+    {lista.map(({ evento, desde, hasta }) => <HojaEvento evento={evento} {...vigencia({ desde, hasta }, ahora)} />)}
+    <Vacio titulo={porConfirmar ? 'La fecha está por confirmar' : 'Todavía no hay una reunión anunciada'} {...vigencia({ desde: vacioDesde }, ahora)}>
+      <p>{porConfirmar
+        ? <a href="/eventos/">Ver los eventos en preparación</a>
+        : <Fragment>Puedes <a href="/unirme/">unirte al club</a>. La siguiente aparecerá aquí.</Fragment>}</p>
+    </Vacio>
+    <Vigencia />
+  </section>
+
+  <section aria-labelledby="encuesta">
+    <h2 id="encuesta">¿Cuánto se puede confiar en una encuesta?</h2>
+    <p>Es el tipo de pregunta que trabajamos. La respuesta depende menos de la población que de a cuántas personas se pregunta.</p>
+    <ol>
+      <li><h3>100 personas</h3><p>Si la mitad responde que sí, el valor real podría estar unos 10 puntos por encima o por debajo.</p></li>
+      <li><h3>400 personas</h3><p>Con cuatro veces más respuestas, el margen baja a la mitad: unos 5 puntos.</p></li>
+      <li><h3>1600 personas</h3><p>Volver a reducirlo a la mitad exige otra vez cuatro veces más respuestas. Cada mejora cuesta más que la anterior.</p></li>
+    </ol>
+    <FiguraEncuesta alternativa="Tres curvas centradas en 50 %. Al pasar de 100 a 400 y a 1600 personas, el margen de error baja de 9,8 a 4,9 y a 2,5 puntos." />
+  </section>
+</Base>

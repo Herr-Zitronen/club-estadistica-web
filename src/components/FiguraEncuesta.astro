@@ -1,0 +1,12 @@
+---
+// Hueco de la figura de las tres muestras: la dibuja el diseño.
+interface Props {
+  /** Lo mismo que muestra el dibujo, en texto. Debe ir como nombre accesible del SVG. */
+  alternativa: string;
+}
+const { alternativa } = Astro.props;
+---
+<figure data-figura="encuesta" data-alternativa={alternativa}>
+  <slot />
+  <figcaption>Resultados posibles de una encuesta cuando el valor real es 50&nbsp;%. Margen con 95&nbsp;% de confianza y muestreo aleatorio simple.</figcaption>
+</figure>

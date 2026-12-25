@@ -1,0 +1,5 @@
+[
+  { "tipo": "docente", "nombre": "Docente de Prueba", "cargo": "Docente responsable", "frase": "Frase inventada.", "orden": 1, "consentimiento": true, "foto": { "ruta": "/medios/persona.jpg", "alt": "Degradado de prueba" }, "enlaces": [{ "texto": "Correo", "url": "mailto:docente@ejemplo.test" }] },
+  { "tipo": "directiva", "nombre": "Persona Sin Foto", "cargo": "Presidencia", "frase": "Frase inventada.", "orden": 1, "consentimiento": true, "area": "", "foto": { "ruta": "", "alt": "" }, "enlaces": [{ "texto": "", "url": "" }] },
+  { "tipo": "directiva", "nombre": "Persona Con Foto", "cargo": "Secretaría", "frase": "Frase inventada.", "orden": 2, "consentimiento": true, "area": "Muestreo", "foto": { "ruta": "/medios/persona.jpg", "alt": "Degradado de prueba" }, "enlaces": [] }
+]

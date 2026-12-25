@@ -1,0 +1,19 @@
+---
+// El próximo evento, destacado en Inicio.
+import type { Evento } from '../lib/datos';
+import FechaEvento from './FechaEvento.astro';
+
+interface Props {
+  evento: Evento;
+  'data-desde'?: number | undefined;
+  'data-hasta'?: number | undefined;
+  hidden?: boolean | undefined;
+}
+const { evento, ...atributos } = Astro.props;
+---
+<article data-hoja-evento {...atributos}>
+  <h3>{evento.titulo}</h3>
+  <p><FechaEvento evento={evento} /></p>
+  {evento.lugar && <p>{evento.lugar}</p>}
+  <p><a href={`/eventos/${evento.id}/`} aria-label={`Ver detalles de ${evento.titulo}`}>Ver detalles</a></p>
+</article>

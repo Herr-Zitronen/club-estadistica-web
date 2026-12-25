@@ -1,0 +1,16 @@
+---
+// Estado vacío: dice qué falta y ofrece una salida. El detalle va en el contenido.
+interface Props {
+  titulo: string;
+  nivel?: 2 | 3 | undefined;
+  'data-desde'?: number | undefined;
+  'data-hasta'?: number | undefined;
+  hidden?: boolean | undefined;
+}
+const { titulo, nivel = 3, ...atributos } = Astro.props;
+const Titulo = `h${nivel}` as const;
+---
+<div data-vacio {...atributos}>
+  <Titulo>{titulo}</Titulo>
+  <slot />
+</div>

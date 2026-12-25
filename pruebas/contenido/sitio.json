@@ -1,0 +1,6 @@
+{
+  "nombre": "Club de Estadística de prueba", "institucion": "Universidad de Prueba", "descripcion": "Contenido inventado para probar la web.",
+  "periodo": "2098-2099", "direccionWeb": "https://ejemplo.test", "correo": "club@ejemplo.test", "formulario": "https://externo.test/formulario",
+  "instagram": "https://externo.test/instagram", "imagenCompartir": { "ruta": "/medios/persona.jpg", "alt": "Degradado de prueba" },
+  "ingreso": { "quienes": "estudiantes de cualquier carrera", "tiempo": "Una reunión semanal de una hora. La asistencia es libre.", "responde": "La secretaría del club", "plazo": "tres días" }
+}

@@ -1,0 +1,6 @@
+[
+  { "id": "pasado", "titulo": "Evento pasado", "resumen": "Ya se hizo.", "fecha": "2020-03-05", "hora": "18:00", "lugar": "Aula 1", "modalidad": "presencial" },
+  { "id": "completo", "titulo": "Evento completo", "resumen": "Con todos los campos; sirve para probar comas, y punto y coma.", "cancelado": false, "fecha": "2099-03-10", "fechaFin": "", "hora": "18:30", "horaFin": "20:00", "lugar": "Aula 2, edificio B", "modalidad": "híbrida", "descripcion": "Primer párrafo.\n\nSegundo párrafo.", "requisitos": "Ninguno", "inscripcion": "https://externo.test/inscripcion", "limiteInscripcion": "2099-03-08", "programa": [{ "hora": "18:30", "titulo": "Bienvenida", "detalle": "" }, { "hora": "", "titulo": "Taller", "detalle": "Con datos inventados." }] },
+  { "id": "cancelado", "titulo": "Evento cancelado", "resumen": "No se hará.", "cancelado": true, "fecha": "2099-03-01", "hora": "18:00", "lugar": "Aula 1", "modalidad": "presencial" },
+  { "id": "varios-dias", "titulo": "Evento de varios días", "resumen": "Sin hora.", "fecha": "2099-04-10", "fechaFin": "2099-04-12", "modalidad": "en línea" }
+]

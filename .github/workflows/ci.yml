@@ -1,0 +1,63 @@
+# Comprueba la web. No despliega: de eso se encarga Cloudflare Pages al recibir el cambio.
+# Un fallo de peso en un cambio del editor avisa por correo, pero no impide que se publique.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  contenido:
+    name: Tipos, pruebas, construcción y pesos
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .node-version, cache: npm }
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - run: npm run test:dist
+
+  # Con datos inventados y completos: así se prueban fechas, fotos, calendario y el modo de publicación
+  # aunque el contenido real todavía tenga marcadores.
+  navegador:
+    name: Playwright, axe y Lighthouse
+    needs: contenido
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CONTENIDO: prueba
+      PUBLICAR: '1'
+      SITE_URL: https://ejemplo.test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .node-version, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:dist
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - name: Lighthouse
+        run: npx --yes @lhci/cli@0.15.1 autorun
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: informes
+          path: |
+            playwright-report
+            test-results
+            .lighthouseci/informes
+          include-hidden-files: true
+          retention-days: 14

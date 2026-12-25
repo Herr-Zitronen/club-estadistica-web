@@ -1,0 +1,21 @@
+# Cabeceras de Cloudflare Pages. Se suman todas las reglas que coinciden con la dirección.
+#
+# La política de seguridad (CSP) está repartida en dos:
+#  - Qué scripts y estilos se ejecutan: en una etiqueta <meta> de cada página, con la huella de cada
+#    bloque en línea. La genera Astro (astro.config.mjs), así que no hay que copiar huellas a mano.
+#  - Quién puede incrustar la web: aquí, porque frame-ancestors no funciona en una etiqueta <meta>.
+# No añadas default-src ni script-src a esta cabecera: el navegador aplica ambas políticas a la vez y
+# bloquearía los bloques en línea que la otra permite.
+
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000
+
+# El nombre de estos archivos cambia con su contenido: se pueden guardar un año sin preguntar.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -1,0 +1,27 @@
+---
+import { incompleto, sitio } from '../lib/datos';
+import Vacio from './Vacio.astro';
+
+const campos = [
+  { nombre: 'Nombre', obligatorio: true },
+  { nombre: 'Carrera y semestre', obligatorio: true },
+  { nombre: 'Correo', obligatorio: true },
+  { nombre: 'Qué te interesa', obligatorio: false },
+];
+---
+<section aria-labelledby="solicitud">
+  <h2 id="solicitud">Solicitud de ingreso</h2>
+  {sitio.formulario ? (
+    <Fragment>
+      <ul>
+        {campos.map(({ nombre, obligatorio }) => <li>{nombre} <span>{obligatorio ? 'Obligatorio' : 'Opcional'}</span></li>)}
+      </ul>
+      <p><a href={sitio.formulario} target="_blank" rel="noopener">Abrir el formulario</a></p>
+      <p>Se abre en otra pestaña. El club usa estos datos solo para contactarte. <a href="/privacidad/">Privacidad</a></p>
+    </Fragment>
+  ) : (
+    <Vacio titulo={incompleto ? 'El formulario aún no está listo' : 'La inscripción está cerrada'}>
+      <p>Para saber cuándo abre, escribe a {sitio.correoEnlace ? <a href={`mailto:${sitio.correoEnlace}`}>{sitio.correo}</a> : sitio.correo}.</p>
+    </Vacio>
+  )}
+</section>

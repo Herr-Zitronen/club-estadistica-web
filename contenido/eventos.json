@@ -1,0 +1,21 @@
+[
+  {
+    "id": "evento-1",
+    "titulo": "[Nombre del evento 1]",
+    "resumen": "[Qué se hará, en una línea]",
+    "fecha": "[Fecha AAAA-MM-DD]",
+    "hora": "[Hora HH:MM]",
+    "lugar": "[Lugar]",
+    "modalidad": "[presencial, en línea o híbrida]",
+    "descripcion": "[Qué se aprenderá, para quién es y qué conviene llevar]",
+    "requisitos": "[Requisitos o «Ninguno»]",
+    "inscripcion": "[Enlace con https://]",
+    "limiteInscripcion": "[Fecha límite AAAA-MM-DD]",
+    "programa": [{ "hora": "[Hora HH:MM]", "titulo": "[Parte 1]", "detalle": "[Detalle en una línea]" }]
+  },
+  {
+    "id": "evento-2",
+    "titulo": "[Nombre del evento 2]",
+    "resumen": "[Qué se hará, en una línea]"
+  }
+]

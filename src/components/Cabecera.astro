@@ -1,0 +1,20 @@
+---
+import { sitio } from '../lib/datos';
+
+const paginas = [
+  { ruta: '/eventos/', texto: 'Eventos' },
+  { ruta: '/equipo/', texto: 'Equipo' },
+  { ruta: '/unirme/', texto: 'Unirme' },
+];
+const actual = Astro.url.pathname;
+// «page» es la propia página; «true», una página interior de esa sección (un evento).
+const marca = (ruta: string) => (actual === ruta ? 'page' : actual.startsWith(ruta) ? 'true' : undefined);
+---
+<header>
+  <a href="/" aria-current={marca('/') === 'page' ? 'page' : undefined}>{sitio.nombre}</a>
+  <nav aria-label="Principal">
+    <ul>
+      {paginas.map(({ ruta, texto }) => <li><a href={ruta} aria-current={marca(ruta)}>{texto}</a></li>)}
+    </ul>
+  </nav>
+</header>

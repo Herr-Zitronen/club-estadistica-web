@@ -1,0 +1,4 @@
+[
+  { "nombre": "[Actividad 1]", "descripcion": "[En qué consiste, en una o dos frases]", "frecuencia": "[Cada cuánto]", "orden": 1 },
+  { "nombre": "[Actividad 2]", "descripcion": "[En qué consiste, en una o dos frases]", "orden": 2 }
+]

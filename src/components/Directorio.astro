@@ -1,0 +1,42 @@
+---
+import { Image } from 'astro:assets';
+import type { Integrante } from '../lib/datos';
+import { buscarFoto } from '../lib/medios';
+import Relieve from './Relieve.astro';
+import Vacio from './Vacio.astro';
+
+interface Props { docentes: Integrante[]; directiva: Integrante[] }
+const { docentes, directiva } = Astro.props;
+const personas = await Promise.all([...docentes, ...directiva].map(async (persona) => ({
+  persona,
+  foto: persona.foto && { src: await buscarFoto(persona.foto.ruta), alt: persona.foto.alt },
+})));
+---
+{personas.length > 0 && (
+  <ul data-directorio>
+    {personas.map(({ persona, foto }, i) => (
+      <li>
+        <article>
+          {foto
+            ? <Image src={foto.src} alt={foto.alt} width={640} height={800} widths={[320, 480, 640]} sizes="(max-width: 860px) 90vw, 480px" fit="cover" format="webp" loading={i === 0 ? 'eager' : 'lazy'} />
+            : <Relieve variante="retrato" semilla={i} />}
+          <h2>{persona.nombre}</h2>
+          <p>{persona.cargo}</p>
+          {persona.area && <p>{persona.area}</p>}
+          <p>{persona.frase}</p>
+          {persona.enlaces.length > 0 && (
+            <ul>
+              {persona.enlaces.map(({ texto, url }) => <li>{url ? <a href={url} aria-label={`${texto} de ${persona.nombre}`}>{texto}</a> : texto}</li>)}
+            </ul>
+          )}
+        </article>
+      </li>
+    ))}
+  </ul>
+)}
+{directiva.length === 0 && (
+  <Vacio titulo="Directiva por confirmar" nivel={2}><p>Publicaremos aquí a sus integrantes cuando se confirmen.</p></Vacio>
+)}
+{docentes.length === 0 && (
+  <Vacio titulo="Docente responsable por confirmar" nivel={2}><p>Lo publicaremos aquí cuando se confirme.</p></Vacio>
+)}

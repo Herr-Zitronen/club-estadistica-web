@@ -1,0 +1,11 @@
+---
+import { sitio } from '../lib/datos';
+---
+<footer>
+  <p>{`${sitio.nombre}, ${sitio.institucion}`}</p>
+  <ul>
+    <li>{sitio.correoEnlace ? <a href={`mailto:${sitio.correoEnlace}`}>{sitio.correo}</a> : sitio.correo}</li>
+    {sitio.instagram && <li><a href={sitio.instagram}>Instagram</a></li>}
+    <li><a href="/privacidad/">Privacidad</a></li>
+  </ul>
+</footer>

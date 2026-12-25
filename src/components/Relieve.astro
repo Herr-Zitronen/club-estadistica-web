@@ -1,0 +1,10 @@
+---
+// Hueco del gráfico de superficie: lo dibuja el diseño. Es decorativo y no debe llevar información.
+interface Props {
+  variante?: 'portada' | 'retrato' | undefined;
+  /** Cambia la forma entre personas, siempre igual para la misma. */
+  semilla?: number | undefined;
+}
+const { variante = 'portada', semilla = 0 } = Astro.props;
+---
+<div data-relieve={variante} data-semilla={semilla} aria-hidden="true"></div>

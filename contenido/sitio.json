@@ -1,0 +1,16 @@
+{
+  "nombre": "[Nombre oficial del club]",
+  "institucion": "[Institución]",
+  "descripcion": "[Qué es el club, en una frase de hasta 160 caracteres]",
+  "periodo": "[Periodo de la directiva]",
+  "direccionWeb": "[Dirección web con https://]",
+  "correo": "[Correo del club]",
+  "formulario": "[Enlace del formulario con https://]",
+  "instagram": "[Enlace de Instagram con https://]",
+  "ingreso": {
+    "quienes": "estudiantes de [carreras o facultades]",
+    "tiempo": "[Frecuencia y duración de las reuniones.] [Si la asistencia es obligatoria o no.]",
+    "responde": "[Nombre o cargo]",
+    "plazo": "[días]"
+  }
+}

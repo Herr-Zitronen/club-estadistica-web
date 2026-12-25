@@ -1,0 +1,10 @@
+---
+import Directorio from '../components/Directorio.astro';
+import Base from '../layouts/Base.astro';
+import { directiva, docentes, sitio } from '../lib/datos';
+---
+<Base titulo="Equipo" descripcion={`Quiénes organizan el club en ${sitio.periodo} y a quién puedes escribir.`}>
+  <h1>Equipo</h1>
+  <p>{docentes.length > 0 ? `La directiva de ${sitio.periodo} y el docente que respalda al club.` : `La directiva de ${sitio.periodo}.`}</p>
+  <Directorio docentes={docentes} directiva={directiva} />
+</Base>
