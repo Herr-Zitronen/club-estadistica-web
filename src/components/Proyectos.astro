@@ -1,0 +1,40 @@
+---
+// Lista de proyectos; el primero va destacado. El título de la sección y el margen exterior los pone la página.
+import type { Proyecto } from '../lib/datos';
+import Figura from './Figura.astro';
+import Flecha from './Flecha.astro';
+
+interface Props {
+  proyectos: Proyecto[];
+  /** Nivel del título de cada proyecto. */
+  nivel: 2 | 3;
+}
+const { proyectos, nivel } = Astro.props;
+const Titulo = `h${nivel}` as const;
+---
+<ul class="lista">
+  {proyectos.map(({ id, titulo, periodo, resumen, figura }, i) => (
+    <li class:list={['hoja', { destacado: i === 0 }]}>
+      <div>
+        <p class="apoyo tenue">{periodo}</p>
+        <Titulo class="t3">{titulo}</Titulo>
+        <p class="resumen">{resumen}</p>
+        <a class="enlace" href={`/proyectos/${id}/`}>Ver el proyecto<span class="solo-lector">: {titulo}</span><Flecha /></a>
+      </div>
+      <Figura figura={figura} />
+    </li>
+  ))}
+</ul>
+
+<style>
+  .lista{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;margin-top:32px}
+  .lista>li{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:28px;padding:clamp(20px,4vw,40px)}
+  .t3{margin-top:4px}
+  .resumen{margin-top:12px;max-width:34em}
+  .enlace{margin-top:8px}
+  @media(min-width:861px){
+    .lista{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .lista>.destacado{grid-column:1/-1;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(40px,6vw,88px)}
+    .destacado .t3{font-size:2rem}
+  }
+</style>

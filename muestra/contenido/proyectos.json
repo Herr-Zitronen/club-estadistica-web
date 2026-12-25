@@ -1,0 +1,97 @@
+[
+  {
+    "id": "estudio",
+    "titulo": "Horas de estudio por semana (ejemplo)",
+    "resumen": "Encuesta inventada sobre cuánto estudian los miembros fuera de clase.",
+    "periodo": "Ejemplo · 2026",
+    "pregunta": "¿Cuántas horas por semana estudian los miembros fuera de clase?",
+    "datos": "Respuestas inventadas de 60 personas a una encuesta de una sola pregunta.",
+    "metodo": "Se agruparon las respuestas en cuatro intervalos y se contó cuántas hay en cada uno.",
+    "resultado": "El intervalo más frecuente es de 5 a 10 horas, con 27 de 60 respuestas. Al ser una muestra inventada, no permite concluir nada.",
+    "autores": [
+      "Presidencia de ejemplo",
+      "Secretaría de ejemplo"
+    ],
+    "figura": {
+      "pie": "Respuestas inventadas de 60 personas.",
+      "unidad": "personas",
+      "datos": [
+        {
+          "etiqueta": "Menos de 5 horas",
+          "valor": 8
+        },
+        {
+          "etiqueta": "De 5 a 10 horas",
+          "valor": 27
+        },
+        {
+          "etiqueta": "De 11 a 15 horas",
+          "valor": 18
+        },
+        {
+          "etiqueta": "Más de 15 horas",
+          "valor": 7
+        }
+      ]
+    }
+  },
+  {
+    "id": "transporte",
+    "titulo": "Tiempo de viaje a la universidad (ejemplo)",
+    "resumen": "Comparación inventada del tiempo medio según el medio de transporte.",
+    "periodo": "Ejemplo · 2026",
+    "pregunta": "¿Cambia el tiempo medio de viaje según el medio de transporte?",
+    "datos": "Tiempos inventados de un solo trayecto, anotados por cada participante.",
+    "metodo": "Se calculó el promedio de cada medio de transporte.",
+    "resultado": "El bus tiene el promedio más alto, 42,5 min. Sin el tamaño de cada grupo no se puede medir la incertidumbre.",
+    "autores": [
+      "Secretaría de ejemplo"
+    ],
+    "figura": {
+      "pie": "Promedios inventados de un solo trayecto.",
+      "unidad": "min",
+      "datos": [
+        {
+          "etiqueta": "Bus",
+          "valor": 42.5
+        },
+        {
+          "etiqueta": "Auto",
+          "valor": 24
+        },
+        {
+          "etiqueta": "A pie",
+          "valor": 16
+        }
+      ]
+    }
+  },
+  {
+    "id": "biblioteca",
+    "titulo": "Uso de la biblioteca (ejemplo)",
+    "resumen": "Conteo inventado de visitas por día.",
+    "periodo": "Ejemplo · 2026",
+    "pregunta": "¿Qué día recibe más visitas la biblioteca?",
+    "datos": "Conteo inventado de entradas durante una semana.",
+    "metodo": "Se sumaron las visitas de cada día.",
+    "resultado": "El lunes tuvo más visitas, 120. Una sola semana no basta para afirmar que ocurre siempre.",
+    "figura": {
+      "pie": "Visitas inventadas en una semana.",
+      "unidad": "visitas",
+      "datos": [
+        {
+          "etiqueta": "Lunes",
+          "valor": 120
+        },
+        {
+          "etiqueta": "Miércoles",
+          "valor": 95
+        },
+        {
+          "etiqueta": "Viernes",
+          "valor": 60
+        }
+      ]
+    }
+  }
+]

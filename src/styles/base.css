@@ -1,0 +1,66 @@
+/* Base común. Se escribe para celular y se amplía con min-width. Los colores son siempre tokens. */
+@font-face{font-family:"STIX Two Text";src:url("../assets/fuentes/stix-two.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Geologica;src:url("../assets/fuentes/geologica.woff2") format("woff2");font-weight:300 500;font-display:swap}
+
+:root,[data-dim=dia]{
+  --bg:#E4E9EA;--hoja:#FAFCFC;--ink:#122023;--mut:#47575B;--acc:#0D4653;--acc2:#09343E;--sobre-acc:#FFF;
+  --lin:#C0CBCE;--borde:#73848A;--error:#8A2525;--osc:#0D4653;--sobre-osc:#FFF;
+  --som:0 1px 2px rgb(9 54 65 / .1),0 24px 60px -20px rgb(9 54 65 / .32);color-scheme:light}
+[data-dim=noche]{
+  --bg:#0D4653;--hoja:#165463;--ink:#F0F5F6;--mut:#B6CBD0;--acc:#E4E9EA;--acc2:#FFF;--sobre-acc:#0D4653;
+  --lin:#336875;--borde:#84A3AB;--error:#FFC2B8;--osc:#165463;--sobre-osc:#FFF;
+  --som:0 1px 2px rgb(4 22 27 / .1),0 24px 60px -20px rgb(4 22 27 / .7);color-scheme:dark}
+:root{
+  --sal:cubic-bezier(.22,.8,.24,1);
+  --f-titulo:"STIX Two Text","Times New Roman",Times,serif;--f-texto:Geologica,Arial,sans-serif;
+  --margen:clamp(20px,4vw,48px);--entre:clamp(88px,11vw,152px)}
+
+*,::before,::after{box-sizing:border-box}
+*{margin:0}
+/* Imprescindible: sin esto se verían a la vez la reunión pasada y el aviso de fecha por confirmar. */
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}
+body{font:300 1.125rem/1.6 var(--f-texto);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+[data-dim]{color:var(--ink);background:var(--bg)}
+a{color:inherit;text-underline-offset:.25em;text-decoration-thickness:1px}
+ul,ol{padding:0;list-style:none}
+dd{margin:0}
+img{display:block;max-width:100%;height:auto}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:2px}
+main:focus,section:focus{outline:none}
+
+h1,h2,h3,.t1,.t2,.t3{font-family:var(--f-titulo);font-weight:400;text-wrap:balance}
+h1,.t1{font-size:clamp(2.5rem,1.6rem + 3.7vw,4.75rem);line-height:1.06;letter-spacing:-.035em}
+h2,.t2{font-size:clamp(1.875rem,1.4rem + 1.9vw,2.875rem);line-height:1.14;letter-spacing:-.026em}
+h3,.t3{font-size:1.5rem;line-height:1.22;letter-spacing:-.016em}
+
+.ancho{max-width:1240px;margin-inline:auto;padding-inline:var(--margen)}
+.entrada{font-size:clamp(1.125rem,1.05rem + .35vw,1.3125rem);line-height:1.5;color:var(--mut);max-width:34em;text-wrap:pretty}
+.tenue{color:var(--mut)}
+.apoyo{font-size:1rem;line-height:1.5}
+.hoja{background:var(--hoja);box-shadow:var(--som);border-radius:3px}
+.solo-lector{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.boton{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:0 26px;background:var(--acc);color:var(--sobre-acc);text-decoration:none;font:400 1.0625rem/1.2 var(--f-texto);border:0;border-radius:3px;cursor:pointer;transition:background .2s,transform .2s var(--sal)}
+/* El botón se hunde mientras el dedo está encima. */
+.boton:active{transform:scale(.96)}
+.enlace{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:400;text-decoration:underline 1px;text-underline-offset:.35em}
+.boton svg,.enlace svg{flex:none;width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6;transition:transform .3s var(--sal)}
+@media(hover:hover){.boton:hover{background:var(--acc2)}:is(.boton,.enlace):hover svg{transform:translateX(4px)}}
+
+.salto{position:absolute;left:var(--margen);top:8px;z-index:20;padding:12px 18px;background:var(--acc);color:var(--sobre-acc);border-radius:3px}
+.salto:not(:focus){clip-path:inset(50%);pointer-events:none}
+
+/* Titular visible al abrir: sube desde un borde invisible, sin JS. */
+@keyframes sube{from{transform:translateY(140%)}}
+.titular{display:block;overflow:clip;padding:.12em .08em .24em;margin:-.12em -.08em -.24em}
+.titular>span{display:block;animation:sube .85s var(--sal) backwards}
+
+@media print{[data-titular],[data-entra]{opacity:1!important}}
+
+/* Entre páginas: solo con ratón. En táctil, Safari 26 falla con su barra. */
+@media(hover:hover) and (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,::before,::after{animation:none!important;transition:none!important}}

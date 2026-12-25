@@ -1,0 +1,29 @@
+# Reconstrucción semanal. Opcional y apagada: la web ya oculta la reunión pasada en el navegador.
+# Solo sirve para que también queden al día los buscadores y quien navegue sin JavaScript.
+#
+# Para encenderla (docs/DESPLIEGUE.md, «Reconstrucción semanal»):
+#  1. En Cloudflare Pages, crea un deploy hook de la rama main y guarda su dirección en GitHub como
+#     el secreto CLOUDFLARE_DEPLOY_HOOK. Quien tenga esa dirección puede lanzar construcciones.
+#  2. En GitHub, crea la variable RECONSTRUIR con el valor si.
+# En repositorios públicos, GitHub apaga las tareas programadas tras 60 días sin cambios.
+name: Reconstrucción semanal
+
+on:
+  schedule:
+    - cron: '0 6 * * 1' # Lunes, 01:00 de Ecuador.
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  avisar:
+    if: vars.RECONSTRUIR == 'si'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Pedir la construcción a Cloudflare Pages
+        env:
+          ENLACE: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+        run: |
+          test -n "$ENLACE" || { echo "Falta el secreto CLOUDFLARE_DEPLOY_HOOK."; exit 1; }
+          curl --fail --silent --show-error --output /dev/null -X POST "$ENLACE"

@@ -1,0 +1,31 @@
+---
+import Actividades from '../components/Actividades.astro';
+import Curva from '../components/Curva.astro';
+import Directorio from '../components/Directorio.astro';
+import Base from '../layouts/Base.astro';
+import { directiva, docentes, sitio } from '../lib/datos';
+---
+<Base titulo="El club" descripcion={`Qué hace el club y quiénes lo organizan en ${sitio.periodo}.`}>
+  <div class="ancho cabeza">
+    <h1 class="titular"><span>El club</span></h1>
+    <p class="entrada">Qué hacemos y quiénes lo organizan.</p>
+  </div>
+  <Actividades />
+  <section id="equipo" class="ancho equipo" aria-labelledby="equipo-titulo" tabindex="-1">
+    <Curva />
+    <h2 id="equipo-titulo" data-titular>Equipo</h2>
+    <p class="entrada">{docentes.length > 0 ? `La directiva de ${sitio.periodo} y el docente que respalda al club.` : `La directiva de ${sitio.periodo}.`}</p>
+    <Directorio docentes={docentes} directiva={directiva} nivel={3} />
+  </section>
+</Base>
+
+<script>
+  import '../lib/entradas';
+</script>
+
+<style>
+  /* La curva de las actividades tapa hasta 72 px de lo anterior. */
+  .cabeza{padding-block:clamp(40px,7vw,96px) calc(clamp(56px,9vw,128px) + 40px)}
+  .equipo{padding-block:clamp(56px,9vw,128px) var(--entre)}
+  .entrada{margin-top:16px}
+</style>

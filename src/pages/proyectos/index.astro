@@ -1,0 +1,25 @@
+---
+import Proyectos from '../../components/Proyectos.astro';
+import Vacio from '../../components/Vacio.astro';
+import Base from '../../layouts/Base.astro';
+import { proyectos } from '../../lib/datos';
+---
+<Base titulo="Proyectos" descripcion="Trabajos con datos del club, con su pregunta, su método y sus resultados.">
+  <div class="ancho pagina">
+    <h1 class="titular"><span>Proyectos</span></h1>
+    <p class="entrada">Trabajos con datos hechos por miembros del club.</p>
+    {proyectos.length > 0 ? <Proyectos proyectos={proyectos} nivel={2} /> : (
+      <div class="vacia">
+        <Vacio titulo="Todavía no hay proyectos publicados" nivel={2}>
+          <p>Cuando haya uno, aparecerá aquí. Mientras tanto, puedes <a href="/unirme/">unirte al club</a>.</p>
+        </Vacio>
+      </div>
+    )}
+  </div>
+</Base>
+
+<style>
+  .pagina{padding-block:clamp(40px,7vw,96px) var(--entre)}
+  .entrada{margin-top:16px}
+  .vacia{margin-top:32px}
+</style>

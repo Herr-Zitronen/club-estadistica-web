@@ -1,0 +1,28 @@
+---
+import Flecha from '../components/Flecha.astro';
+import Relieve from '../components/Relieve.astro';
+import Base from '../layouts/Base.astro';
+---
+<Base titulo="Página no encontrada" descripcion="Esta dirección no existe." sinIndice>
+  <div class="ancho pagina">
+    <div>
+      <h1 class="titular"><span>Esta página es un valor atípico</span></h1>
+      <p class="entrada">La dirección no existe o cambió. Puedes volver al inicio o mirar los proyectos.</p>
+      <p class="salidas"><a class="boton" href="/">Volver al inicio<Flecha /></a>{' '}<a class="enlace" href="/proyectos/">Ver los proyectos<Flecha /></a></p>
+    </div>
+    <div class="figura"><Relieve variante="cierre" /></div>
+  </div>
+</Base>
+<style>
+  /* El relieve va al lado, no detrás: sobre sus laderas oscuras el texto no se leería. */
+  .pagina{overflow-x:clip;display:grid;gap:40px;padding-block:clamp(40px,7vw,96px) clamp(48px,7vw,96px)}
+  .entrada{margin-top:20px}
+  .salidas{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-top:28px}
+  .figura{position:relative;aspect-ratio:8/5}
+  /* Centrado: en el cierre de Inicio el relieve se apoya abajo y aquí saldría cortado. */
+  .pagina .figura :global(.relieve){overflow:visible}
+  .pagina .figura :global(.caja){--x:50cqw;--y:51cqh}
+  @media(min-width:861px){
+    .pagina{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:64svh;align-items:center}
+  }
+</style>

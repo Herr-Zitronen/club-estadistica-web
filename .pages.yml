@@ -1,0 +1,388 @@
+# Editor de contenido (Pages CMS). Todos los campos de src/lib/contenido.mjs tienen que estar aquí:
+# al guardar, el editor borra los que no conoce, sobre todo en los archivos que son una lista.
+# Los patrones aceptan el campo vacío y los marcadores [ ], para poder guardar un borrador a medias.
+media:
+  - name: fotos
+    label: Fotos
+    input: src/medios
+    output: /medios
+    extensions: [jpg, jpeg, png, webp]
+    maxsize: 5MB
+    rename: safe
+
+# No se activa commit.identity: user. Escribiría el nombre y el correo de cada editor en el historial.
+settings:
+  commit:
+    templates:
+      create: "contenido: crear {filename}"
+      update: "contenido: actualizar {filename}"
+      delete: "contenido: borrar {filename}"
+      rename: "contenido: renombrar {filename}"
+
+content:
+  - name: reunion
+    label: Próxima reunión
+    type: file
+    path: contenido/reunion.json
+    operations: { create: false, delete: false }
+    fields:
+      - name: titulo
+        label: Título
+        description: "Opcional. Por ejemplo: Taller de muestreo."
+        type: string
+        options: { maxlength: 100 }
+      - name: fecha
+        label: Fecha
+        description: "Déjala vacía si aún no se sabe: la web dirá que está por confirmar. Cuando pase, lo dirá sola."
+        type: date
+        options: { format: yyyy-MM-dd }
+      - name: hora
+        label: Hora
+        description: "Hora de Ecuador, de 24 horas. Por ejemplo: 18:30. Necesita la fecha."
+        type: string
+        pattern:
+          regex: '^(|\[.*\]|([01]\d|2[0-3]):[0-5]\d)$'
+          message: "Escribe la hora con la forma 18:30."
+      - name: lugar
+        label: Lugar
+        type: string
+        options: { maxlength: 120 }
+
+  - name: integrantes
+    label: Equipo
+    type: file
+    path: contenido/integrantes.json
+    list: true
+    operations: { create: false, delete: false }
+    fields:
+      - name: nombre
+        label: Nombre y apellido
+        type: string
+        required: true
+        options: { maxlength: 80 }
+      - name: consentimiento
+        label: Ha dado su permiso por escrito para aparecer
+        description: "Sin este permiso no se publica ningún cambio de la web. No subas la foto ni los datos de nadie antes de tenerlo."
+        type: boolean
+        default: false
+      - name: tipo
+        label: Grupo
+        type: select
+        required: true
+        options:
+          values:
+            - { value: directiva, label: Directiva }
+            - { value: docente, label: Docente }
+      - name: cargo
+        label: Cargo
+        type: string
+        required: true
+        options: { maxlength: 80 }
+      - name: frase
+        label: Presentación
+        description: "De qué se encarga y qué le interesa, en una o dos frases. Máximo 240 caracteres."
+        type: text
+        required: true
+        options: { maxlength: 240 }
+      - name: orden
+        label: Orden
+        description: "Número entero. El más bajo sale primero dentro de su grupo."
+        type: number
+        required: true
+        options: { min: 0 }
+      - name: area
+        label: Área de interés
+        type: string
+        options: { maxlength: 60 }
+      - name: foto
+        label: Fotografía
+        description: "Opcional. Si la pones, describe qué se ve."
+        type: object
+        fields:
+          - name: ruta
+            label: Archivo
+            type: image
+            options: { media: fotos }
+          - name: alt
+            label: Qué se ve en la foto
+            description: "La leen quienes no pueden ver la imagen. Por ejemplo: Retrato de Ana con blusa blanca."
+            type: string
+            options: { maxlength: 200 }
+      - name: enlaces
+        label: Enlaces personales
+        description: "Solo los que la persona quiera mostrar."
+        type: object
+        list:
+          collapsible: { summary: "{fields.texto}" }
+        fields:
+          - name: texto
+            label: Nombre del enlace
+            description: "Por ejemplo: LinkedIn o Correo."
+            type: string
+            options: { maxlength: 40 }
+          - name: url
+            label: Dirección
+            description: "Con https://. Si es un correo, escribe mailto: delante."
+            type: string
+            pattern:
+              regex: '^(|\[.*\]|https://\S+|mailto:\S+@\S+)$'
+              message: "Debe empezar por https:// o por mailto:."
+
+  - name: actividades
+    label: Actividades
+    type: file
+    path: contenido/actividades.json
+    list: true
+    operations: { create: false, delete: false }
+    fields:
+      - name: nombre
+        label: Nombre
+        type: string
+        required: true
+        options: { maxlength: 80 }
+      - name: descripcion
+        label: En qué consiste
+        type: text
+        required: true
+        options: { maxlength: 280 }
+      - name: frecuencia
+        label: Cada cuánto
+        type: string
+        options: { maxlength: 60 }
+      - name: orden
+        label: Orden
+        description: "Número entero. El más bajo sale primero."
+        type: number
+        required: true
+        options: { min: 0 }
+
+  - name: proyectos
+    label: Proyectos
+    type: file
+    path: contenido/proyectos.json
+    list: true
+    operations: { create: false, delete: false }
+    fields:
+      - name: titulo
+        label: Título
+        type: string
+        required: true
+        options: { maxlength: 100 }
+      - name: id
+        label: Dirección de la página
+        description: "Solo minúsculas sin tildes, números y guiones. Cada proyecto, uno distinto. No la cambies después de publicar, porque se rompen los enlaces compartidos."
+        type: string
+        required: true
+        pattern:
+          regex: '^(\[.*\]|[a-z0-9]+(-[a-z0-9]+)*)$'
+          message: "Usa solo minúsculas sin tildes, números y guiones."
+      - name: resumen
+        label: Resumen
+        description: "Una o dos frases, sin nombres de personas. Máximo 240 caracteres."
+        type: text
+        required: true
+        options: { maxlength: 240 }
+      - name: periodo
+        label: Periodo
+        description: "Cuándo se hizo."
+        type: string
+        required: true
+        options: { maxlength: 40 }
+      - name: pregunta
+        label: Pregunta
+        description: "Qué se quería saber."
+        type: text
+        required: true
+        options: { maxlength: 240 }
+      - name: datos
+        label: Datos
+        description: "Qué datos se usaron y de dónde salen."
+        type: text
+        required: true
+        options: { maxlength: 600 }
+      - name: metodo
+        label: Método
+        description: "Cómo se analizaron."
+        type: text
+        required: true
+        options: { maxlength: 600 }
+      - name: resultado
+        label: Resultado
+        description: "Qué se encontró y con cuánta certeza."
+        type: text
+        required: true
+        options: { maxlength: 600 }
+      - name: autores
+        label: Autores
+        description: "Opcional. Cada nombre, igual que en Equipo y con su permiso. Si no, no se publica ningún cambio."
+        type: string
+        list: true
+        options: { maxlength: 80 }
+      - name: figura
+        label: Gráfico de barras
+        type: object
+        required: true
+        fields:
+          - name: pie
+            label: Pie del gráfico
+            description: "Qué muestra y de dónde salen los datos."
+            type: string
+            required: true
+            options: { maxlength: 160 }
+          - name: unidad
+            label: Unidad
+            description: "Se escribe junto a cada valor. Por ejemplo: personas, min o %."
+            type: string
+            required: true
+            options: { maxlength: 20 }
+          - name: datos
+            label: Barras
+            type: object
+            list:
+              min: 1
+              collapsible: { summary: "{fields.etiqueta}" }
+            fields:
+              - name: etiqueta
+                label: Etiqueta
+                type: string
+                options: { maxlength: 40 }
+              - name: valor
+                label: Valor
+                type: number
+                options: { min: 0 }
+      - name: enlace
+        label: Enlace
+        description: "Opcional. Dirección completa, con https://."
+        type: string
+        pattern:
+          regex: '^(|\[.*\]|https://\S+)$'
+          message: "El enlace debe empezar por https://."
+
+  - name: sitio
+    label: Datos del club
+    type: file
+    path: contenido/sitio.json
+    operations: { create: false, delete: false }
+    fields:
+      - name: nombre
+        label: Nombre oficial del club
+        type: string
+        required: true
+        options: { maxlength: 80 }
+      - name: institucion
+        label: Institución
+        type: string
+        required: true
+        options: { maxlength: 120 }
+      - name: descripcion
+        label: Descripción
+        description: "Una frase que saldrá en los buscadores. Máximo 160 caracteres."
+        type: text
+        required: true
+        options: { maxlength: 160 }
+      - name: periodo
+        label: Periodo de la directiva
+        description: "Actualízalo en cada relevo."
+        type: string
+        required: true
+        options: { maxlength: 40 }
+      - name: correo
+        label: Correo del club
+        type: string
+        required: true
+        pattern:
+          regex: '^(\[.*\]|\S+@\S+\.\S+)$'
+          message: "Escribe un correo completo."
+      - name: formulario
+        label: Enlace del formulario de ingreso
+        description: "Déjalo vacío para cerrar la inscripción: la página Unirme lo dirá."
+        type: string
+        pattern:
+          regex: '^(|\[.*\]|https://\S+)$'
+          message: "El enlace debe empezar por https://."
+      - name: ingreso
+        label: Textos de la página Unirme
+        type: object
+        required: true
+        fields:
+          - name: quienes
+            label: Quién puede entrar
+            description: "Completa la frase «Está abierto a…». Sin punto final."
+            type: string
+            required: true
+            options: { maxlength: 160 }
+          - name: tiempo
+            label: Cuánto tiempo pide
+            type: text
+            required: true
+            options: { maxlength: 240 }
+          - name: responde
+            label: Quién responde
+            description: "Completa la frase «… te escribe». Por ejemplo: La secretaría del club."
+            type: string
+            required: true
+            options: { maxlength: 80 }
+          - name: plazo
+            label: En cuánto tiempo
+            description: "Completa la frase «en un plazo de…». Por ejemplo: tres días."
+            type: string
+            required: true
+            options: { maxlength: 40 }
+      - name: instagram
+        label: Instagram
+        description: "Dirección completa, con https://."
+        type: string
+        pattern:
+          regex: '^(|\[.*\]|https://\S+)$'
+          message: "El enlace debe empezar por https://."
+      - name: imagenCompartir
+        label: Imagen al compartir la web
+        description: "La que aparece en WhatsApp o redes. Horizontal, de 1200 × 630 o más."
+        type: object
+        fields:
+          - name: ruta
+            label: Archivo
+            type: image
+            options: { media: fotos }
+          - name: alt
+            label: Qué se ve en la imagen
+            type: string
+            options: { maxlength: 200 }
+      - name: direccionWeb
+        label: Dirección de la web
+        description: "Es informativa. La dirección real se cambia en el alojamiento, no aquí."
+        type: string
+        required: true
+        pattern:
+          regex: '^(\[.*\]|https://\S+)$'
+          message: "La dirección debe empezar por https://."
+
+  - name: privacidad
+    label: Aviso de privacidad
+    type: file
+    path: contenido/privacidad.json
+    operations: { create: false, delete: false }
+    fields:
+      - name: actualizado
+        label: Fecha de la última revisión
+        type: date
+        options: { format: yyyy-MM-dd }
+      - name: secciones
+        label: Secciones
+        description: "Consulta con la institución antes de cambiar este texto."
+        type: object
+        list:
+          min: 1
+          collapsible: { summary: "{fields.titulo}" }
+        fields:
+          - name: titulo
+            label: Título
+            type: string
+            required: true
+            options: { maxlength: 100 }
+          - name: texto
+            label: Texto
+            description: "Deja una línea en blanco entre párrafos."
+            type: text
+            required: true
+            options: { maxlength: 2000 }

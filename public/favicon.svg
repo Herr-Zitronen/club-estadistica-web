@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>.f{fill:#E4E9EA}.c{fill:#0D4653}@media(prefers-color-scheme:dark){.f{fill:#0D4653}.c{fill:#E4E9EA}}</style>
+  <rect class="f" width="32" height="32" rx="5" />
+  <path class="c" d="M3 26C10.5 26 10.5 6 16 6S21.5 26 29 26Z" />
+</svg>

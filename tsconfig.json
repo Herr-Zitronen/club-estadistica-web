@@ -1,0 +1,11 @@
+{
+  "extends": "astro/tsconfigs/strictest",
+  "compilerOptions": {
+    // Los .mjs se comprueban con sus pruebas: aquí solo se infieren sus tipos.
+    "allowJs": true,
+    "checkJs": false,
+    "types": ["node"]
+  },
+  "include": [".astro/types.d.ts", "src/**/*", "e2e/**/*", "*.config.*"],
+  "exclude": ["dist", "design"]
+}

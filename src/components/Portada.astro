@@ -1,0 +1,35 @@
+---
+// Portada: una página normal. El relieve va debajo del texto en celular, para que nada se lea sobre sus laderas.
+import { sitio } from '../lib/datos';
+import Cabecera from './Cabecera.astro';
+import Flecha from './Flecha.astro';
+import Relieve from './Relieve.astro';
+---
+<div class="portada-hoja" data-portada>
+  <div class="copia">
+    <Cabecera />
+    <div class="ancho texto">
+      <h1 class="titular"><span>Aprender qué dicen los datos, y con cuánta certeza.</span></h1>
+      <p class="entrada">Somos el Club de Estadística de {sitio.institucion}: estudiantes que se reúnen para analizar datos reales con método.</p>
+      <p class="acciones"><a class="boton" href="/unirme/">Unirme al club <Flecha /></a>{' '}<a class="enlace" href="/el-club/#equipo">Conocer al equipo</a></p>
+    </div>
+  </div>
+  <div class="figura"><Relieve variante="portada" prioridad /></div>
+</div>
+
+<style>
+  .portada-hoja{position:relative;overflow:clip}
+  .copia{position:relative;z-index:1}
+  .texto{padding-top:clamp(8px,3svh,72px)}
+  .texto :global(.titular){max-width:12.5em}
+  .entrada{margin:16px 0 24px;max-width:27em}
+  .acciones{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center}
+  .figura{position:relative;height:min(64vw,320px)}
+  .figura :global(.relieve .caja){--y:54cqh}
+  @media(min-width:861px){
+    .portada-hoja{min-height:max(84svh,36rem)}
+    .figura{position:absolute;inset:0;height:auto;mask-image:linear-gradient(#000 82%,transparent)}
+    .figura :global(.relieve .caja){--y:80cqh}
+    .texto{padding-top:clamp(20px,6svh,72px)}
+  }
+</style>

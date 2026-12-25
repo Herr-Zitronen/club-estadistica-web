@@ -1,0 +1,68 @@
+---
+import '../styles/base.css';
+import { getImage } from 'astro:assets';
+import geologica from '../assets/fuentes/geologica.woff2?url';
+import stix from '../assets/fuentes/stix-two.woff2?url';
+import relieve from '../assets/relieve/compartir.jpg';
+import Cabecera from '../components/Cabecera.astro';
+import Pie from '../components/Pie.astro';
+import { publicar, sitio } from '../lib/datos';
+import { buscarFoto } from '../lib/medios';
+
+interface Props {
+  /** Sin él se usa solo el nombre del club (Inicio). */
+  titulo?: string | undefined;
+  descripcion?: string | undefined;
+  /** Para la 404, que no tiene una dirección propia. */
+  sinIndice?: boolean | undefined;
+  /** En Inicio la cabecera va dentro de la escena. */
+  inicio?: boolean | undefined;
+}
+
+const { titulo, descripcion = sitio.descripcion, sinIndice = false, inicio = false } = Astro.props;
+const tituloCompleto = titulo ? `${titulo} · ${sitio.nombre}` : `${sitio.nombre} · ${sitio.institucion}`;
+const direccion = new URL(Astro.url.pathname, Astro.site);
+const compartir = sitio.imagenCompartir ? {
+  alt: sitio.imagenCompartir.alt,
+  // JPG y 1200 × 630: lo que aceptan todas las aplicaciones de mensajería.
+  url: new URL((await getImage({ src: await buscarFoto(sitio.imagenCompartir.ruta), width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src, Astro.site),
+} : {
+  alt: 'Superficie con dos cimas, recorrida por curvas de nivel e iluminada desde la izquierda',
+  // «src» se lee solo aquí: si no hace falta, Astro no publica el archivo.
+  url: new URL(relieve.src, Astro.site),
+};
+---
+<!doctype html>
+<html lang="es-EC">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#E4E9EA" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {[stix, geologica].map((fuente) => <link rel="preload" href={fuente} as="font" type="font/woff2" crossorigin />)}
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descripcion} />
+    {(!publicar || sinIndice) && <meta name="robots" content="noindex" />}
+    {!sinIndice && <link rel="canonical" href={direccion.href} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_EC" />
+    <meta property="og:site_name" content={sitio.nombre} />
+    <meta property="og:title" content={titulo ?? sitio.nombre} />
+    <meta property="og:description" content={descripcion} />
+    {!sinIndice && <meta property="og:url" content={direccion.href} />}
+    <meta property="og:image" content={compartir.url.href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={compartir.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="cabeza" />
+  </head>
+  <body>
+    <a class="salto" href="#contenido" data-salto>Saltar al contenido</a>
+    {!inicio && <Cabecera />}
+    <main id="contenido" tabindex="-1">
+      <slot />
+    </main>
+    <Pie />
+  </body>
+</html>

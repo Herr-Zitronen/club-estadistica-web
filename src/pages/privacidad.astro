@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import { buscarMarcadores } from '../lib/contenido.mjs';
+import { privacidad } from '../lib/datos';
+import { formatearFecha } from '../lib/fechas.mjs';
+
+const borrador = buscarMarcadores(privacidad).length > 0;
+---
+<Base titulo="Privacidad" descripcion="Qué datos trata el club, para qué y a quién escribir.">
+  <div class="ancho pagina">
+    <h1 class="titular"><span>Privacidad</span></h1>
+    <div class="lectura">
+      {borrador && <p role="note" class="aviso">Borrador. Lo que va entre corchetes está por confirmar y este texto aún no es un aviso válido.</p>}
+      {privacidad.actualizado && <p class="tenue">Actualizado el <time datetime={privacidad.actualizado}>{formatearFecha(privacidad.actualizado)}</time>.</p>}
+      {privacidad.secciones.map(({ titulo, texto }) => (
+        <section>
+          <h2 class="t3">{titulo}</h2>
+          {texto.split(/\n\s*\n/).map((p) => <p>{p}</p>)}
+        </section>
+      ))}
+    </div>
+  </div>
+</Base>
+<style>
+  .pagina{padding-block:clamp(40px,7vw,96px) var(--entre)}
+  .lectura{max-width:38em;margin-top:28px}
+  .aviso{padding:16px 20px;background:var(--hoja);border:1px solid var(--borde);border-radius:3px}
+  .aviso+.tenue{margin-top:20px}
+  section{margin-top:clamp(36px,5vw,52px)}
+  section p{margin-top:12px;text-wrap:pretty}
+</style>

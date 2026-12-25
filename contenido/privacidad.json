@@ -1,0 +1,9 @@
+{
+  "secciones": [
+    { "titulo": "Quién es responsable", "texto": "[Por confirmar: el club como responsable del tratamiento, con su nombre legal o el de la institución que responde por él]. Para cualquier consulta, escribe a [Correo del club]." },
+    { "titulo": "Qué guarda esta web", "texto": "Esta web no tiene formularios propios y no usa cookies ni herramientas de analítica. El servicio de alojamiento puede registrar datos técnicos de las visitas, como la dirección IP. [Confirmar qué registra el alojamiento]." },
+    { "titulo": "Qué pasa con la solicitud de ingreso", "texto": "El formulario pertenece a un servicio externo: [Servicio usado y país donde guarda los datos].\n\nLo que respondas lo reciben [Personas o cargos con acceso], para [Finalidad]. La base legal es [Base legal, por confirmar]. Los datos se conservan durante [Plazo de conservación]." },
+    { "titulo": "Nombres y fotografías del equipo", "texto": "Solo se publican los datos de quienes han dado su permiso al club. Para retirar los tuyos, escribe a [Correo del club]." },
+    { "titulo": "Tus derechos", "texto": "[Derechos aplicables y forma de ejercerlos, por confirmar con la institución]. [Autoridad ante la que se puede reclamar]." }
+  ]
+}
