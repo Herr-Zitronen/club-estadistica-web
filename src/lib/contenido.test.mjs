@@ -11,6 +11,8 @@ const sitio = (extra = {}) => ({ nombre: 'Club de prueba', institucion: 'Institu
 const privacidad = { secciones: [{ titulo: 'Título de prueba', texto: 'Texto de prueba.' }] };
 const actividad = { nombre: 'Actividad de prueba', descripcion: 'Descripción de prueba.', orden: 1 };
 
+const proyecto = (extra = {}) => ({ id: 'prueba', titulo: 'Proyecto de prueba', resumen: 'Resumen de prueba.', periodo: '2026', figura: { pie: 'Pie de prueba.', unidad: 'u', datos: [{ etiqueta: 'A', valor: 0 }] }, ...extra });
+
 const bien = (r) => assert.deepEqual(r, { errores: [], bloqueos: [], publicable: true });
 function falla(r, ruta, mensaje) {
   const e = r.errores.find((x) => x.ruta === ruta);
@@ -20,7 +22,7 @@ function falla(r, ruta, mensaje) {
 }
 
 test('los ejemplos cumplen el contrato, pero sus marcadores impiden publicar', () => {
-  const r = c.validarContenido({ sitio: leer('sitio'), integrantes: leer('integrantes'), eventos: leer('eventos'), actividades: leer('actividades'), privacidad: leer('privacidad') });
+  const r = c.validarContenido({ sitio: leer('sitio'), integrantes: leer('integrantes'), eventos: leer('eventos'), actividades: leer('actividades'), privacidad: leer('privacidad'), proyectos: leer('proyectos') });
   assert.deepEqual(r.errores, []);
   assert.ok(r.bloqueos.length > 0);
   assert.equal(r.publicable, false);
@@ -28,7 +30,7 @@ test('los ejemplos cumplen el contrato, pero sus marcadores impiden publicar', (
 });
 
 test('contenido completo y listas vacías se pueden publicar', () => {
-  const r = c.validarContenido({ sitio: sitio(), integrantes: [persona()], eventos: [], actividades: [actividad], privacidad });
+  const r = c.validarContenido({ sitio: sitio(), integrantes: [persona()], eventos: [], actividades: [actividad], privacidad, proyectos: [proyecto()] });
   bien(r);
   assert.doesNotThrow(() => c.exigirPublicable(r));
 });
@@ -143,4 +145,24 @@ test('limpiar y sinPendientes dejan solo datos utilizables', () => {
   assert.deepEqual(c.sinPendientes({ fecha: '[Fecha]', hora: '18:00', titulo: '[Título]' }, ['fecha', 'hora']), { hora: '18:00', titulo: '[Título]' });
   assert.equal(c.real('[Correo]'), undefined);
   assert.equal(c.real('prueba@ejemplo.test'), 'prueba@ejemplo.test');
+});
+
+test('proyecto: figura con barras, números e identificadores', () => {
+  bien(c.validarProyectos([proyecto({ enlace: '' })]));
+  const figura = (datos) => proyecto({ figura: { pie: 'Pie.', unidad: 'u', datos } });
+  bien(c.validarProyectos([figura([{ etiqueta: 'A', valor: 4.5 }, { etiqueta: '', valor: null }])]));
+  for (const datos of [[], [{ etiqueta: '', valor: null }]]) falla(c.validarProyectos([figura(datos)]), 'proyectos › 1.º › figura › datos', /al menos una/);
+  for (const valor of ['12', -1, NaN]) falla(c.validarProyectos([figura([{ etiqueta: 'A', valor }])]), 'proyectos › 1.º › figura › datos › 1.º › valor', /número/);
+  falla(c.validarProyectos([proyecto({ enlace: 'ejemplo.test' })]), 'proyectos › 1.º › enlace', /https/);
+  falla(c.validarProyectos([proyecto(), proyecto()]), 'proyectos › 2.º › id', /otro proyecto/);
+});
+
+test('los proyectos de ejemplo detienen la publicación, cada uno', () => {
+  const ejemplos = leer('proyectos');
+  for (const p of ejemplos) {
+    assert.match(p.titulo, /^Ejemplo: /);
+    const r = c.validarProyectos([p]);
+    assert.deepEqual(r.errores, []);
+    assert.equal(r.publicable, false);
+  }
 });

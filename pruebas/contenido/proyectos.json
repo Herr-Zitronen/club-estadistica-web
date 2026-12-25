@@ -1,0 +1,49 @@
+[
+  {
+    "id": "estudio",
+    "titulo": "Horas de estudio por semana (de ejemplo)",
+    "resumen": "Encuesta inventada sobre cuánto estudian los miembros fuera de clase. Sirve para ver la sección.",
+    "periodo": "Primer semestre de 2099",
+    "figura": {
+      "pie": "Respuestas inventadas de 60 personas.",
+      "unidad": "personas",
+      "datos": [
+        { "etiqueta": "Menos de 5 horas", "valor": 8 },
+        { "etiqueta": "De 5 a 10 horas", "valor": 27 },
+        { "etiqueta": "De 11 a 15 horas", "valor": 18 },
+        { "etiqueta": "Más de 15 horas", "valor": 7 }
+      ]
+    },
+    "enlace": "https://externo.test/proyecto"
+  },
+  {
+    "id": "transporte",
+    "titulo": "Tiempo de viaje a la universidad (de ejemplo)",
+    "resumen": "Comparación inventada del tiempo medio según el medio de transporte.",
+    "periodo": "2098",
+    "figura": {
+      "pie": "Promedios inventados de un solo trayecto.",
+      "unidad": "min",
+      "datos": [
+        { "etiqueta": "Bus", "valor": 42.5 },
+        { "etiqueta": "Auto", "valor": 24 },
+        { "etiqueta": "A pie", "valor": 16 }
+      ]
+    }
+  },
+  {
+    "id": "biblioteca",
+    "titulo": "Uso de la biblioteca (de ejemplo)",
+    "resumen": "Conteo inventado de visitas por día.",
+    "periodo": "2098",
+    "figura": {
+      "pie": "Visitas inventadas en una semana.",
+      "unidad": "visitas",
+      "datos": [
+        { "etiqueta": "Lunes", "valor": 120 },
+        { "etiqueta": "Miércoles", "valor": 95 },
+        { "etiqueta": "Viernes", "valor": 60 }
+      ]
+    }
+  }
+]

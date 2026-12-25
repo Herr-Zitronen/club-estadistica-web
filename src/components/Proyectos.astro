@@ -1,0 +1,58 @@
+---
+// «Proyectos»: trabajos de miembros. El primero va destacado. Los gráficos se dibujan al construir, sin JS.
+import { proyectos, type Proyecto } from '../lib/datos';
+import Flecha from './Flecha.astro';
+
+const numero = new Intl.NumberFormat('es');
+const ancho = (valor: number, datos: Proyecto['figura']['datos']) => (valor / (Math.max(...datos.map((d) => d.valor)) || 1)) * 100;
+---
+{proyectos.length > 0 && (
+  <section id="proyectos" class="ancho proyectos" aria-labelledby="proyectos-titulo" tabindex="-1">
+    <h2 id="proyectos-titulo" data-titular>Proyectos</h2>
+    <ul class="lista">
+      {proyectos.map(({ titulo, periodo, resumen, figura, enlace }, i) => (
+        <li class:list={['hoja', { destacado: i === 0 }]}>
+          <div>
+            <p class="apoyo tenue">{periodo}</p>
+            <h3>{titulo}</h3>
+            <p class="resumen">{resumen}</p>
+            {enlace && <a class="enlace" href={enlace}>Ver el proyecto<span class="solo-lector">: {titulo}</span><Flecha /></a>}
+          </div>
+          <figure>
+            <ul>
+              {figura.datos.map(({ etiqueta, valor }) => (
+                <li class="apoyo">
+                  <span>{etiqueta}</span>
+                  <span class="valor">{numero.format(valor)} {figura.unidad}</span>
+                  <svg width="100%" height="10" aria-hidden="true" focusable="false"><rect width={`${ancho(valor, figura.datos)}%`} height="10" rx="3" /></svg>
+                </li>
+              ))}
+            </ul>
+            <figcaption class="apoyo tenue">{figura.pie}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .proyectos{padding-block:clamp(56px,9vw,128px) 0}
+  .lista{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;margin-top:32px}
+  .lista>li{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:28px;padding:clamp(20px,4vw,40px)}
+  h3{margin-top:4px}
+  .resumen{margin-top:12px;max-width:34em}
+  .enlace{margin-top:8px}
+  figure ul{display:grid;gap:14px}
+  figure li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:4px;align-items:end}
+  .valor{text-align:right}
+  svg{display:block;grid-column:1/-1}
+  rect{fill:var(--acc)}
+  figcaption{margin-top:18px}
+  @media(min-width:861px){
+    .lista{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .destacado{grid-column:1/-1}
+    .lista>.destacado{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(40px,6vw,88px)}
+    .destacado h3{font-size:2rem}
+  }
+</style>

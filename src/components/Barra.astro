@@ -31,6 +31,7 @@ const paginas = [
     </details>
     <a class="boton" href="/unirme/">Unirme</a>
   </div>
+  <span class="avance" data-avance aria-hidden="true"></span>
 </div>
 
 <style>
@@ -41,6 +42,7 @@ const paginas = [
   summary{display:flex;align-items:center;gap:10px;min-height:3.5rem;font-weight:500;cursor:pointer;list-style:none}
   summary::-webkit-details-marker{display:none}
   summary:focus-visible{outline-offset:-4px}
+  .avance{position:absolute;inset:auto 0 -1px;height:2px;background:var(--acc);transform:scaleX(0);transform-origin:left}
   svg{flex:none;width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6;transition:transform .25s var(--sal)}
   [open] svg{transform:rotate(180deg)}
   .boton{flex:none;min-height:44px;padding:0 18px;font-size:1rem}
@@ -55,4 +57,5 @@ const paginas = [
 
   /* Las secciones llegan justo al borde: su espacio superior ya deja sitio a la barra. */
   :global(main :is(h2,h3)[id]){scroll-margin-top:5rem}
+  :global(main>section[id]){scroll-margin-top:3.5rem}
 </style>

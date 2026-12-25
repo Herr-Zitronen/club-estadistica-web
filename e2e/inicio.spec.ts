@@ -6,19 +6,18 @@ const arribaDe = (page: Page, selector: string) => page.locator(selector).evalua
 /** Distancia a un punto de la página. Se consulta repetidamente: el navegador tarda en colocarla. */
 const lejosDe = (page: Page, y: number) => async () => Math.abs((await posicion(page)) - y);
 
-test('la barra vuelve al subir, y su índice se maneja con el teclado', async ({ page }) => {
+test('la barra aparece tras la portada, se queda al bajar y su índice se maneja con el teclado', async ({ page }) => {
   await page.goto('/');
   const barra = page.locator('[data-barra]'), boton = barra.locator('summary');
   const indice = page.getByRole('navigation', { name: 'Índice de Inicio' });
   await expect(barra).toBeHidden();
 
   const equipo = await arribaDe(page, '#equipo');
-  await irA(page, equipo + 300);
-  await page.waitForTimeout(400);
-  await expect(barra).toBeHidden();
-  await irA(page, equipo + 100);
-  await expect(barra).toBeVisible();
+  await irA(page, equipo);
   await expect(barra).toBeInViewport();
+  await irA(page, equipo + 300);
+  await expect(barra).toBeInViewport();
+  await expect(boton).toContainText('Equipo');
 
   await boton.focus();
   await page.keyboard.press('Enter');
@@ -30,18 +29,16 @@ test('la barra vuelve al subir, y su índice se maneja con el teclado', async ({
   await expect(boton).toBeFocused();
 });
 
-test('saltar la escena lleva a la próxima reunión, y «atrás» devuelve al mismo punto', async ({ page }) => {
+test('el índice lleva a una sección, y «atrás» devuelve al mismo punto', async ({ page }) => {
   await page.goto('/');
-  const punto = await page.locator('[data-escena]').evaluate((e) => Math.round((e.getBoundingClientRect().height - innerHeight) * 0.4));
-  expect(punto, 'la escena tiene recorrido').toBeGreaterThan(400);
-  await irA(page, punto);
-  const enlace = page.locator('[data-escena] a[href="#proxima"]');
-  await expect(enlace).toBeVisible();
+  await irA(page, await arribaDe(page, '#encuesta'));
+  const barra = page.locator('[data-barra]');
+  await barra.locator('summary').click();
   const antes = await posicion(page);
-  await enlace.click();
-  await expect(page).toHaveURL(/#proxima$/);
+  await barra.locator('a[href="#equipo"]').click();
+  await expect(page).toHaveURL(/#equipo$/);
   // Se admite el hueco que deja la barra.
-  await expect.poll(() => page.locator('#proxima').evaluate((e) => Math.abs(e.getBoundingClientRect().top))).toBeLessThanOrEqual(120);
+  await expect.poll(() => page.locator('#equipo').evaluate((e) => Math.abs(e.getBoundingClientRect().top))).toBeLessThanOrEqual(120);
   await page.goBack();
   await expect.poll(lejosDe(page, antes)).toBeLessThanOrEqual(100);
 });

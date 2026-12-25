@@ -5,7 +5,7 @@ Para quien lleve el contenido del club. No hace falta saber programar.
 ## Entrar
 
 1. Abre el editor (app.pagescms.org) y entra con el correo que recibió la invitación.
-2. Elige la web del club. A la izquierda verás: Eventos, Equipo, Actividades, Datos del club y Aviso de privacidad.
+2. Elige la web del club. A la izquierda verás: Eventos, Equipo, Actividades, Proyectos, Datos del club y Aviso de privacidad.
 3. Cambia lo que necesites y guarda. La web se actualiza sola en unos minutos.
 
 No compartas tu acceso. Si alguien más debe editar, pide que le inviten con su propio correo.
@@ -32,6 +32,15 @@ Un texto como `[Lugar]` significa «falta este dato». Cambia todo, también los
 Todo lo que subes queda en el historial del proyecto aunque luego lo borres. Por eso el permiso va antes.
 
 Si alguien pide salir, quítalo de la lista y borra su foto. Avisa también a quien mantiene la web para revisar el historial.
+
+## Proyectos
+
+Trabajos hechos por miembros. Salen en Inicio; el primero de la lista va destacado.
+
+- Escribe título, periodo y un resumen de una o dos frases. Sin nombres de personas.
+- **Gráfico:** cada barra lleva una etiqueta y un número desde 0. Indica la unidad y, en el pie, de dónde salen los datos.
+- **Enlace:** opcional, con `https://`.
+- Los que empiezan por «Ejemplo:» no son reales: sustitúyelos o bórralos todos. Sin proyectos, la sección no aparece.
 
 ## Fotos
 

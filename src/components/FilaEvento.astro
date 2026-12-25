@@ -6,15 +6,18 @@ import FechaEvento from './FechaEvento.astro';
 
 interface Props {
   evento: Evento;
+  /** Nivel del título: 4 si la lista ya está bajo un h3. */
+  nivel?: 3 | 4 | undefined;
   'data-desde'?: number | undefined;
   'data-hasta'?: number | undefined;
   hidden?: boolean | undefined;
 }
-const { evento, ...atributos } = Astro.props;
+const { evento, nivel = 3, ...atributos } = Astro.props;
+const Titulo = `h${nivel}` as 'h3' | 'h4';
 ---
 <li data-fila-evento {...atributos}>
   <p class="apoyo tenue"><FechaEvento evento={evento} soloDia /></p>
-  <h3><a href={`/eventos/${evento.id}/`}><span class:list={{ cancelado: evento.cancelado }}>{evento.titulo}</span></a></h3>
+  <Titulo class="t3"><a href={`/eventos/${evento.id}/`}><span class:list={{ cancelado: evento.cancelado }}>{evento.titulo}</span></a></Titulo>
   <p class="estado"><EstadoEvento evento={evento} /></p>
 </li>
 

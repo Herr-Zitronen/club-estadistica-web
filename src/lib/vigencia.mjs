@@ -55,6 +55,27 @@ export function agenda(eventos, ahora) {
   };
 }
 
+/**
+ * Los últimos `cuantos` eventos que se hicieron, el más reciente primero. Incluye los que aún no terminan,
+ * ocultos: cada uno aparece al acabar y sale cuando ya terminaron otros `cuantos`, sin reconstruir la web.
+ *
+ * @template {{ cancelado?: boolean }} T
+ * @param {T[]} eventos
+ * @param {Date} ahora
+ * @param {number} cuantos
+ */
+export function recientes(eventos, ahora, cuantos) {
+  const hechos = eventos
+    .flatMap((evento) => (finEvento(evento) && evento.cancelado !== true ? [{ evento, desde: finEvento(evento) }] : []))
+    .sort((a, b) => a.desde - b.desde);
+  const lista = hechos
+    .map((e, i) => ({ ...e, hasta: hechos[i + cuantos]?.desde ?? null }))
+    .filter((e) => !e.hasta || ahora < e.hasta)
+    .reverse();
+  // `primero`: desde cuándo hay algo que mostrar; null si nunca.
+  return { lista, primero: hechos[0]?.desde ?? null };
+}
+
 /** Los candidatos a «próximo evento», cada uno con el turno en que se muestra. */
 export function turnos(eventos, ahora) {
   let desde = null;

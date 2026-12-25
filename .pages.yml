@@ -233,6 +233,78 @@ content:
         required: true
         options: { min: 0 }
 
+  - name: proyectos
+    label: Proyectos
+    type: file
+    path: contenido/proyectos.json
+    list: true
+    operations: { create: false, delete: false }
+    fields:
+      - name: titulo
+        label: Título
+        type: string
+        required: true
+        options: { maxlength: 100 }
+      - name: id
+        label: Identificador
+        description: "Solo minúsculas sin tildes, números y guiones. Cada proyecto, uno distinto."
+        type: string
+        required: true
+        pattern:
+          regex: '^(\[.*\]|[a-z0-9]+(-[a-z0-9]+)*)$'
+          message: "Usa solo minúsculas sin tildes, números y guiones."
+      - name: resumen
+        label: Resumen
+        description: "Una o dos frases, sin nombres de personas. Máximo 240 caracteres."
+        type: text
+        required: true
+        options: { maxlength: 240 }
+      - name: periodo
+        label: Periodo
+        description: "Cuándo se hizo."
+        type: string
+        required: true
+        options: { maxlength: 40 }
+      - name: figura
+        label: Gráfico de barras
+        type: object
+        required: true
+        fields:
+          - name: pie
+            label: Pie del gráfico
+            description: "Qué muestra y de dónde salen los datos."
+            type: string
+            required: true
+            options: { maxlength: 160 }
+          - name: unidad
+            label: Unidad
+            description: "Se escribe junto a cada valor. Por ejemplo: personas, min o %."
+            type: string
+            required: true
+            options: { maxlength: 20 }
+          - name: datos
+            label: Barras
+            type: object
+            list:
+              min: 1
+              collapsible: { summary: "{fields.etiqueta}" }
+            fields:
+              - name: etiqueta
+                label: Etiqueta
+                type: string
+                options: { maxlength: 40 }
+              - name: valor
+                label: Valor
+                type: number
+                options: { min: 0 }
+      - name: enlace
+        label: Enlace
+        description: "Opcional. Dirección completa, con https://."
+        type: string
+        pattern:
+          regex: '^(|\[.*\]|https://\S+)$'
+          message: "El enlace debe empezar por https://."
+
   - name: sitio
     label: Datos del club
     type: file

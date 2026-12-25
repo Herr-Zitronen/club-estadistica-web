@@ -4,18 +4,22 @@ import Barra from '../components/Barra.astro';
 import DatosEstructurados from '../components/DatosEstructurados.astro';
 import Directorio from '../components/Directorio.astro';
 import Escena from '../components/Escena.astro';
+import Portada from '../components/Portada.astro';
+import FilaEvento from '../components/FilaEvento.astro';
 import Flecha from '../components/Flecha.astro';
 import HojaEvento from '../components/HojaEvento.astro';
+import Proyectos from '../components/Proyectos.astro';
 import Relieve from '../components/Relieve.astro';
 import Solicitud from '../components/Solicitud.astro';
 import Vacio from '../components/Vacio.astro';
 import Vigencia from '../components/Vigencia.astro';
 import Base from '../layouts/Base.astro';
 import { real } from '../lib/contenido.mjs';
-import { actividades, ahora, directiva, docentes, eventos, sitio } from '../lib/datos';
-import { turnos, vigencia } from '../lib/vigencia.mjs';
+import { actividades, ahora, directiva, docentes, eventos, proyectos, sitio } from '../lib/datos';
+import { recientes, turnos, vigencia } from '../lib/vigencia.mjs';
 
 const { lista, vacioDesde } = turnos(eventos, ahora);
+const hechos = recientes(eventos, ahora, 3);
 const porConfirmar = eventos.some((e) => !e.fecha && !e.cancelado);
 const organizacion = real(sitio.nombre) && {
   '@type': 'Organization',
@@ -27,17 +31,21 @@ const organizacion = real(sitio.nombre) && {
   ...(real(sitio.institucion) && { parentOrganization: { '@type': 'Organization', name: sitio.institucion } }),
 };
 const secciones = [
-  { id: 'proxima', texto: 'Próxima reunión' },
-  { id: 'equipo', texto: 'Equipo' },
+  ...(proyectos.length > 0 ? [{ id: 'proyectos', texto: 'Proyectos' }] : []),
+  { id: 'encuesta', texto: 'La encuesta' },
+  { id: 'proxima', texto: 'Actividades y eventos' },
   ...(actividades.length > 0 ? [{ id: 'actividades', texto: 'Qué hacemos' }] : []),
+  { id: 'equipo', texto: 'Equipo' },
   { id: 'unirse', texto: 'Unirse al club' },
 ];
 ---
 <Base inicio>
   {organizacion && <DatosEstructurados slot="cabeza" datos={organizacion} />}
 
-  <Escena />
+  <Portada />
   <Barra secciones={secciones} />
+  <Proyectos />
+  <Escena />
 
   <section id="proxima" class="ancho proxima" aria-labelledby="proxima-titulo" tabindex="-1">
     <h2 id="proxima-titulo">Próxima reunión</h2>
@@ -48,17 +56,25 @@ const secciones = [
           ? <a class="enlace" href="/eventos/">Ver los eventos en preparación<Flecha /></a>
           : <Fragment>Puedes <a href="/unirme/">unirte al club</a>. La siguiente aparecerá aquí.</Fragment>}</p>
       </Vacio>
-      <Vigencia />
     </div>
+    {hechos.primero && (
+      <div class="hechos" {...vigencia({ desde: hechos.primero }, ahora)}>
+        <h3>Lo que ya hicimos</h3>
+        <ul>
+          {hechos.lista.map(({ evento, desde, hasta }) => <FilaEvento evento={evento} nivel={4} {...vigencia({ desde, hasta }, ahora)} />)}
+        </ul>
+      </div>
+    )}
+    <Vigencia />
   </section>
+
+  <Actividades />
 
   <section id="equipo" class="ancho equipo" aria-labelledby="equipo-titulo" tabindex="-1">
     <h2 id="equipo-titulo" data-titular>Equipo</h2>
     <p class="entrada" data-entra>{docentes.length > 0 ? `La directiva de ${sitio.periodo} y el docente que respalda al club.` : `La directiva de ${sitio.periodo}.`}</p>
     <div class="personas"><Directorio docentes={docentes} directiva={directiva} nivel={3} /></div>
   </section>
-
-  <Actividades />
 
   <section id="unirse" class="unirse" aria-labelledby="unirse-titulo" tabindex="-1">
     <div class="fondo"><Relieve variante="cierre" /></div>
@@ -76,25 +92,32 @@ const secciones = [
   import { iniciarEscena } from '../lib/escena';
   import '../lib/entradas';
   import { luz } from '../lib/luz';
-  import { porSecciones } from '../lib/secciones';
 
   const seccion = document.querySelector<HTMLElement>('#unirse');
   if (seccion) luz(seccion, seccion);
 
+  const portada = document.querySelector<HTMLElement>('[data-portada]');
+  const relieve = portada?.querySelector<HTMLElement>('[data-relieve]');
+  if (portada && relieve) luz(relieve, portada);
+
+  // La historia se prepara al acercarse: al abrir la página no hay nada que calcular.
   const pista = document.querySelector<HTMLElement>('[data-escena]');
-  // Si algo falla, se muestran las dos partes sin recorrido.
-  if (document.querySelector('.escena-viva') && matchMedia('(hover:hover)').matches) porSecciones();
-  if (pista) iniciarEscena(pista).catch((e) => { document.documentElement.classList.remove('escena-viva'); console.error(e); });
+  if (pista) {
+    const cerca = new IntersectionObserver(([e]) => {
+      if (!e?.isIntersecting) return;
+      cerca.disconnect();
+      iniciarEscena(pista).catch((error) => { document.documentElement.classList.remove('escena-viva'); console.error(error); });
+    }, { rootMargin: '100% 0px' });
+    cerca.observe(pista);
+  }
 </script>
 <style>
-  /* Con el avance por secciones, cada una ocupa al menos la pantalla entera. */
-  :global(.escena-viva main>section[id]){min-height:100lvh;align-content:center}
-  .proxima{padding-block:clamp(72px,12svh,120px) var(--entre)}
+  .proxima{padding-block:clamp(56px,9vw,128px)}
   .turno{margin-top:32px}
+  .hechos{margin-top:clamp(48px,6vw,80px)}
+  .hechos ul{margin-top:8px}
   /* Al final cabe la curva de 72 px de la sección siguiente sin tapar la ficha. */
   .equipo{padding-bottom:calc(var(--entre) + 40px)}
-  /* Cada una es ya una pantalla: el aire va repartido arriba y abajo. */
-  :global(.escena-viva) :is(.proxima,.equipo){padding-block:clamp(56px,8svh,120px)}
   .entrada{margin-top:18px}
   .personas{margin-top:clamp(32px,5vw,64px)}
   .unirse{position:relative;isolation:isolate;padding-block:var(--entre) 300px}

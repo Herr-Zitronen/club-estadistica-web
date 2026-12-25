@@ -80,6 +80,9 @@ const rutaImagen = formato(
 const orden = (v, ruta, anotar) => {
   if (!Number.isInteger(v) || v < 0) anotar(ruta, 'debe ser un número entero, sin comillas: 0, 1, 2…');
 };
+const cantidad = (v, ruta, anotar) => {
+  if (!Number.isFinite(v) || v < 0) anotar(ruta, 'debe ser un número de 0 en adelante, sin comillas y con punto para los decimales: 12 o 4.5.');
+};
 const siONo = (v, ruta, anotar) => {
   if (typeof v !== 'boolean') anotar(ruta, 'debe ser true (sí) o false (no), sin comillas.');
 };
@@ -183,11 +186,28 @@ const privacidad = objeto({
   secciones: [lista(objeto({ titulo: [texto(100), 'obligatorio'], texto: [texto(2000), 'obligatorio'] })), 'obligatorio'],
 });
 
-const sinRepetir = (eventos, ruta, anotar) => {
+const figura = objeto({
+  pie: [texto(160), 'obligatorio'],
+  unidad: [texto(20), 'obligatorio'],
+  datos: [listaConFilasVacias(objeto({ etiqueta: [texto(40), 'obligatorio'], valor: [cantidad, 'obligatorio'] })), 'obligatorio'],
+}, (f, ruta, anotar) => {
+  if (Array.isArray(f.datos) && f.datos.every(vacio)) anotar([...ruta, 'datos'], 'necesita al menos una barra.');
+});
+
+const proyecto = objeto({
+  id: [identificador, 'obligatorio'],
+  titulo: [texto(100), 'obligatorio'],
+  resumen: [texto(240), 'obligatorio'],
+  periodo: [texto(40), 'obligatorio'],
+  figura: [figura, 'obligatorio'],
+  enlace: [enlaceWeb, 'opcional'],
+});
+
+const sinRepetir = (repetido) => (elementos, ruta, anotar) => {
   const vistos = new Set();
-  eventos.forEach((e, i) => {
+  elementos.forEach((e, i) => {
     if (!esObjeto(e) || vacio(e.id)) return;
-    if (vistos.has(e.id)) anotar([...ruta, i, 'id'], `ya lo usa otro evento: «${e.id}». Dos páginas no pueden tener la misma dirección.`);
+    if (vistos.has(e.id)) anotar([...ruta, i, 'id'], repetido(e.id));
     vistos.add(e.id);
   });
 };
@@ -211,11 +231,12 @@ const sinConsentimiento = (personas) => (Array.isArray(personas) ? personas : []
 
 export const validarSitio = (v) => validar(sitio, v, 'sitio');
 export const validarIntegrantes = (v) => validar(lista(integrante), v, 'integrantes', sinConsentimiento);
-export const validarEventos = (v) => validar(lista(evento, sinRepetir), v, 'eventos');
+export const validarEventos = (v) => validar(lista(evento, sinRepetir((id) => `ya lo usa otro evento: «${id}». Dos páginas no pueden tener la misma dirección.`)), v, 'eventos');
+export const validarProyectos = (v) => validar(lista(proyecto, sinRepetir((id) => `ya lo usa otro proyecto: «${id}». Cada uno necesita el suyo.`)), v, 'proyectos');
 export const validarActividades = (v) => validar(lista(actividad), v, 'actividades');
 export const validarPrivacidad = (v) => validar(privacidad, v, 'privacidad');
 
-/** Valida todo el contenido: { sitio, integrantes, eventos, actividades, privacidad }. */
+/** Valida todo el contenido: { sitio, integrantes, eventos, actividades, privacidad, proyectos }. */
 export function validarContenido(contenido) {
   const partes = [
     validarSitio(contenido.sitio),
@@ -223,6 +244,7 @@ export function validarContenido(contenido) {
     validarEventos(contenido.eventos),
     validarActividades(contenido.actividades),
     validarPrivacidad(contenido.privacidad),
+    validarProyectos(contenido.proyectos),
   ];
   const errores = partes.flatMap((p) => p.errores);
   const bloqueos = partes.flatMap((p) => p.bloqueos);

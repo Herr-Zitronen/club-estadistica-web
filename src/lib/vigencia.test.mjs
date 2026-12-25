@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { instanteEcuador, proximoEvento, separarEventos } from './eventos.mjs';
-import { GUION_VIGENCIA, agenda, turnos, vigencia } from './vigencia.mjs';
+import { GUION_VIGENCIA, agenda, recientes, turnos, vigencia } from './vigencia.mjs';
 
 const construccion = instanteEcuador('2026-12-05', '10:00');
 const eventos = [
@@ -67,4 +67,16 @@ test('sin eventos, el estado vacío se ve desde el principio', () => {
   assert.deepEqual([a.proximos, a.realizados, a.primerRealizado], [[], [], null]);
   assert.equal(vigencia({ desde: a.sinProximosDesde }, construccion).hidden, false);
   assert.equal(vigencia({ desde: turnos([], construccion).vacioDesde }, construccion).hidden, false);
+});
+
+test('recientes: solo los últimos hechos, sin cancelados, y se renuevan solos', () => {
+  const ev = (id, fecha, extra = {}) => ({ id, fecha, ...extra });
+  const eventos = [ev('a', '2026-01-10'), ev('futuro', '2026-06-10'), ev('b', '2026-02-10'), ev('x', '2026-02-20', { cancelado: true }), ev('sin', undefined), ev('c', '2026-03-10')];
+  const r = recientes(eventos, new Date('2026-04-01T12:00:00Z'), 3);
+  assert.deepEqual(r.lista.map((e) => e.evento.id), ['futuro', 'c', 'b', 'a']);
+  // Cuando termine el futuro, el más antiguo sale: nunca se ven más de tres.
+  assert.equal(r.lista.at(-1).hasta, r.lista[0].desde);
+  assert.equal(r.primero, r.lista.at(-1).desde);
+  assert.deepEqual(recientes(eventos, new Date('2027-01-01'), 3).lista.map((e) => e.evento.id), ['futuro', 'c', 'b']);
+  assert.equal(recientes([ev('x', '2026-02-20', { cancelado: true })], new Date(), 3).primero, null);
 });

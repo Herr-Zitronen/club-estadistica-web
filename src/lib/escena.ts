@@ -1,13 +1,9 @@
-// Escena de Inicio: del relieve (el modelo) a sus observaciones, y de ahí a la encuesta.
-// Todo depende de `s`, el avance de 0 a FIN. El scroll solo dice hacia qué parada va; la escena llega a su propio
-// ritmo, con velocidad limitada, así cada parte se ve completa. Al llegar no se dibuja nada.
-import { luz } from './luz';
+// La historia de Inicio: de las curvas de nivel (el modelo) a sus observaciones, y de ahí a la encuesta.
+// Todo depende de `s`, el avance, que sale directamente del desplazamiento: sin frenos ni paradas.
 
-/** Avance de cada parada: portada, datos, las encuestas de 100, 400 y 1600 personas y la próxima reunión. */
-const PARADAS = [0, 1.35, 2.3, 2.9, 3.48, 4.2] as const, ULTIMA = PARADAS.length - 1;
-/** Velocidad máxima, en avance por segundo, y segundos que tarda en ganarla o perderla. */
-const RAPIDEZ = 1.2, SUAVIDAD = 0.32;
-const INCL = 0.42, ALTO = 1.12, GIRO = -0.3; // Los mismos de scripts/relieve-geometria.mjs: los puntos caen sobre la imagen.
+/** Avance al entrar, al salir y en cada tamaño de encuesta. */
+const INICIO = 1, FINAL = 3.45, TAMANOS = [2.3, 2.88, FINAL] as const;
+const INCL = 0.42, ALTO = 1.12, GIRO = -0.3; // Los mismos de scripts/relieve-geometria.mjs.
 const PASO = 0.115;
 
 const mezcla = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -43,45 +39,9 @@ function geometria(W: number, H: number): Geo {
   const m = W < 700, baja = m && H < 600 && H > 500;
   return { W, H, m, E: m ? W / (baja ? 5.6 : 4.4) : Math.min(W / 6.9, H * 0.27), cx: (m ? 0.5 : 0.62) * W, cy: (baja ? 0.95 : m ? 0.86 : 0.8) * H };
 }
-function proyectar(g: Geo, k: Camara, x: number, y: number, z: number): [number, number] {
-  const rx = x * k.co - y * k.si, ry = x * k.si + y * k.co;
-  return [k.px + (g.cx + rx * g.E - k.px) * k.Z, k.py + (g.cy + (ry * k.inc - z * ALTO) * g.E - k.py) * k.Z + k.dy];
-}
 /** El zoom parte de la cima (px, py), que no se mueve de su sitio al abrir la otra dimensión. */
 const CO = Math.cos(GIRO), SI = Math.sin(GIRO), RX = CIMA[0] * CO - CIMA[1] * SI, RY = (CIMA[0] * SI + CIMA[1] * CO) * INCL - ALTURA * ALTO;
 const camara = (g: Geo, giro = GIRO, inc = INCL, Z = 1, dy = 0): Camara => ({ co: Math.cos(giro), si: Math.sin(giro), inc, Z, dy, px: g.cx + RX * g.E, py: g.cy + RY * g.E });
-
-const poligono = (p: [number, number][]) => p.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',');
-
-// Borde del cruce. En cada dirección, la altura mínima recorrida desde la cima menos una pendiente leve:
-// así la curva de nivel baja por el relieve sin saltar en el collado.
-const RAYOS = 96, DR = 0.1, PASOS = 240, PEN = 0.07;
-type Rayo = { c: number; s: number; T: Float32Array };
-function trazarRayos(desde: number, hasta: number): Rayo[] {
-  return Array.from({ length: hasta - desde }, (_, i) => {
-    const k = desde + i;
-    const g = (k / RAYOS) * 2 * Math.PI, c = Math.cos(g), s = Math.sin(g), T = new Float32Array(PASOS);
-    for (let j = 0, m = 9; j < PASOS; j++) {
-      const r = j * DR;
-      m = Math.min(m, r < 5 ? densidad(CIMA[0] + r * c, CIMA[1] + r * s) : 0);
-      T[j] = m - PEN * r;
-    }
-    return { c, s, T };
-  });
-}
-function radio(T: Float32Array, nivel: number) {
-  let i = 0;
-  while (i < PASOS - 1 && T[i]! > nivel) i++;
-  return i && (i - (T[i]! - nivel) / (T[i]! - T[i - 1]! || 1)) * DR;
-}
-function contorno(rayos: Rayo[], g: Geo, A: number, k: Camara, t: number) {
-  const lejos = (1.25 * Math.max(g.cy, A - g.cy, g.W * INCL)) / (g.E * k.Z * INCL) + 2;
-  const nivel = mezcla(ALTURA, -PEN * Math.min(lejos, (PASOS - 2) * DR), t);
-  return rayos.map(({ c, s, T }) => {
-    const r = radio(T, nivel), x = CIMA[0] + r * c, y = CIMA[1] + r * s;
-    return proyectar(g, k, x, y, r < 5 ? densidad(x, y) : 0);
-  });
-}
 
 /** Curvas de nivel como segmentos sueltos x1, y1, x2, y2. */
 function trazarCurvas(n: number) {
@@ -140,36 +100,21 @@ const desfase = (t: number, r: number) => { const v = t * 1.45 - r * 0.45; retur
 const pausa = () => new Promise((listo) => setTimeout(listo));
 
 export async function iniciarEscena(pista: HTMLElement) {
-  const q = <T extends HTMLElement = HTMLElement>(s: string) => pista.querySelector<T>(s)!;
+  const q = <T extends HTMLElement = HTMLElement>(sel: string) => pista.querySelector<T>(sel)!;
   const viva = document.documentElement.classList.contains('escena-viva');
-  const marco = q('.es-marco'), dia = q('.es-dia'), noche = q('.es-noche'), rel = q('.es-rel'), lienzo = q<HTMLCanvasElement>('.es-puntos');
-  const uno = q('.es-uno'), dos = q('.es-dos'), num = q('.es-num'), dentro = q('.es-dentro'), guia = q('.es-guia');
-  const cx = lienzo.getContext('2d')!, sigue = document.getElementById('proxima');
+  const marco = q('.es-marco'), lienzo = q<HTMLCanvasElement>('.es-puntos');
+  const uno = q('.es-uno'), dos = q('.es-dos'), num = q('.es-num'), dentro = q('.es-dentro');
+  const cx = lienzo.getContext('2d')!;
   const botones = [...pista.querySelectorAll<HTMLButtonElement>('[data-n]')], textos = [...pista.querySelectorAll<HTMLElement>('[data-margen]')];
-  const pasos = [...pista.querySelectorAll<HTMLButtonElement>('.es-pasos button')];
-  const foco = luz(rel, dia);
-
-  let doble: HTMLElement | undefined;
-  if (viva) {
-    // El mismo texto en los colores de la otra dimensión: el borde lo invierte justo donde pasa.
-    doble = q('.es-copia').cloneNode(true) as HTMLElement;
-    doble.inert = true; doble.ariaHidden = 'true';
-    doble.querySelectorAll('h1').forEach((h) => { const p = document.createElement('p'); p.className = `t1 ${h.className}`; p.innerHTML = h.innerHTML; h.replaceWith(p); });
-    noche.append(doble);
-  }
 
   const movil = innerWidth < 700;
   const M = movil ? 1100 : 2400;
-  let reduccion = 1;
-  const rayos: Rayo[] = [];
-  for (let k = 0; viva && k < RAYOS; k += 32) { await pausa(); rayos.push(...trazarRayos(k, k + 32)); }
-  await pausa(); const curvas = trazarCurvas(movil ? 56 : 76);
+  const curvas = trazarCurvas(movil ? 56 : 76);
   await pausa(); const P = sembrar(M);
   await pausa(); const R = encuestar(M);
   await pausa();
 
-  // g.H es el alto de la composición; A y N, los del lienzo y el fondo, que siguen por debajo cuando Safari esconde su barra.
-  let g: Geo, A = 0, N = 0, D = 1, tinta = '', letra = '', recorrido = 1, muestra = -1;
+  let g: Geo, D = 1, tinta = '', letra = '', muestra = -1;
   let eje: { ppp: number; base: number; cx: number; sd: number; alto: number };
   const pos = [0, 1, 2].map(() => new Float32Array(M * 2));
   const cubos = Array.from({ length: 11 }, () => new Float32Array(M * 2)), llenos = new Int32Array(11);
@@ -183,18 +128,12 @@ export async function iniciarEscena(pista: HTMLElement) {
   };
   const verSi = (e: HTMLElement, o: number) => { pon(e, 'opacity', o.toFixed(3)); pon(e, 'visibility', o > 0 ? 'visible' : 'hidden'); };
 
-  function ajustarLienzo() {
-    D = Math.min(devicePixelRatio || 1, g.m ? 2 : 1.5) * reduccion;
-    lienzo.width = Math.round(g.W * D); lienzo.height = Math.round(A * D);
-  }
   function medir() {
-    g = geometria(marco.clientWidth, viva ? marco.clientHeight : noche.clientHeight);
-    A = lienzo.clientHeight; N = noche.clientHeight;
-    ajustarLienzo();
-    recorrido = Math.max(1, pista.offsetHeight - marco.clientHeight);
-    const estilo = getComputedStyle(noche);
+    g = geometria(marco.clientWidth, lienzo.clientHeight);
+    D = Math.min(devicePixelRatio || 1, 1.5);
+    lienzo.width = Math.round(g.W * D); lienzo.height = Math.round(g.H * D);
+    const estilo = getComputedStyle(marco);
     tinta = estilo.color; letra = `400 16px ${estilo.fontFamily}`;
-
     // Histograma de puntos: un punto por encuesta, apilados según su resultado.
     const ppp = g.m ? Math.min(12, g.W / 34) : Math.min((30 * g.W) / 1280, 38), porColumna = g.m ? 4 : 8, ancho = ppp / porColumna;
     const base = g.H * (g.m ? 0.81 : 0.85), centro = g.m ? g.W / 2 : g.W * 0.64;
@@ -202,7 +141,7 @@ export async function iniciarEscena(pista: HTMLElement) {
     let pico = 0;
     for (let i = 0; i < M; i++) { const k = Math.round(R[i * 3 + 2]! / 0.25), n = (cuenta.get(k) ?? 0) + 1; cuenta.set(k, n); pico = Math.max(pico, n); }
     const filas = Math.ceil(pico / (porColumna / 4));
-    const libre = g.m ? Math.max(56, base - 22 - (viva ? dos.offsetTop + dos.offsetHeight : g.H * 0.6)) : 0.52 * g.H;
+    const libre = g.m ? Math.max(56, base - 22 - (viva ? dos.offsetTop + dos.offsetHeight : 0)) : 0.52 * g.H;
     const sube = Math.min(ancho, libre / filas);
     eje = { ppp, base, cx: centro, sd: 1.25 * ppp, alto: filas * sube };
     pos.forEach((Q, j) => {
@@ -215,47 +154,22 @@ export async function iniciarEscena(pista: HTMLElement) {
         Q[i * 2 + 1] = base - 6 - Math.floor(n / col) * sube;
       }
     });
-    const k = camara(g);
-    rel.style.transformOrigin = `${k.px}px ${k.py}px`;
     muestra = -1;
   }
 
-  /** Regreso: la campana de la última encuesta se llena de luz y crece hasta ocupar la pantalla. */
-  function hueco(t: number) {
-    const abre = suave(tramo(t, 0.3, 1)), alto = mezcla(eje.alto * suave(tramo(t, 0, 0.3)), A * 1.4, abre), sd = mezcla(eje.sd, g.W * 0.75, abre);
-    const base = mezcla(eje.base, N, Math.min(1, abre * 2.5)), sube = suave(tramo(abre, 0.3, 1)) * N;
-    const x0 = Math.max(0, eje.cx - 4 * sd), x1 = Math.min(g.W, eje.cx + 4 * sd), p: [number, number][] = [];
-    for (let i = 0; i <= 64; i++) { const x = mezcla(x0, x1, i / 64); p.push([x, base - sube - alto * Math.exp(-((x - eje.cx) ** 2) / (2 * sd * sd))]); }
-    const W = g.W, H = N;
-    return `polygon(evenodd,${poligono([[0, 0], [W, 0], [W, H], [0, H], [0, 0], [x0, base], ...p, [x1, base], [x0, base], [0, 0]])})`;
-  }
-
   function pintar(s: number) {
-    const cruza = tramo(s, 0.06, 0.85), vuelve = tramo(s, 3.58, 4.18), gira = suave(tramo(s, 0.3, 2)), orden = tramo(s, 1.62, 2.12);
-    const a4 = tramo(s, 2.42, 2.74), a16 = tramo(s, 3.02, 3.34);
-    const k = camara(g, GIRO + 1.25 * gira, INCL + 0.12 * gira, 1 + 0.3 * suave(tramo(s, 0, 1)), -(g.m ? 0.04 : 0.06) * g.H * suave(tramo(s, 0.8, 1.5)));
-    const borde = viva && cruza > 0 && cruza < 1 ? contorno(rayos, g, A, k, cruza) : null;
+    const gira = suave(tramo(s, 0.8, 2)), orden = tramo(s, 1.62, 2.12), a4 = tramo(s, 2.42, 2.74), a16 = tramo(s, 3.02, 3.34);
+    const k = camara(g, GIRO + 1.25 * gira, INCL + 0.12 * gira, 1.3, -(g.m ? 0.04 : 0.06) * g.H * suave(tramo(s, 0.8, 1.5)));
 
     if (viva) {
-      const fin = vuelve >= 1, entra = suave(tramo(s, 1, 1.18)), sale = suave(tramo(s, 1.62, 1.78)), v1 = entra * (1 - sale), v2 = suave(tramo(s, 1.86, 2.08)), f = 1 - tramo(s, 0.84, 1.02);
-      if (cruza < 1) pon(rel, 'transform', `scale(${k.Z.toFixed(4)})`);
-      pon(dia, 'visibility', cruza >= 1 ? 'hidden' : 'visible');
-      pon(noche, 'clip-path', vuelve > 0 ? hueco(vuelve) : borde ? `polygon(${poligono(borde)})` : cruza > 0 ? 'none' : 'inset(100% 0 0 0)');
-      pon(noche, 'pointer-events', s > 1.02 ? 'auto' : 'none');
-      pon(marco, 'visibility', fin ? 'hidden' : 'visible');
-      if (sigue) pon(sigue, 'opacity', vuelve > 0 ? suave(tramo(vuelve, 0.38, 0.75)).toFixed(3) : '1');
-      verSi(guia, fin ? 0 : tramo(s, 1.02, 1.15));
-      verSi(doble!, fin ? 0 : f); pon(doble!, 'transform', `translateY(${((f - 1) * 30).toFixed(1)}px)`);
-      verSi(uno, fin ? 0 : v1); pon(uno, 'transform', `translateY(${((1 - entra) * 24 - sale * 24).toFixed(1)}px)`);
-      verSi(dos, fin ? 0 : v2); pon(dos, 'transform', `translateY(${((1 - v2) * 24).toFixed(1)}px)`);
-      const actual = s < 1.7 ? 1 : 2;
-      pasos.forEach((p, i) => { p.ariaCurrent = i === actual ? 'step' : null; });
+      const v1 = 1 - suave(tramo(s, 1.62, 1.78)), v2 = suave(tramo(s, 1.86, 2.08));
+      verSi(uno, v1); pon(uno, 'transform', `translateY(${((v1 - 1) * 24).toFixed(1)}px)`);
+      verSi(dos, v2); pon(dos, 'transform', `translateY(${((1 - v2) * 24).toFixed(1)}px)`);
     }
 
     cx.setTransform(D, 0, 0, D, 0, 0);
-    cx.clearRect(0, 0, g.W, A);
-    if (cruza <= 0 || vuelve >= 1) return;
-    const cuantos = Math.round(mezcla(0.12, 1, suave(tramo(s, 0.1, 1.5))) * M);
+    cx.clearRect(0, 0, g.W, g.H);
+    const cuantos = Math.round(mezcla(0.15, 1, suave(tramo(s, INICIO, 1.5))) * M);
     // De diez en diez: escribir en cada cuadro obligaría a recolocar el texto cada vez.
     const cifra = (cuantos - (cuantos % 10)).toLocaleString('es-EC');
     if (s < 1.8 && num.textContent !== cifra) num.textContent = cifra;
@@ -275,12 +189,6 @@ export async function iniciarEscena(pista: HTMLElement) {
         cx.stroke();
       }
     }
-    if (borde) {
-      cx.globalAlpha = 0.55; cx.lineWidth = 3; cx.beginPath();
-      borde.forEach(([x, y], i) => (i ? cx.lineTo(x, y) : cx.moveTo(x, y)));
-      cx.closePath(); cx.stroke();
-    }
-
     const j = a16 >= 0.5 ? 2 : a4 >= 0.5 ? 1 : 0, limite = MARGENES[j], [h0, h1, h2] = pos as [Float32Array, Float32Array, Float32Array];
     llenos.fill(0);
     for (let i = 0; i < cuantos; i++) {
@@ -332,72 +240,39 @@ export async function iniciarEscena(pista: HTMLElement) {
 
   num.parentElement!.hidden = false;
   if (!viva) {
-    const fija = () => { medir(); pintar(PARADAS[4]); };
+    const fija = () => { medir(); pintar(FINAL); };
     fija();
     document.fonts.ready.then(fija);
     addEventListener('resize', () => { if (marco.clientWidth !== g.W) fija(); });
     return;
   }
 
-  const raton = matchMedia('(hover:hover)').matches;
-  let S = -1, v = 0, meta = 0, cuadro = 0, antes = 0, lentos = 0, vistos = 0, viaja = false;
-  let inicio = 0;
-  /** Con ratón solo cuentan las paradas; con el dedo, también lo que hay entre ellas. */
-  const leer = () => {
-    const u = Math.min(ULTIMA, Math.max(0, ((scrollY - inicio) / recorrido) * ULTIMA)), w = raton ? Math.round(u) : u, i = Math.min(ULTIMA - 1, Math.floor(w));
-    return mezcla(PARADAS[i]!, PARADAS[i + 1]!, w - i);
+  let S = -1, cuadro = 0;
+  /** Píxeles de desplazamiento que dura la vista fija, y cuántos van recorridos. */
+  const tramoFijo = () => {
+    const arriba = parseFloat(getComputedStyle(marco).top) || 0;
+    return [pista.offsetHeight - marco.offsetHeight, arriba - pista.getBoundingClientRect().top] as const;
   };
-  const andar = () => { if (!cuadro) { antes = 0; cuadro = requestAnimationFrame(paso); } };
-  function rehacer() { medir(); inicio = pista.getBoundingClientRect().top + scrollY; S = -1; meta = leer(); andar(); }
-
-  /** Si los cuadros llegan tarde, baja la resolución del dibujo, hasta dos veces. */
-  function vigilar(dt: number) {
-    if (dt > 200 || reduccion < 0.6) return;
-    if (dt > 24) lentos++;
-    if (++vistos < 30) return;
-    if (lentos > 12) { reduccion -= 0.25; ajustarLienzo(); }
-    vistos = lentos = 0;
-  }
-  function paso(t: number) {
-    const dt = antes ? t - antes : 16;
-    if (antes) vigilar(dt);
-    antes = t;
-    if (S < 0) { S = meta; v = 0; }
-    // Muelle sin rebote que persigue la meta sin pasar de RAPIDEZ, o algo más si se ha quedado muy atrás.
-    const h = Math.min(50, dt) / 1000, w = 2 / SUAVIDAD, lejos = S - meta, tope = RAPIDEZ * SUAVIDAD * Math.max(1, Math.abs(lejos) / 1.35);
-    const d = Math.min(tope, Math.max(-tope, lejos)), a = (v + w * d) * h, k = Math.exp(-w * h);
-    v = (v - w * a) * k;
-    S += (d + a) * k - d;
-    if ((S - meta) * lejos <= 0 || Math.abs(meta - S) < 0.001) { S = meta; v = 0; viaja = false; }
-    pintar(S);
-    if (!raton && S < 1.35) foco.pon(S);
-    cuadro = S === meta ? 0 : requestAnimationFrame(paso);
-  }
+  const paso = () => {
+    cuadro = 0;
+    const [largo, va] = tramoFijo(), s = mezcla(INICIO, FINAL, Math.min(1, Math.max(0, va / largo)));
+    if (s === S) return;
+    S = s; pintar(s);
+  };
+  const andar = () => { cuadro ||= requestAnimationFrame(paso); };
+  const rehacer = () => { medir(); S = -1; andar(); };
 
   rehacer();
   document.fonts.ready.then(rehacer);
-  addEventListener('scroll', () => {
-    const n = leer();
-    if (n === meta) return;
-    // Un enlace que cruza varias paradas de golpe no las recorre: va directo.
-    if (Math.abs(n - meta) > 1.6 && !viaja) S = -1;
-    meta = n; andar();
-  }, { passive: true });
-  // Al soltar la barra de desplazamiento a medias, la página se coloca en la parada que ya muestra la escena.
-  if (raton) addEventListener('scrollend', () => {
-    const u = ((scrollY - inicio) / recorrido) * ULTIMA, k = Math.round(u);
-    if (u < ULTIMA && Math.abs(u - k) > 0.01) irA(k);
-  });
-
-  const irA = (k: number) => { viaja = true; scrollTo({ top: inicio + (k / ULTIMA) * recorrido, behavior: 'instant' }); };
-  botones.forEach((e, i) => e.addEventListener('click', () => irA(i + 2)));
-  pasos.forEach((e, i) => e.addEventListener('click', () => irA(i)));
-  // Con teclado se puede volver a la portada desde más abajo: hay que mostrarla.
-  dia.addEventListener('focusin', (e) => { if (meta > 0.3 && (e.target as HTMLElement).matches(':focus-visible')) irA(0); });
+  addEventListener('scroll', andar, { passive: true });
+  botones.forEach((e, i) => e.addEventListener('click', () => {
+    const [largo, va] = tramoFijo();
+    scrollTo({ top: scrollY - va + (largo * (TAMANOS[i]! - INICIO)) / (FINAL - INICIO), behavior: 'smooth' });
+  }));
 
   let espera = 0;
   addEventListener('resize', () => {
     clearTimeout(espera);
-    espera = window.setTimeout(() => { if (marco.clientWidth !== g.W || marco.clientHeight !== g.H) rehacer(); }, 120);
+    espera = window.setTimeout(() => { if (marco.clientWidth !== g.W || lienzo.clientHeight !== g.H) rehacer(); }, 120);
   });
 }
