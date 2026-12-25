@@ -74,8 +74,8 @@ function radio(T: Float32Array, nivel: number) {
   while (f - i > 1) { const m = (i + f) >> 1; if (T[m]! > nivel) i = m; else f = m; }
   return (i + (T[i]! - nivel) / (T[i]! - T[f]! || 1)) * DR;
 }
-function contorno(rayos: Rayo[], g: Geo, k: Camara, t: number) {
-  const lejos = (1.25 * Math.max(g.cy, g.H - g.cy, g.W * INCL)) / (g.E * k.Z * INCL) + 2;
+function contorno(rayos: Rayo[], g: Geo, A: number, k: Camara, t: number) {
+  const lejos = (1.25 * Math.max(g.cy, A - g.cy, g.W * INCL)) / (g.E * k.Z * INCL) + 2;
   const nivel = mezcla(ALTURA, -PEN * Math.min(lejos, (PASOS - 2) * DR), t);
   return rayos.map(({ c, s, T }) => {
     const r = radio(T, nivel), x = CIMA[0] + r * c, y = CIMA[1] + r * s;
@@ -172,7 +172,8 @@ export async function iniciarEscena(pista: HTMLElement) {
   await pausa(); const R = encuestar(M);
   await pausa();
 
-  let g: Geo, D = 1, tinta = '', letra = '', recorrido = 1, muestra = -1;
+  // g.H es el alto de la composición; A y N, los del lienzo y el fondo, que siguen por debajo cuando Safari esconde su barra.
+  let g: Geo, A = 0, N = 0, D = 1, tinta = '', letra = '', recorrido = 1, muestra = -1;
   const eje = { ppp: 1, base: 0, cx: 0, sd: 1, alto: 0 };
   const pos = [0, 1, 2].map(() => new Float32Array(M * 2));
   const cubos = Array.from({ length: 11 }, () => new Float32Array(M * 2)), llenos = new Int32Array(11);
@@ -188,10 +189,11 @@ export async function iniciarEscena(pista: HTMLElement) {
 
   function ajustarLienzo() {
     D = Math.min(devicePixelRatio || 1, g.m ? 2 : 1.5) * reduccion;
-    lienzo.width = Math.round(g.W * D); lienzo.height = Math.round(g.H * D);
+    lienzo.width = Math.round(g.W * D); lienzo.height = Math.round(A * D);
   }
   function medir() {
     g = geometria(marco.clientWidth, viva ? marco.clientHeight : noche.clientHeight);
+    A = lienzo.clientHeight; N = noche.clientHeight;
     ajustarLienzo();
     recorrido = Math.max(1, pista.offsetHeight - marco.clientHeight);
     const estilo = getComputedStyle(noche);
@@ -224,11 +226,11 @@ export async function iniciarEscena(pista: HTMLElement) {
 
   /** Regreso: la campana de la última encuesta se llena de luz y crece hasta ocupar la pantalla. */
   function hueco(t: number) {
-    const abre = suave(tramo(t, 0.3, 1)), alto = mezcla(eje.alto * suave(tramo(t, 0, 0.3)), g.H * 1.4, abre), sd = mezcla(eje.sd, g.W * 0.75, abre);
-    const base = mezcla(eje.base, g.H + 2, Math.min(1, abre * 2.5)), sube = suave(tramo(abre, 0.3, 1)) * g.H;
+    const abre = suave(tramo(t, 0.3, 1)), alto = mezcla(eje.alto * suave(tramo(t, 0, 0.3)), A * 1.4, abre), sd = mezcla(eje.sd, g.W * 0.75, abre);
+    const base = mezcla(eje.base, N, Math.min(1, abre * 2.5)), sube = suave(tramo(abre, 0.3, 1)) * N;
     const x0 = Math.max(0, eje.cx - 4 * sd), x1 = Math.min(g.W, eje.cx + 4 * sd), p: [number, number][] = [];
     for (let i = 0; i <= 64; i++) { const x = mezcla(x0, x1, i / 64); p.push([x, base - sube - alto * Math.exp(-((x - eje.cx) ** 2) / (2 * sd * sd))]); }
-    const { W, H } = g;
+    const W = g.W, H = N;
     return `polygon(evenodd,${poligono([[0, 0], [W, 0], [W, H], [0, H], [0, 0], [x0, base], ...p, [x1, base], [x0, base], [0, 0]])})`;
   }
 
@@ -236,7 +238,7 @@ export async function iniciarEscena(pista: HTMLElement) {
     const cruza = tramo(s, 0.06, 0.85), vuelve = tramo(s, 3.58, 4.18), gira = suave(tramo(s, 0.3, 2)), orden = tramo(s, 1.62, 2.12);
     const a4 = tramo(s, 2.42, 2.74), a16 = tramo(s, 3.02, 3.34);
     const k = camara(g, GIRO + 1.25 * gira, INCL + 0.12 * gira, 1 + 0.3 * suave(tramo(s, 0, 1)), -(g.m ? 0.04 : 0.06) * g.H * suave(tramo(s, 0.8, 1.5)));
-    const borde = viva && cruza > 0 && cruza < 1 ? contorno(rayos, g, k, cruza) : null;
+    const borde = viva && cruza > 0 && cruza < 1 ? contorno(rayos, g, A, k, cruza) : null;
 
     if (viva) {
       const fin = vuelve >= 1, entra = suave(tramo(s, 1, 1.18)), sale = suave(tramo(s, 1.62, 1.78)), v1 = entra * (1 - sale), v2 = suave(tramo(s, 1.86, 2.08)), f = 1 - tramo(s, 0.84, 1.02);
@@ -255,7 +257,7 @@ export async function iniciarEscena(pista: HTMLElement) {
     }
 
     cx.setTransform(D, 0, 0, D, 0, 0);
-    cx.clearRect(0, 0, g.W, g.H);
+    cx.clearRect(0, 0, g.W, A);
     if (cruza <= 0 || vuelve >= 1) return;
     const cuantos = Math.round(mezcla(0.12, 1, suave(tramo(s, 0.1, 1.5))) * M);
     // De diez en diez: escribir en cada cuadro obligaría a recolocar el texto cada vez.

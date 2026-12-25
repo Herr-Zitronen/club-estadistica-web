@@ -79,9 +79,12 @@ import Relieve from './Relieve.astro';
   .es-tamanos,.es-guia{display:none}
 
   :global(.escena-viva) .es-pista{height:360svh}
-  :global(.escena-viva) .es-marco{position:sticky;top:0;height:100svh;min-height:500px}
-  :global(.escena-viva) .es-dia,:global(.escena-viva) .es-noche{position:absolute;inset:0;min-height:0}
-  :global(.escena-viva) .es-rel{will-change:transform}
+  /* La composición mide --alto, la pantalla con la barra de Safari visible: así nada se recoloca cuando se esconde.
+     Los fondos siguen por debajo. Ni 100lvh basta: en iOS 26 la página continúa detrás de la barra flotante. */
+  :global(.escena-viva) .es-marco{--alto:max(100svh,500px);position:sticky;top:0;height:var(--alto);overflow:clip visible}
+  :global(.escena-viva) .es-dia,:global(.escena-viva) .es-noche{position:absolute;inset:0 0 auto;height:calc(100lvh + 120px);min-height:0}
+  :global(.escena-viva) .es-rel{bottom:auto;height:var(--alto);will-change:transform}
+  :global(.escena-viva) .es-puntos{height:max(100lvh,500px)}
   :global(.escena-viva) .es-copia{position:absolute;inset:0}
   /* Hasta que llega el módulo solo se ve la portada. */
   :global(.escena-viva) .es-noche{clip-path:inset(100% 0 0 0)}
@@ -96,8 +99,8 @@ import Relieve from './Relieve.astro';
   .es-tamanos button{font:400 1.0625rem var(--f-texto);min-height:44px;min-width:58px;background:none;color:var(--ink);border:1px solid var(--borde);border-radius:3px;cursor:pointer;transition:background .25s,color .25s}
   .es-tamanos button[aria-pressed=true]{background:var(--acc);color:var(--sobre-acc);border-color:var(--acc)}
   .es-tamanos span{margin-left:6px}
-  :global(.escena-viva) .es-guia{display:block;position:absolute;inset:auto 0 max(8px,env(safe-area-inset-bottom));visibility:hidden;font-size:1rem}
-  .es-guia{background:linear-gradient(transparent,var(--bg) 45%)}
+  :global(.escena-viva) .es-guia{display:block;position:absolute;inset:calc(max(100dvh,500px) - 60px) 0 0;visibility:hidden;font-size:1rem;transition:top .35s var(--sal)}
+  .es-guia{padding-top:8px;background:linear-gradient(transparent,var(--bg) 32px)}
   .es-guia .ancho{display:flex;justify-content:space-between;align-items:center;gap:12px}
   .es-pasos{display:flex;gap:clamp(12px,4vw,28px)}
   .es-pasos button{min-height:44px;padding:0;border:0;background:none;color:var(--mut);font:400 1rem var(--f-texto);cursor:pointer;box-shadow:none}
