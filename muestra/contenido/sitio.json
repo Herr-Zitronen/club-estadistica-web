@@ -1,11 +1,11 @@
 {
   "nombre": "Club de Estadística",
-  "institucion": "Vista previa con datos de ejemplo",
+  "institucion": "la Universidad (ejemplo)",
   "descripcion": "Vista previa de la web del Club de Estadística, con contenido de ejemplo.",
   "periodo": "2026-2027",
   "direccionWeb": "https://ejemplo.test",
   "correo": "club@ejemplo.test",
-  "formulario": "",
+  "formulario": "[Enlace del formulario]",
   "instagram": "",
   "ingreso": {
     "quienes": "estudiantes de cualquier carrera",

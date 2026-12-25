@@ -1,6 +1,6 @@
 # Poner la web en línea
 
-> **Nada de esta guía se ha probado todavía con cuentas reales.** Los pasos marcados **[sin probar]** salen de la documentación oficial, consultada el 24-12-2026. Los nombres de los botones pueden variar. Lo que sí se comprobó en la laptop se indica como tal.
+> **Solo se ha probado con una cuenta real la vista previa (subida a mano); la publicación oficial de esta guía, no.** Los pasos marcados **[sin probar]** salen de la documentación oficial, consultada el 24-12-2026. Los nombres de los botones pueden variar. Lo que sí se comprobó en la laptop se indica como tal.
 
 ## Vista previa en línea (hecha el 25-12-2026)
 
@@ -34,6 +34,7 @@ La versión oficial seguirá los pasos de abajo, con una cuenta del club. Las se
 | `PUBLICAR` | sin definir | Borrador: se construye con marcadores y pide a los buscadores que no lo indexen |
 | `SITE_URL` | `https://…` | Dirección pública. Obligatoria con `PUBLICAR=1` |
 | `CONTENIDO` | `prueba` | Datos inventados, para la CI y para diseñar. En Cloudflare detiene la construcción a propósito |
+| `CONTENIDO` | `muestra` | Datos rotulados como ejemplo, para la vista previa. No admite `PUBLICAR=1` |
 
 Comprobado en la laptop: con el contenido actual, `PUBLICAR=1` se detiene y enumera lo que falta; con el contenido de prueba, termina bien.
 
