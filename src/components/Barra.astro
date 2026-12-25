@@ -1,0 +1,155 @@
+---
+// Barra de Inicio. Sin JavaScript no aparece: el script quita «hidden».
+interface Props {
+  /** En el orden de la página; la primera es la que sigue a la escena. */
+  secciones: { id: string; texto: string }[];
+}
+const { secciones } = Astro.props;
+const paginas = [
+  { ruta: '/eventos/', texto: 'Eventos' },
+  { ruta: '/equipo/', texto: 'Equipo' },
+  { ruta: '/privacidad/', texto: 'Privacidad' },
+];
+---
+<div class="barra" data-dim="dia" data-barra hidden>
+  <div class="ancho">
+    <details>
+      <summary>
+        <span class="solo-lector">Índice, sección actual: </span>
+        <span data-actual>{secciones[0]?.texto}</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" /></svg>
+      </summary>
+      <nav aria-label="Índice de Inicio">
+        <ul>
+          <li><a href="#contenido">Inicio</a></li>
+          {secciones.map(({ id, texto }, i) => <li><a href={`#${id}`} aria-current={i === 0 ? 'true' : undefined}>{texto}</a></li>)}
+        </ul>
+        <ul>
+          {paginas.map(({ ruta, texto }) => <li><a href={ruta}>{texto}</a></li>)}
+        </ul>
+      </nav>
+    </details>
+    <a class="boton" href="/unirme/">Unirme</a>
+  </div>
+</div>
+
+<style>
+  .barra{position:fixed;z-index:10;inset:0 0 auto;background:var(--hoja);border-bottom:1px solid var(--lin);font-size:1rem;line-height:1.2;transform:translateY(-100%);visibility:hidden;transition:transform .25s var(--sal),visibility 0s .25s}
+  .barra.visible{transform:none;visibility:visible;transition-delay:0s}
+  .ancho{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:3.5rem}
+  details{min-width:0}
+  summary{display:flex;align-items:center;gap:10px;min-height:3.5rem;font-weight:500;cursor:pointer;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary:focus-visible{outline-offset:-4px}
+  svg{flex:none;width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6;transition:transform .25s var(--sal)}
+  [open] svg{transform:rotate(180deg)}
+  .boton{flex:none;min-height:44px;padding:0 18px;font-size:1rem}
+  nav{position:absolute;inset:100% 0 auto;max-height:calc(100svh - 3.5rem);overflow-y:auto;overscroll-behavior:contain;padding:8px var(--margen) 16px;background:var(--hoja);box-shadow:var(--som)}
+  ul+ul{margin-top:8px;padding-top:8px;border-top:1px solid var(--lin)}
+  nav a{position:relative;display:flex;align-items:center;min-height:44px;padding-left:16px;font-weight:400;text-decoration:none}
+  nav a:focus-visible{outline-offset:-2px}
+  nav a[aria-current]{font-weight:500}
+  nav a[aria-current]::before{content:"";position:absolute;inset:12px auto 12px 0;width:2px;background:var(--acc)}
+  @media(hover:hover){nav a:hover{text-decoration:underline}}
+  @media(min-width:861px){details{position:relative}nav{right:auto;width:18rem;padding-inline:16px;border-radius:0 0 3px 3px}}
+
+  /* Lo que mide la barra: así el título queda libre y no asoma la sección anterior. */
+  :global(main section[id]){scroll-margin-top:3.5rem}
+  :global(main :is(h2,h3)[id]){scroll-margin-top:5rem}
+</style>
+
+<script>
+  const raiz = document.documentElement;
+  const barra = document.querySelector<HTMLElement>('[data-barra]');
+  const indice = barra?.querySelector('details');
+  const titulo = barra?.querySelector('[data-actual]');
+
+  if (barra && indice && titulo) {
+    const secciones = new Map<Element, HTMLAnchorElement>();
+    for (const a of indice.querySelectorAll<HTMLAnchorElement>('a[href^="#"]:not([href="#contenido"])')) {
+      const el = document.getElementById(a.hash.slice(1));
+      if (el) secciones.set(el.closest('section') ?? el, a);
+    }
+    const [primera] = secciones.keys();
+    // Desde dónde puede verse la barra y hasta dónde se desplaza la página. Se miden solo si cambia el tamaño.
+    let limite = Infinity;
+    let fin = 0;
+    let y = scrollY;
+    let sube = false;
+    let saltando = 0;
+
+    const pinta = () => barra.classList.toggle('visible',
+      (sube && scrollY >= limite) || indice.open || !!barra.querySelector(':focus-visible'));
+
+    const medir = () => {
+      // La escena puede solaparse con lo que sigue: cuenta dónde empieza la primera sección, no dónde acaba ella.
+      if (primera) limite = primera.getBoundingClientRect().top + scrollY - barra.offsetHeight * 1.5;
+      fin = raiz.scrollHeight - innerHeight;
+      pinta();
+    };
+
+    // Tras un salto se muestra, aunque el desplazamiento suave vaya hacia abajo.
+    const salto = () => {
+      sube = true;
+      clearTimeout(saltando);
+      saltando = window.setTimeout(() => { saltando = 0; }, 1200);
+      pinta();
+    };
+
+    barra.hidden = false;
+    new ResizeObserver(medir).observe(document.body);
+    addEventListener('resize', medir);
+    addEventListener('hashchange', salto);
+    if (location.hash) salto();
+
+    addEventListener('scroll', () => {
+      // Sin el rebote de iOS, que pasa de los extremos y vuelve.
+      const n = Math.max(0, Math.min(scrollY, fin));
+      if (Math.abs(n - y) > 8) {
+        sube = n < y || saltando > 0;
+        y = n;
+      }
+      pinta();
+    }, { passive: true });
+
+    const vigia = new IntersectionObserver((entradas) => {
+      for (const { isIntersecting, target } of entradas) {
+        const a = isIntersecting && secciones.get(target);
+        if (!a) continue;
+        for (const otro of secciones.values()) otro.removeAttribute('aria-current');
+        a.setAttribute('aria-current', 'true');
+        titulo.textContent = a.textContent;
+      }
+    }, { rootMargin: '-40% 0px -59%' });
+    for (const s of secciones.keys()) vigia.observe(s);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !indice.open) return;
+      indice.open = false;
+      indice.querySelector('summary')?.focus();
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (!indice.contains(e.target as Node)) indice.open = false;
+    });
+    indice.addEventListener('focusout', (e) => {
+      if (e.relatedTarget && !indice.contains(e.relatedTarget as Node)) indice.open = false;
+    });
+
+    // El salto lo hace el navegador, que así guarda el historial y lleva el foco. Aquí solo se decide si es suave.
+    document.addEventListener('click', (e) => {
+      const a = (e.target as Element).closest('a');
+      if (!a) return;
+      if (indice.contains(a)) indice.open = false;
+      const el = a.getAttribute('href')?.startsWith('#') && document.getElementById(a.hash.slice(1));
+      if (!el || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (!el.matches('a,button,[tabindex]')) el.tabIndex = -1;
+      // Todo lo que queda por encima del límite es la escena.
+      if (Math.min(scrollY, el.getBoundingClientRect().top + scrollY) < limite) {
+        raiz.style.scrollBehavior = 'auto';
+        // Dos fotogramas: Chrome desplaza después del primero.
+        requestAnimationFrame(() => requestAnimationFrame(() => { raiz.style.scrollBehavior = ''; }));
+      }
+      salto();
+    });
+  }
+</script>

@@ -1,10 +1,73 @@
 ---
-// Hueco del gráfico de superficie: lo dibuja el diseño. Es decorativo y no debe llevar información.
+// Relieve decorativo: tres luces cuya mezcla suma 1 y, encima, las curvas de nivel.
+// Se usa .src sin astro:assets: scripts/relieve.mjs ya deja las imágenes en su tamaño y peso.
+import anchoIzquierda from '../assets/relieve/ancho-luz-izquierda.avif';
+import anchoFrente from '../assets/relieve/ancho-luz-frente.avif';
+import anchoDerecha from '../assets/relieve/ancho-luz-derecha.avif';
+import anchoLineas from '../assets/relieve/ancho-lineas.avif';
+import anchoFijo from '../assets/relieve/ancho-fijo.webp';
+import estrechoIzquierda from '../assets/relieve/estrecho-luz-izquierda.avif';
+import estrechoFrente from '../assets/relieve/estrecho-luz-frente.avif';
+import estrechoDerecha from '../assets/relieve/estrecho-luz-derecha.avif';
+import estrechoLineas from '../assets/relieve/estrecho-lineas.avif';
+import estrechoFijo from '../assets/relieve/estrecho-fijo.webp';
+
 interface Props {
-  variante?: 'portada' | 'retrato' | undefined;
-  /** Cambia la forma entre personas, siempre igual para la misma. */
-  semilla?: number | undefined;
+  variante: 'portada' | 'cierre';
+  /** Para el relieve que se ve al abrir la página. */
+  prioridad?: boolean | undefined;
 }
-const { variante = 'portada', semilla = 0 } = Astro.props;
+const { variante, prioridad = false } = Astro.props;
+const ESTRECHO = '(max-width:699.98px)';
+const comun = { width: 1600, height: 720, alt: '', loading: prioridad ? 'eager' : 'lazy' } as const;
 ---
-<div data-relieve={variante} data-semilla={semilla} aria-hidden="true"></div>
+<div class:list={['relieve', variante]} data-relieve={variante} aria-hidden="true">
+  <div class="caja luces">
+    <picture>
+      <source type="image/avif" media={ESTRECHO} srcset={estrechoIzquierda.src} />
+      <source type="image/avif" srcset={anchoIzquierda.src} />
+      <source media={ESTRECHO} srcset={estrechoFijo.src} />
+      <img src={anchoFijo.src} {...comun} fetchpriority={prioridad ? 'high' : undefined} data-capa="izquierda" />
+    </picture>
+    <picture>
+      <source media={ESTRECHO} srcset={estrechoFrente.src} />
+      <img src={anchoFrente.src} {...comun} data-capa="frente" />
+    </picture>
+    <picture>
+      <source media={ESTRECHO} srcset={estrechoDerecha.src} />
+      <img src={anchoDerecha.src} {...comun} data-capa="derecha" />
+    </picture>
+  </div>
+  <picture class="caja">
+    <source media={ESTRECHO} srcset={estrechoLineas.src} />
+    <img src={anchoLineas.src} {...comun} />
+  </picture>
+</div>
+
+<style>
+  /* contain:layout evita que lo que sobresale cree desplazamiento, sin recortarlo. */
+  .relieve{position:absolute;inset:0;container-type:size;contain:layout;pointer-events:none}
+  .cierre{overflow:clip}
+
+  /* --e: px por unidad de la superficie; --x, --y: centro. La escena dibuja sus puntos con esta misma
+     geometría: si cambia una, cambia la otra. El encuadre depende de la imagen que elige <picture>
+     (ventana) y la colocación, del contenedor: con barra de desplazamiento no coinciden. */
+  .caja{
+    --ancho:1080;--alto:490;--escala:179;--ox:636;--oy:247;
+    --e:calc(100cqw/4.4);--x:50cqw;--y:86cqh;
+    --k:calc(var(--e)/var(--escala));
+    position:absolute;display:block;
+    left:calc(var(--x) - var(--ox)*var(--k));top:calc(var(--y) - var(--oy)*var(--k));
+    width:calc(var(--ancho)*var(--k));height:calc(var(--alto)*var(--k))}
+  @media not all and (max-width:699.98px){.caja{--ancho:1600;--alto:720;--escala:265;--ox:942;--oy:363}}
+  @container (width<700px) and (height>500px) and (height<600px){.portada .caja{--e:calc(100cqw/5.6);--y:95cqh}}
+  @container (width>=700px){
+    .portada .caja{--e:min(100cqw/6.9,27cqh);--x:62cqw;--y:80cqh}
+    .cierre .caja{--e:min(230px,100cqw/6);--x:30cqw;--y:70cqh}
+  }
+
+  .caja img{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+  /* Aislado: plus-lighter suma las luces entre sí y no con el fondo. */
+  .luces{isolation:isolate}
+  [data-capa=frente],[data-capa=derecha]{opacity:0;mix-blend-mode:plus-lighter}
+</style>

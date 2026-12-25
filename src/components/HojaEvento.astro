@@ -1,19 +1,45 @@
 ---
-// El próximo evento, destacado en Inicio.
+// El próximo evento, destacado en Inicio y en Eventos. El margen exterior lo pone la página.
 import type { Evento } from '../lib/datos';
+import EstadoEvento from './EstadoEvento.astro';
 import FechaEvento from './FechaEvento.astro';
+import Flecha from './Flecha.astro';
 
 interface Props {
   evento: Evento;
+  nivel?: 2 | 3 | undefined;
   'data-desde'?: number | undefined;
   'data-hasta'?: number | undefined;
   hidden?: boolean | undefined;
 }
-const { evento, ...atributos } = Astro.props;
+const { evento, nivel = 3, ...atributos } = Astro.props;
+const Titulo = `h${nivel}` as const;
 ---
-<article data-hoja-evento {...atributos}>
-  <h3>{evento.titulo}</h3>
-  <p><FechaEvento evento={evento} /></p>
-  {evento.lugar && <p>{evento.lugar}</p>}
-  <p><a href={`/eventos/${evento.id}/`} aria-label={`Ver detalles de ${evento.titulo}`}>Ver detalles</a></p>
+<article class="hoja" data-hoja-evento style={`--vt:evento-${evento.id}`} {...atributos}>
+  <div class="nombre">
+    <p><EstadoEvento evento={evento} /></p>
+    <Titulo class="t2">{evento.titulo}</Titulo>
+  </div>
+  <div>
+    <p><FechaEvento evento={evento} /></p>
+    {evento.lugar && <p>{evento.lugar}</p>}
+  </div>
+  <p><a class="enlace" href={`/eventos/${evento.id}/`} aria-label={`Ver detalles de ${evento.titulo}`}>Ver detalles <Flecha /></a></p>
 </article>
+
+<style>
+  article{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:24px 56px;padding:clamp(24px,4vw,56px);view-transition-name:var(--vt);view-transition-class:evento;transition:transform .45s var(--sal)}
+  /* La sombra extra solo cambia de opacidad: animar box-shadow obliga a redibujar. */
+  article::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:var(--som);opacity:0;transition:opacity .45s;pointer-events:none}
+  .nombre{display:grid;gap:10px}
+  a::after{content:"";position:absolute;inset:0}
+  a:focus-visible{outline:none}
+  a:focus-visible::after{outline:2px solid var(--acc);outline-offset:4px;border-radius:3px}
+  @media(hover:hover){
+    article:hover{transform:translateY(-6px)}
+    article:hover::before{opacity:1}
+    /* Cubre el hueco que deja al subir; sin esto temblaría con el cursor en el borde inferior. */
+    article:hover a::after{bottom:-6px}
+  }
+  @media(min-width:861px){article{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) auto;align-items:end}}
+</style>

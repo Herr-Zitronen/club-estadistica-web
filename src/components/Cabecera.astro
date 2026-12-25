@@ -4,17 +4,34 @@ import { sitio } from '../lib/datos';
 const paginas = [
   { ruta: '/eventos/', texto: 'Eventos' },
   { ruta: '/equipo/', texto: 'Equipo' },
-  { ruta: '/unirme/', texto: 'Unirme' },
+  { ruta: '/unirme/', texto: 'Unirme', boton: true },
 ];
 const actual = Astro.url.pathname;
 // «page» es la propia página; «true», una página interior de esa sección (un evento).
 const marca = (ruta: string) => (actual === ruta ? 'page' : actual.startsWith(ruta) ? 'true' : undefined);
 ---
-<header>
-  <a href="/" aria-current={marca('/') === 'page' ? 'page' : undefined}>{sitio.nombre}</a>
+<header class="ancho">
+  <a class="marca" href="/" aria-current={marca('/') === 'page' ? 'page' : undefined}>{sitio.nombre}</a>
   <nav aria-label="Principal">
     <ul>
-      {paginas.map(({ ruta, texto }) => <li><a href={ruta} aria-current={marca(ruta)}>{texto}</a></li>)}
+      {paginas.map(({ ruta, texto, boton }) => <li><a class:list={[boton && 'boton']} href={ruta} aria-current={marca(ruta)}>{texto}</a></li>)}
     </ul>
   </nav>
 </header>
+
+<style>
+  /* Sin fondo: en Inicio va sobre el relieve. Si el nombre y los enlaces no caben, pasan a dos filas. */
+  header{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;padding-block:12px;font-size:1rem;line-height:1.2}
+  .marca{flex:1 1 9.5rem;min-width:0;min-height:44px;display:flex;align-items:center;font-weight:500;text-decoration:none}
+  nav{flex:0 1 auto}
+  ul{display:flex;flex-wrap:wrap;align-items:center;gap:0 clamp(14px,3vw,36px)}
+  li:last-child{margin-left:auto}
+  li a:not(.boton){position:relative;display:inline-flex;align-items:center;min-height:44px;font-weight:400;text-decoration:none}
+  li a:not(.boton)::after{content:"";position:absolute;inset:auto 0 9px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .35s var(--sal)}
+  li a[aria-current]::after{transform:none}
+  .boton{min-height:44px;padding:0 18px;font-size:1rem}
+  .boton[aria-current]{text-decoration:underline}
+  @media(hover:hover){li a:hover::after{transform:none}}
+  @media(max-width:429px){nav{flex-basis:100%}}
+  @media(min-width:861px){header{padding-block:20px}}
+</style>

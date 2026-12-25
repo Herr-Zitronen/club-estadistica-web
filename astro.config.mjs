@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { GUION_ESCENA } from './src/lib/escena-arranque.mjs';
 import { GUION_VIGENCIA } from './src/lib/vigencia.mjs';
 
 // La dirección cambia con el alojamiento, no con el código: por eso llega en una variable.
@@ -24,7 +25,7 @@ export default defineConfig({
       scriptDirective: {
         resources: ["'self'"],
         // Astro no calcula la huella de los scripts con is:inline.
-        hashes: [`sha256-${createHash('sha256').update(GUION_VIGENCIA).digest('base64')}`],
+        hashes: [GUION_VIGENCIA, GUION_ESCENA].map((g) => /** @type {const} */ (`sha256-${createHash('sha256').update(g).digest('base64')}`)),
       },
       styleDirective: {
         // Se permite el atributo style="--variable: …"; las etiquetas <style> siguen exigiendo huella.

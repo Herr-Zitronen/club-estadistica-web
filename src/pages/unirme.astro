@@ -1,4 +1,5 @@
 ---
+import Flecha from '../components/Flecha.astro';
 import Solicitud from '../components/Solicitud.astro';
 import Base from '../layouts/Base.astro';
 import { actividades, sitio } from '../lib/datos';
@@ -6,18 +7,37 @@ import { actividades, sitio } from '../lib/datos';
 const { ingreso } = sitio;
 ---
 <Base titulo="Unirme" descripcion="Para quién es el club, qué se pide, quién te responde y cuándo.">
-  <h1>Unirse al club</h1>
-  <p>Está abierto a {ingreso.quienes}. No hace falta experiencia previa en estadística.</p>
-  <dl>
-    {actividades.length > 0 && (
-      <div>
-        <dt>Qué harás</dt>
-        {actividades.map(({ nombre, descripcion, frecuencia }) => <dd><strong>{nombre}.</strong> {descripcion}{frecuencia && ` (${frecuencia})`}</dd>)}
-      </div>
-    )}
-    <div><dt>Cuánto tiempo pide</dt><dd>{ingreso.tiempo}</dd></div>
-    <div><dt>Qué pasa después</dt><dd>{ingreso.responde} te escribe en un plazo de {ingreso.plazo} con la fecha y el lugar de la siguiente reunión.</dd></div>
-    <div><dt>Si tienes dudas</dt><dd>Escribe a {sitio.correoEnlace ? <a href={`mailto:${sitio.correoEnlace}`}>{sitio.correo}</a> : sitio.correo}.</dd></div>
-  </dl>
-  <Solicitud />
+  <div class="ancho pagina">
+    <div>
+      <h1 class="titular"><span>Unirse al club</span></h1>
+      <p class="entrada">Está abierto a {ingreso.quienes}. No hace falta experiencia previa en estadística.</p>
+      <p class="atajo"><a class="enlace" href="#solicitud">Ir a la solicitud<Flecha /></a></p>
+      <dl>
+        {actividades.length > 0 && (
+          <div>
+            <dt>Qué harás</dt>
+            {actividades.map(({ nombre, descripcion, frecuencia }) => <dd><strong>{nombre}.</strong> {descripcion}{frecuencia && ` (${frecuencia})`}</dd>)}
+          </div>
+        )}
+        <div><dt>Cuánto tiempo pide</dt><dd>{ingreso.tiempo}</dd></div>
+        <div><dt>Qué pasa después</dt><dd>{ingreso.responde} te escribe en un plazo de {ingreso.plazo} con la fecha y el lugar de la siguiente reunión.</dd></div>
+        <div><dt>Si tienes dudas</dt><dd>Escribe a {sitio.correoEnlace ? <a href={`mailto:${sitio.correoEnlace}`}>{sitio.correo}</a> : sitio.correo}.</dd></div>
+      </dl>
+    </div>
+    <div class="lado"><Solicitud nivel={2} /></div>
+  </div>
 </Base>
+<style>
+  .pagina{display:grid;gap:56px;padding-block:clamp(40px,7vw,96px) var(--entre)}
+  .entrada{margin-top:20px}
+  .atajo{margin-top:16px}
+  dl{display:grid;gap:28px;margin-top:clamp(32px,4.6vw,64px)}
+  dt{font-weight:400;font-size:1.25rem;line-height:1.35;letter-spacing:-.012em}
+  dd{margin-top:6px;color:var(--mut);max-width:32em}
+  strong{font-weight:400;color:var(--ink)}
+  @media(min-width:861px){
+    .pagina{grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(40px,7vw,104px);align-items:start}
+    .atajo{display:none}
+    .lado{position:sticky;top:40px}
+  }
+</style>

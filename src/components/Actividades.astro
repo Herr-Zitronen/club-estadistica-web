@@ -1,0 +1,60 @@
+---
+// «Qué hacemos»: la sección oscura de Inicio. Sus dos bordes son curvas normales.
+import { actividades } from '../lib/datos';
+
+// Silueta fija: solo se estira con transform.
+const alto = 72;
+const pasos = 48;
+const puntos = Array.from({ length: pasos + 1 }, (_, i) => {
+  const y = Math.exp(-((i / pasos - 0.5) ** 2) / (2 * 0.17 ** 2));
+  return `${i} ${+(alto * (1 - y)).toFixed(1)}`;
+});
+const silueta = `M0 ${alto}L${puntos.join(' ')} ${pasos} ${alto}z`;
+---
+{actividades.length > 0 && (
+  <section id="actividades" class="actividades" data-dim="noche" aria-labelledby="actividades-titulo" tabindex="-1">
+    <div class="borde" aria-hidden="true"><svg viewBox={`0 0 ${pasos} ${alto}`} preserveAspectRatio="none"><path d={silueta} /></svg></div>
+    <div class="ancho columnas">
+      <h2 id="actividades-titulo" data-titular>Qué hacemos</h2>
+      <dl>
+        {actividades.map(({ nombre, descripcion, frecuencia }) => (
+          <div data-entra>
+            <dt>{nombre}</dt>
+            <dd>{descripcion}</dd>
+            {frecuencia && <dd class="apoyo">{frecuencia}</dd>}
+          </div>
+        ))}
+      </dl>
+    </div>
+    <div class="borde final" data-dim="dia" aria-hidden="true"><svg viewBox={`0 0 ${pasos} ${alto}`} preserveAspectRatio="none"><path d={silueta} /></svg></div>
+  </section>
+)}
+<style>
+  /* Sin overflow: recortaría la silueta, que sale por encima. */
+  .actividades{position:relative;padding-block:var(--entre) calc(var(--entre) + 40px)}
+  .columnas{display:grid;gap:clamp(32px,7vw,104px)}
+  dl{display:grid;gap:36px}
+  dt{font-weight:400;font-size:1.375rem;line-height:1.35;letter-spacing:-.012em}
+  dd{margin-top:6px;color:var(--mut);max-width:34em}
+  /* Mide 1 px y marca el paso del borde por la pantalla. La silueta lo cubre: así no queda una línea entre ambas. */
+  .borde{position:absolute;left:0;right:0;top:0;height:1px;pointer-events:none}
+  .final{top:auto;bottom:0}
+  svg{position:absolute;left:0;bottom:0;width:100%;height:72px;fill:var(--bg);transform:scaleY(0);transform-origin:50% 100%}
+  @media(min-width:861px){.columnas{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+  /* La altura sigue a sin(πp): recto al asomar, arqueado a mitad de camino y recto al llegar arriba. */
+  @keyframes arquea{
+    0%,100%{transform:scaleY(0)}
+    12.5%,87.5%{transform:scaleY(.383)}
+    25%,75%{transform:scaleY(.707)}
+    37.5%,62.5%{transform:scaleY(.924)}
+    50%{transform:scaleY(1)}
+  }
+  @supports (animation-timeline:view()){
+    @media(prefers-reduced-motion:no-preference){
+      .borde{view-timeline:--borde block}
+      svg{animation:arquea linear both}
+      /* Regla aparte: el minificador podría unirla a «animation» y los navegadores descartarían ambas. */
+      .borde svg{animation-timeline:--borde}
+    }
+  }
+</style>

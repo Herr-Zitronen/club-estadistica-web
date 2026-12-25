@@ -2,10 +2,22 @@
 import { sitio } from '../lib/datos';
 ---
 <footer>
-  <p>{`${sitio.nombre}, ${sitio.institucion}`}</p>
-  <ul>
-    <li>{sitio.correoEnlace ? <a href={`mailto:${sitio.correoEnlace}`}>{sitio.correo}</a> : sitio.correo}</li>
-    {sitio.instagram && <li><a href={sitio.instagram}>Instagram</a></li>}
-    <li><a href="/privacidad/">Privacidad</a></li>
-  </ul>
+  <div class="ancho">
+    <p>{`${sitio.nombre}, ${sitio.institucion}`}</p>
+    <ul>
+      <li>{sitio.correoEnlace ? <a href={`mailto:${sitio.correoEnlace}`}>{sitio.correo}</a> : sitio.correo}</li>
+      {sitio.instagram && <li><a href={sitio.instagram}>Instagram</a></li>}
+      <li><a href="/privacidad/">Privacidad</a></li>
+    </ul>
+  </div>
 </footer>
+
+<style>
+  footer{position:relative;border-top:1px solid var(--lin);color:var(--mut);font-size:1rem;line-height:1.5}
+  div,ul{display:flex;flex-wrap:wrap;align-items:center;gap:4px 32px}
+  div{justify-content:space-between;padding-block:24px}
+  ul{gap:0 24px}
+  p,ul,li{min-width:0}
+  li{display:flex;align-items:center;min-height:44px}
+  a{display:inline-flex;align-items:center;min-width:0;min-height:44px;overflow-wrap:anywhere}
+</style>

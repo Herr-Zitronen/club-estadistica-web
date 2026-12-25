@@ -1,0 +1,130 @@
+---
+// Portada y escena. Sin JS, o con movimiento reducido, son dos partes normales, una debajo de la otra.
+// Su módulo lo carga index.astro junto con los demás: en un solo archivo pesan menos.
+import { sitio } from '../lib/datos';
+import { GUION_ESCENA } from '../lib/escena-arranque.mjs';
+import Cabecera from './Cabecera.astro';
+import Flecha from './Flecha.astro';
+import Relieve from './Relieve.astro';
+---
+<script is:inline set:html={GUION_ESCENA} />
+<section class="es-pista" data-escena aria-label="Presentación">
+  <div class="es-marco">
+    <div class="es-dia" data-dim="dia">
+      <div class="es-rel"><Relieve variante="portada" prioridad /></div>
+      <div class="es-copia">
+        <Cabecera />
+        <div class="ancho es-t">
+          <h1 class="titular"><span>Aprender qué dicen los datos, y con cuánta certeza.</span></h1>
+          <p class="entrada">Somos el Club de Estadística de {sitio.institucion}: estudiantes que se reúnen para analizar datos reales con método.</p>
+          <p class="es-acciones"><a class="boton" href="/unirme/">Unirme al club <Flecha /></a>{' '}<a class="enlace" href="/equipo/">Conocer al equipo</a></p>
+        </div>
+      </div>
+    </div>
+    <div class="es-noche" data-dim="noche">
+      <canvas class="es-puntos" aria-hidden="true"></canvas>
+      <div class="ancho es-n">
+        <div class="es-uno">
+          <h2>Detrás de cada forma hay observaciones.</h2>
+          <p class="entrada">El relieve es el modelo: una superficie lisa. Los puntos son los datos de los que sale.</p>
+          <p class="es-cuenta" hidden><span class="es-num">0</span> observaciones simuladas</p>
+        </div>
+        <div class="es-dos">
+          <h2>¿Cuánto se puede confiar en una encuesta?</h2>
+          <p class="entrada">Cada punto es una encuesta simulada, hecha en una población donde la mitad diría que sí.</p>
+          <div class="es-tamanos" role="group" aria-label="Personas encuestadas">
+            <button type="button" data-n="100">100</button><button type="button" data-n="400">400</button><button type="button" data-n="1600">1600</button><span>personas</span>
+          </div>
+          <div class="es-margenes">
+            <p data-margen="100"><b>±&nbsp;9,8 puntos</b>Con 100 personas, los resultados se dispersan mucho.</p>
+            <p data-margen="400"><b>±&nbsp;4,9 puntos</b>Con 400, cuatro veces más respuestas, el margen baja a la mitad.</p>
+            <p data-margen="1600"><b>±&nbsp;2,5 puntos</b>Con 1600: volver a reducirlo a la mitad exige otra vez cuatro veces más.</p>
+          </div>
+          <p class="es-dentro tenue"></p>
+        </div>
+      </div>
+      <div class="es-guia">
+        <div class="ancho">
+          <div class="es-pasos" role="group" aria-label="Partes de la presentación">
+            <button type="button" data-ir="0">Modelo</button><button type="button" data-ir="1.35">Datos</button><button type="button" data-ir="2.3">Encuesta</button>
+          </div>
+          <a class="es-salta" href="#proxima">Saltar <span>a la próxima reunión</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .es-marco{position:relative;overflow:clip;z-index:1}
+  .es-dia{position:relative;min-height:max(100svh,35rem)}
+  .es-rel,.es-puntos{position:absolute;inset:0}
+  .es-puntos{width:100%;height:100%}
+  .es-copia{position:relative}
+  .es-t{position:relative;padding-top:clamp(8px,4svh,84px)}
+  .es-t :global(.titular){max-width:12.5em}
+  .es-t .entrada{margin:clamp(12px,3svh,28px) 0 clamp(16px,3.5svh,32px);max-width:27em}
+  .es-acciones{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center}
+
+  .es-noche{position:relative}
+  .es-n{position:relative;padding-block:clamp(56px,12svh,120px)}
+  .es-n h2{max-width:11em}
+  .es-n .entrada{margin-top:16px;max-width:23em}
+  .es-dos{margin-top:72px;padding-bottom:52svh}
+  .es-cuenta{margin-top:20px;color:var(--mut);contain:layout}
+  .es-num,.es-margenes b{font-family:var(--f-titulo);font-weight:400;font-size:clamp(1.75rem,1.3rem + 2vw,3.25rem);line-height:1.15;letter-spacing:-.03em;color:var(--ink)}
+  .es-margenes{display:grid;gap:20px;margin-top:24px;max-width:21em;color:var(--mut)}
+  .es-margenes b{display:block}
+  .es-dentro{font-size:1rem;margin-top:12px;max-width:22em}
+  .es-tamanos,.es-guia{display:none}
+
+  :global(.escena-viva) .es-pista{height:360svh}
+  :global(.escena-viva) .es-marco{position:sticky;top:0;height:100svh;min-height:500px}
+  :global(.escena-viva) .es-dia,:global(.escena-viva) .es-noche{position:absolute;inset:0;min-height:0}
+  :global(.escena-viva) .es-rel{will-change:transform}
+  :global(.escena-viva) .es-copia{position:absolute;inset:0}
+  /* Hasta que llega el módulo solo se ve la portada. */
+  :global(.escena-viva) .es-noche{clip-path:inset(100% 0 0 0)}
+  :global(.escena-viva) .es-n{position:absolute;inset:0;padding-block:0}
+  :global(.escena-viva) :is(.es-uno,.es-dos){position:absolute;top:28px;left:var(--margen);right:var(--margen);margin:0;padding:0;visibility:hidden}
+  :global(.escena-viva) .es-n h2{font-size:1.75rem;max-width:none}
+  :global(.escena-viva) .es-n .entrada{margin-top:10px;font-size:1.0625rem;line-height:1.4}
+  :global(.escena-viva) .es-margenes{gap:0;margin-top:12px}
+  :global(.escena-viva) .es-margenes p{grid-area:1/1;font-size:1rem;line-height:1.4;transition:opacity .3s}
+  :global(.escena-viva) .es-margenes p:not(.es-on){opacity:0;visibility:hidden}
+  :global(.escena-viva) .es-tamanos{display:flex;align-items:center;gap:8px;margin-top:14px;color:var(--mut);font-size:1rem}
+  .es-tamanos button{font:400 1.0625rem var(--f-texto);min-height:44px;min-width:58px;background:none;color:var(--ink);border:1px solid var(--borde);border-radius:3px;cursor:pointer;transition:background .25s,color .25s}
+  .es-tamanos button[aria-pressed=true]{background:var(--acc);color:var(--sobre-acc);border-color:var(--acc)}
+  .es-tamanos span{margin-left:6px}
+  :global(.escena-viva) .es-guia{display:block;position:absolute;inset:auto 0 max(8px,env(safe-area-inset-bottom));visibility:hidden;font-size:1rem}
+  .es-guia{background:linear-gradient(transparent,var(--bg) 45%)}
+  .es-guia .ancho{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .es-pasos{display:flex;gap:clamp(12px,4vw,28px)}
+  .es-pasos button{min-height:44px;padding:0;border:0;background:none;color:var(--mut);font:400 1rem var(--f-texto);cursor:pointer;box-shadow:none}
+  .es-pasos button[aria-current]{color:var(--ink);background:linear-gradient(currentColor,currentColor) 0 calc(100% - 8px)/100% 1.5px no-repeat}
+  .es-salta{display:inline-flex;align-items:center;gap:.3em;min-height:44px;font-weight:400}
+  .es-salta span{display:none}
+  /* La página siguiente espera debajo: la campana la descubre al abrirse. */
+  :global(.escena-viva #proxima){margin-top:-100svh;scroll-margin-top:0!important}
+
+  @media(max-width:699.98px) and (max-height:700px){
+    .es-t :global(.titular){font-size:2.125rem}
+    :global(.escena-viva) .es-n h2{font-size:1.5rem}
+    :global(.escena-viva) .es-n .entrada{font-size:1rem;margin-top:6px}
+    :global(.escena-viva) :is(.es-uno,.es-dos){top:16px}
+    :global(.escena-viva) .es-margenes{margin-top:8px}
+    :global(.escena-viva) .es-dentro{display:none}
+  }
+  @media(min-width:700px){:global(.escena-viva) .es-pista{height:520svh}.es-salta span{display:inline}}
+  @media(min-width:861px){
+    :global(.escena-viva) :is(.es-uno,.es-dos){top:clamp(56px,13svh,140px)}
+    :global(.escena-viva) .es-n h2{font-size:clamp(2rem,5.4svh,2.875rem);max-width:11em}
+    :global(.escena-viva) .es-n .entrada{font-size:clamp(1.125rem,2.4svh,1.3125rem);line-height:1.5;margin-top:clamp(12px,2.2svh,20px)}
+    :global(.escena-viva) .es-tamanos{margin-top:clamp(16px,3svh,28px)}
+    :global(.escena-viva) .es-margenes{margin-top:clamp(14px,2.6svh,24px)}
+    :global(.escena-viva) .es-margenes p{font-size:1.125rem;line-height:1.55}
+    .es-t{padding-top:clamp(20px,7svh,84px)}
+    .es-t :global(.titular){font-size:clamp(2.5rem,min(1.6rem + 3.7vw,9.5svh),4.75rem)}
+  }
+  @media(scripting:none){.es-dos{padding-bottom:0}}
+</style>

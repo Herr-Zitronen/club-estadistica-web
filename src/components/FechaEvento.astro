@@ -2,10 +2,14 @@
 import type { Evento } from '../lib/datos';
 import { textoDias, textoHoras } from '../lib/eventos.mjs';
 
-interface Props { evento: Evento }
-const { evento } = Astro.props;
-const horas = textoHoras(evento);
-const maquina = evento.fecha && (evento.hora ? `${evento.fecha}T${evento.hora}-05:00` : evento.fecha);
+interface Props {
+  evento: Evento;
+  /** Sin la hora, para las listas. */
+  soloDia?: boolean | undefined;
+}
+const { evento, soloDia = false } = Astro.props;
+const horas = soloDia ? null : textoHoras(evento);
+const maquina = evento.fecha && (evento.hora && !soloDia ? `${evento.fecha}T${evento.hora}-05:00` : evento.fecha);
 const texto = [textoDias(evento), horas].filter(Boolean).join('. ');
 ---
 {maquina ? <time datetime={maquina}>{texto}</time> : texto}

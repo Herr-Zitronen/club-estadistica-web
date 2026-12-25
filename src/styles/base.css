@@ -56,6 +56,8 @@ h3,.t3{font-size:1.5rem;line-height:1.22;letter-spacing:-.016em}
 .titular{display:block;overflow:clip;padding:.12em .08em .24em;margin:-.12em -.08em -.24em}
 .titular>span{display:block;animation:sube .85s var(--sal) backwards}
 
+@media print{[data-titular],[data-entra]{opacity:1!important}}
+
 /* Entre páginas: solo con ratón. En táctil, Safari 26 falla con su barra. */
 @media(hover:hover) and (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}

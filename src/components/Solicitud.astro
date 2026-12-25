@@ -1,7 +1,12 @@
 ---
+// Hoja con lo que pide el formulario, que es externo.
 import { incompleto, sitio } from '../lib/datos';
+import Flecha from './Flecha.astro';
 import Vacio from './Vacio.astro';
 
+interface Props { nivel?: 2 | 3 | undefined }
+const { nivel = 2 } = Astro.props;
+const Titulo = `h${nivel}` as const;
 const campos = [
   { nombre: 'Nombre', obligatorio: true },
   { nombre: 'Carrera y semestre', obligatorio: true },
@@ -9,19 +14,30 @@ const campos = [
   { nombre: 'Qué te interesa', obligatorio: false },
 ];
 ---
-<section aria-labelledby="solicitud">
-  <h2 id="solicitud">Solicitud de ingreso</h2>
+<section id="solicitud" class="hoja solicitud" aria-labelledby="solicitud-titulo" tabindex="-1">
+  <Titulo id="solicitud-titulo" class="t3">Solicitud de ingreso</Titulo>
   {sitio.formulario ? (
     <Fragment>
       <ul>
-        {campos.map(({ nombre, obligatorio }) => <li>{nombre} <span>{obligatorio ? 'Obligatorio' : 'Opcional'}</span></li>)}
+        {campos.map(({ nombre, obligatorio }) => <li>{nombre}{' '}<span class="tenue apoyo">{obligatorio ? 'Obligatorio' : 'Opcional'}</span></li>)}
       </ul>
-      <p><a href={sitio.formulario} target="_blank" rel="noopener">Abrir el formulario</a></p>
-      <p>Se abre en otra pestaña. El club usa estos datos solo para contactarte. <a href="/privacidad/">Privacidad</a></p>
+      <p><a class="boton" href={sitio.formulario} target="_blank" rel="noopener">Abrir el formulario<Flecha /></a></p>
+      <p class="nota tenue apoyo">Se abre en otra pestaña. El club usa estos datos solo para contactarte.{' '}<a href="/privacidad/">Privacidad</a></p>
     </Fragment>
   ) : (
-    <Vacio titulo={incompleto ? 'El formulario aún no está listo' : 'La inscripción está cerrada'}>
-      <p>Para saber cuándo abre, escribe a {sitio.correoEnlace ? <a href={`mailto:${sitio.correoEnlace}`}>{sitio.correo}</a> : sitio.correo}.</p>
-    </Vacio>
+    <div class="cerrada">
+      <Vacio marco={false} nivel={nivel === 2 ? 3 : 4} titulo={incompleto ? 'El formulario aún no está listo' : 'La inscripción está cerrada'}>
+        <p>Para saber cuándo abre, escribe a {sitio.correoEnlace ? <a href={`mailto:${sitio.correoEnlace}`}>{sitio.correo}</a> : sitio.correo}.</p>
+      </Vacio>
+    </div>
   )}
 </section>
+<style>
+  .solicitud{padding:clamp(24px,3.4vw,44px);scroll-margin-top:24px}
+  ul{margin:16px 0 28px}
+  li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 20px;padding:12px 0;border-bottom:1px solid var(--lin)}
+  .boton{width:100%}
+  .nota{margin-top:20px}
+  .cerrada{margin-top:16px;padding-top:20px;border-top:1px solid var(--lin)}
+  .cerrada :global(.t3){font:400 1.125rem/1.4 var(--f-texto);letter-spacing:0}
+</style>

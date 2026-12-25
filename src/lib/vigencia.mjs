@@ -29,12 +29,24 @@ const extremo = (elegir, fechas) => (fechas.length ? new Date(elegir(...fechas.m
 /**
  * Página de eventos. Un evento con fecha aparece en ambas listas y solo se ve en una:
  * al terminar se oculta en `proximos` y se muestra en `realizados`, ya en su orden.
+ * `proximos` se reparte entre `hojas` (el destacado, por turnos) y `filas` (el resto, hasta que les toque la hoja).
  */
 export function agenda(eventos, ahora) {
   const { proximos } = separarEventos(eventos, ahora);
   const conFecha = eventos.filter(finEvento);
   const porConfirmar = proximos.some((e) => !finEvento(e));
+  const hojas = turnos(eventos, ahora).lista;
+  const filas = proximos.flatMap((evento) => {
+    const turno = hojas.find((h) => h.evento === evento);
+    // El primero ya empieza en la hoja: no necesita fila.
+    if (turno && !turno.desde) return [];
+    return [{ evento, hasta: turno ? turno.desde : finEvento(evento) }];
+  });
   return {
+    hojas,
+    filas,
+    // Cuándo se vacía la lista de filas: null si nunca.
+    filasHasta: filas.some((f) => !f.hasta) ? null : extremo(Math.max, filas.map((f) => f.hasta)),
     proximos: proximos.map((evento) => ({ evento, hasta: finEvento(evento) })),
     realizados: ordenarEventos(conFecha).reverse().map((evento) => ({ evento, desde: finEvento(evento) })),
     // Cuándo se queda sin próximos: null si nunca (hay alguno por confirmar) y ahora mismo si ya no hay.
@@ -43,7 +55,7 @@ export function agenda(eventos, ahora) {
   };
 }
 
-/** Inicio. Los candidatos a «próximo evento», cada uno con el turno en que se muestra. */
+/** Los candidatos a «próximo evento», cada uno con el turno en que se muestra. */
 export function turnos(eventos, ahora) {
   let desde = null;
   const lista = [];

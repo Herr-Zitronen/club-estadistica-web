@@ -1,4 +1,5 @@
 ---
+// Cada estado lleva una forma propia además del texto: no depende del color.
 import { ahora, type Evento } from '../lib/datos';
 import { estadoEvento, finEvento } from '../lib/eventos.mjs';
 import { vigencia } from '../lib/vigencia.mjs';
@@ -15,3 +16,11 @@ const fijo = estado === 'cancelado' ? 'Cancelado' : estado === 'por confirmar' ?
     <span data-estado="realizado" {...vigencia({ desde: fin }, ahora)}>Realizado</span>
   </Fragment>
 )}
+
+<style>
+  span{display:inline-flex;align-items:center;gap:8px;font-size:1rem;line-height:1.5;color:var(--mut);white-space:nowrap}
+  span::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--acc)}
+  [data-estado="por confirmar"]::before{background:none;box-shadow:inset 0 0 0 1.5px var(--mut)}
+  [data-estado=cancelado]::before{width:12px;height:1.5px;border-radius:0;background:var(--mut)}
+  [data-estado=realizado]::before{width:11px;height:6px;border:solid var(--mut);border-width:0 0 1.5px 1.5px;border-radius:0;background:none;transform:translateY(-2px) rotate(-45deg)}
+</style>

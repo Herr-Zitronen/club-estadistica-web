@@ -34,6 +34,30 @@ test('el navegador llega a las mismas listas que el servidor, sea cual sea el d�
   }
 });
 
+test('en Eventos, cada próximo sale una sola vez: en la hoja o en una fila', () => {
+  const sinFecha = [{ id: 'sin-fecha' }, { id: 'sin-fecha-cancelado', cancelado: true }];
+  for (const lista of [eventos, [...eventos, ...sinFecha], sinFecha, eventos.slice(0, 2)]) {
+    const a = agenda(lista, construccion);
+    for (const dia of ['2026-12-05', '2026-12-06', '2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2027-01-01']) {
+      // A las 00:00 ocurre el cambio de turno.
+      for (const hora of ['00:00', '12:00', '23:59']) {
+        const ahora = instanteEcuador(dia, hora);
+        if (ahora < construccion) continue;
+        const momento = `${dia} ${hora}`;
+        const esperado = separarEventos(lista, ahora);
+        const hoja = visibles(a.hojas, (x) => x, ahora);
+        const filas = visibles(a.filas, ({ hasta }) => ({ hasta }), ahora);
+        const proximo = proximoEvento(lista, ahora)?.id;
+        assert.deepEqual(hoja, [proximo].filter(Boolean), momento);
+        // Las filas conservan el orden, y con la hoja suman todos los próximos sin repetir ninguno.
+        assert.deepEqual(filas, esperado.proximos.map((e) => e.id).filter((id) => id !== proximo), momento);
+        assert.deepEqual(visibles(a.realizados, ({ desde }) => ({ desde }), ahora), esperado.pasados.map((e) => e.id), momento);
+        if (a.filas.length) assert.equal(!a.filasHasta || ahora < a.filasHasta, filas.length > 0, momento);
+      }
+    }
+  }
+});
+
 test('con uno por confirmar nunca se dice que no hay próximos', () => {
   assert.equal(agenda([...eventos, { id: 'sin-fecha' }], construccion).sinProximosDesde, null);
 });

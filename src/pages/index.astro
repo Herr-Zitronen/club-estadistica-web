@@ -1,13 +1,18 @@
 ---
+import Actividades from '../components/Actividades.astro';
+import Barra from '../components/Barra.astro';
 import DatosEstructurados from '../components/DatosEstructurados.astro';
-import FiguraEncuesta from '../components/FiguraEncuesta.astro';
+import Directorio from '../components/Directorio.astro';
+import Escena from '../components/Escena.astro';
+import Flecha from '../components/Flecha.astro';
 import HojaEvento from '../components/HojaEvento.astro';
 import Relieve from '../components/Relieve.astro';
+import Solicitud from '../components/Solicitud.astro';
 import Vacio from '../components/Vacio.astro';
 import Vigencia from '../components/Vigencia.astro';
 import Base from '../layouts/Base.astro';
 import { real } from '../lib/contenido.mjs';
-import { ahora, eventos, sitio } from '../lib/datos';
+import { actividades, ahora, directiva, docentes, eventos, sitio } from '../lib/datos';
 import { turnos, vigencia } from '../lib/vigencia.mjs';
 
 const { lista, vacioDesde } = turnos(eventos, ahora);
@@ -21,36 +26,78 @@ const organizacion = real(sitio.nombre) && {
   ...(sitio.instagram && { sameAs: [sitio.instagram] }),
   ...(real(sitio.institucion) && { parentOrganization: { '@type': 'Organization', name: sitio.institucion } }),
 };
+const secciones = [
+  { id: 'proxima', texto: 'Próxima reunión' },
+  { id: 'equipo', texto: 'Equipo' },
+  ...(actividades.length > 0 ? [{ id: 'actividades', texto: 'Qué hacemos' }] : []),
+  { id: 'unirse', texto: 'Unirse al club' },
+];
 ---
-<Base>
+<Base inicio>
   {organizacion && <DatosEstructurados slot="cabeza" datos={organizacion} />}
 
-  <section>
-    <Relieve variante="portada" />
-    <h1>Aprender qué dicen los datos, y con cuánta certeza.</h1>
-    <p>Somos el Club de Estadística de {sitio.institucion}: estudiantes que se reúnen para analizar datos reales con método.</p>
-    <p><a href="/unirme/">Unirme al club</a> <a href="/equipo/">Conocer al equipo</a></p>
+  <Escena />
+  <Barra secciones={secciones} />
+
+  <section id="proxima" class="ancho proxima" aria-labelledby="proxima-titulo" tabindex="-1">
+    <h2 id="proxima-titulo">Próxima reunión</h2>
+    <div class="turno">
+      {lista.map(({ evento, desde, hasta }) => <HojaEvento evento={evento} nivel={3} {...vigencia({ desde, hasta }, ahora)} />)}
+      <Vacio titulo={porConfirmar ? 'La fecha está por confirmar' : 'Todavía no hay una reunión anunciada'} {...vigencia({ desde: vacioDesde }, ahora)}>
+        <p>{porConfirmar
+          ? <a class="enlace" href="/eventos/">Ver los eventos en preparación<Flecha /></a>
+          : <Fragment>Puedes <a href="/unirme/">unirte al club</a>. La siguiente aparecerá aquí.</Fragment>}</p>
+      </Vacio>
+      <Vigencia />
+    </div>
   </section>
 
-  <section aria-labelledby="proxima">
-    <h2 id="proxima">Próxima reunión</h2>
-    {lista.map(({ evento, desde, hasta }) => <HojaEvento evento={evento} {...vigencia({ desde, hasta }, ahora)} />)}
-    <Vacio titulo={porConfirmar ? 'La fecha está por confirmar' : 'Todavía no hay una reunión anunciada'} {...vigencia({ desde: vacioDesde }, ahora)}>
-      <p>{porConfirmar
-        ? <a href="/eventos/">Ver los eventos en preparación</a>
-        : <Fragment>Puedes <a href="/unirme/">unirte al club</a>. La siguiente aparecerá aquí.</Fragment>}</p>
-    </Vacio>
-    <Vigencia />
+  <section id="equipo" class="ancho equipo" aria-labelledby="equipo-titulo" tabindex="-1">
+    <h2 id="equipo-titulo" data-titular>Equipo</h2>
+    <p class="entrada" data-entra>{docentes.length > 0 ? `La directiva de ${sitio.periodo} y el docente que respalda al club.` : `La directiva de ${sitio.periodo}.`}</p>
+    <div class="personas"><Directorio docentes={docentes} directiva={directiva} nivel={3} /></div>
   </section>
 
-  <section aria-labelledby="encuesta">
-    <h2 id="encuesta">¿Cuánto se puede confiar en una encuesta?</h2>
-    <p>Es el tipo de pregunta que trabajamos. La respuesta depende menos de la población que de a cuántas personas se pregunta.</p>
-    <ol>
-      <li><h3>100 personas</h3><p>Si la mitad responde que sí, el valor real podría estar unos 10 puntos por encima o por debajo.</p></li>
-      <li><h3>400 personas</h3><p>Con cuatro veces más respuestas, el margen baja a la mitad: unos 5 puntos.</p></li>
-      <li><h3>1600 personas</h3><p>Volver a reducirlo a la mitad exige otra vez cuatro veces más respuestas. Cada mejora cuesta más que la anterior.</p></li>
-    </ol>
-    <FiguraEncuesta alternativa="Tres curvas centradas en 50 %. Al pasar de 100 a 400 y a 1600 personas, el margen de error baja de 9,8 a 4,9 y a 2,5 puntos." />
+  <Actividades />
+
+  <section id="unirse" class="unirse" aria-labelledby="unirse-titulo" tabindex="-1">
+    <div class="fondo"><Relieve variante="cierre" /></div>
+    <div class="ancho columnas">
+      <div>
+        <h2 id="unirse-titulo" data-titular>Unirse al club</h2>
+        <p class="entrada" data-entra>Está abierto a {sitio.ingreso.quienes}. No hace falta experiencia previa en estadística.</p>
+      </div>
+      <div data-entra><Solicitud nivel={3} /></div>
+    </div>
   </section>
 </Base>
+<script>
+  import { iniciarEscena } from '../lib/escena';
+  import '../lib/entradas';
+  import { luz } from '../lib/luz';
+
+  const seccion = document.querySelector<HTMLElement>('#unirse');
+  const relieve = seccion?.querySelector<HTMLElement>('[data-relieve]');
+  // En táctil no hay cursor que seguir.
+  if (seccion && relieve && matchMedia('(hover:hover)').matches) luz(relieve, seccion);
+
+  const pista = document.querySelector<HTMLElement>('[data-escena]');
+  // Si algo falla, se muestran las dos partes sin recorrido.
+  if (pista) iniciarEscena(pista).catch((e) => { document.documentElement.classList.remove('escena-viva'); console.error(e); });
+</script>
+<style>
+  .proxima{padding-block:clamp(72px,12svh,120px) var(--entre)}
+  .turno{margin-top:32px}
+  /* Al final cabe la curva de 72 px de la sección siguiente sin tapar la ficha. */
+  .equipo{padding-bottom:calc(var(--entre) + 40px)}
+  .entrada{margin-top:18px}
+  .personas{margin-top:clamp(32px,5vw,64px)}
+  .unirse{position:relative;isolation:isolate;padding-block:var(--entre) 300px}
+  .fondo{position:absolute;inset:0;z-index:-1}
+  .columnas{display:grid;gap:40px}
+  @media(min-width:861px){
+    /* El relieve se coloca según el alto: con menos, la cima quedaría detrás del texto. */
+    .unirse{min-height:clamp(44rem,26rem + 33vw,55rem);padding-bottom:clamp(64px,8vw,112px)}
+    .columnas{grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(40px,7vw,104px);align-items:start}
+  }
+</style>
