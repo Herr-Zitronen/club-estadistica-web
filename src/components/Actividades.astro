@@ -38,7 +38,7 @@ const silueta = `M0 ${alto}L${puntos.join(' ')} ${pasos} ${alto}z`;
   dd{margin-top:6px;color:var(--mut);max-width:34em}
   /* Mide 1 px y marca el paso del borde por la pantalla. La silueta lo cubre: así no queda una línea entre ambas. */
   .borde{position:absolute;left:0;right:0;top:0;height:1px;pointer-events:none}
-  .final{top:auto;bottom:0}
+  .final{top:auto;bottom:-1px}
   svg{position:absolute;left:0;bottom:0;width:100%;height:72px;fill:var(--bg);transform:scaleY(0);transform-origin:50% 100%}
   @media(min-width:861px){.columnas{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
   /* La altura sigue a sin(πp): recto al asomar, arqueado a mitad de camino y recto al llegar arriba. */

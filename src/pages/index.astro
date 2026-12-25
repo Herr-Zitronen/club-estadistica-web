@@ -72,24 +72,29 @@ const secciones = [
   </section>
 </Base>
 <script>
+  import '../lib/barra';
   import { iniciarEscena } from '../lib/escena';
   import '../lib/entradas';
   import { luz } from '../lib/luz';
+  import { porSecciones } from '../lib/secciones';
 
   const seccion = document.querySelector<HTMLElement>('#unirse');
-  const relieve = seccion?.querySelector<HTMLElement>('[data-relieve]');
-  // En táctil no hay cursor que seguir.
-  if (seccion && relieve && matchMedia('(hover:hover)').matches) luz(relieve, seccion);
+  if (seccion) luz(seccion, seccion);
 
   const pista = document.querySelector<HTMLElement>('[data-escena]');
   // Si algo falla, se muestran las dos partes sin recorrido.
+  if (document.querySelector('.escena-viva') && matchMedia('(hover:hover)').matches) porSecciones();
   if (pista) iniciarEscena(pista).catch((e) => { document.documentElement.classList.remove('escena-viva'); console.error(e); });
 </script>
 <style>
+  /* Con el avance por secciones, cada una ocupa al menos la pantalla entera. */
+  :global(.escena-viva main>section[id]){min-height:100lvh;align-content:center}
   .proxima{padding-block:clamp(72px,12svh,120px) var(--entre)}
   .turno{margin-top:32px}
   /* Al final cabe la curva de 72 px de la sección siguiente sin tapar la ficha. */
   .equipo{padding-bottom:calc(var(--entre) + 40px)}
+  /* Cada una es ya una pantalla: el aire va repartido arriba y abajo. */
+  :global(.escena-viva) :is(.proxima,.equipo){padding-block:clamp(56px,8svh,120px)}
   .entrada{margin-top:18px}
   .personas{margin-top:clamp(32px,5vw,64px)}
   .unirse{position:relative;isolation:isolate;padding-block:var(--entre) 300px}

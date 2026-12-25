@@ -22,8 +22,9 @@ const TIPOS = {
   '.avif': 'image/avif', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
   '.woff2': 'font/woff2', '.ics': 'text/calendar; charset=utf-8', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.json': 'application/json',
 };
-// Límites de src/lib/escena.ts, en fracción del recorrido (allí el avance va de 0 a 4,2).
-const TRAMOS = [['cruce', 0.85 / 4.2], ['giro', 2.1 / 4.2], ['encuesta', 3.58 / 4.2], ['regreso', 1]];
+// Los cinco pasos de la escena, de parada en parada (src/lib/escena.ts). Cada uno se mide durante MS_PASO desde el gesto.
+const TRAMOS = ['cruce', 'encuesta', '400', '1600', 'regreso'];
+const MS_PASO = 1600;
 const ANCHOS_REVISION = [320, 360, 390, 430, 1280];
 const SECCIONES = ['proxima', 'equipo', 'actividades', 'unirse'];
 
@@ -33,11 +34,15 @@ class Aviso extends Error {}
 
 // ---------- Servidor ----------
 
+/** Lo que Safari gana al esconder su barra: con `?barra`, svh queda 105 px por debajo de la ventana. */
+const conBarra = (html) => html.replace(/(-?[\d.]+)svh/g, 'calc((100vh - 105px)*$1/100)').replace(/([\d.]+)[ld]vh/g, '$1vh');
+
 function servir() {
   const servidor = createServer((pedido, respuesta) => {
     const envia = (estado, archivo) => {
       respuesta.writeHead(estado, { 'Content-Type': TIPOS[extname(archivo).toLowerCase()] ?? 'application/octet-stream', 'X-Content-Type-Options': 'nosniff' });
-      respuesta.end(readFileSync(archivo));
+      const datos = readFileSync(archivo);
+      respuesta.end(archivo.endsWith('.html') && pedido.url.endsWith('?barra') ? conBarra(datos.toString()) : datos);
     };
     try {
       const ruta = decodeURIComponent(new URL(pedido.url, 'http://interno.invalid').pathname);
@@ -106,43 +111,29 @@ function instalarMedidas() {
   };
 }
 
-async function gesto(page, cdp, distancia, tactil) {
-  const { width, height } = page.viewportSize();
-  let reloj;
-  const tope = new Promise((_, falla) => { reloj = setTimeout(() => falla(new Error('el gesto no terminó')), 10_000); });
-  const hecho = cdp.send('Input.synthesizeScrollGesture', {
-    x: Math.round(width / 2), y: Math.round(height * 0.75), yDistance: -Math.round(distancia), xDistance: 0,
-    speed: 1200, preventFling: true, gestureSourceType: tactil ? 'touch' : 'mouse',
-  });
-  hecho.catch(() => {});
-  try { await Promise.race([hecho, tope]); } finally { clearTimeout(reloj); }
-}
-async function rueda(page, distancia) {
-  const { width, height } = page.viewportSize(), t0 = performance.now();
-  await page.mouse.move(width / 2, height / 2);
-  for (let dado = 0; dado < distancia;) {
-    const paso = Math.min(distancia, (performance.now() - t0) * 1.2) - dado;
-    if (paso >= 1) { await page.mouse.wheel(0, paso); dado += paso; }
-    if (distancia - dado < 1) break;
-    await espera(8);
-  }
+/** Un gesto como los de una persona: medio dedo de pantalla en 0,2 s, o una muesca de la rueda. */
+async function gesto(page, cdp, tactil) {
+  const { width, height } = page.viewportSize(), x = width / 2, y = height * 0.75;
+  if (!tactil) { await page.mouse.move(x, y); return page.mouse.wheel(0, 100); }
+  const toca = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  await toca('touchStart', { x, y });
+  for (let i = 1; i <= 12; i++) { await toca('touchMove', { x, y: y - (height * 0.4 * i) / 12 }); await espera(14); }
+  await toca('touchEnd');
 }
 
-/** Recorre la escena y comprueba que la página se movió: si no, los cuadros saldrían perfectos sin medir nada. */
+/** Da un gesto por paso y comprueba que cada uno llegó a su parada: ni se quedó corto ni se saltó otra. */
 async function recorrer(page, cdp, escena, tactil) {
-  const fin = escena.inicio + escena.recorrido;
-  const intentos = [[tactil ? 'gesto táctil' : 'rueda (gesto)', () => gesto(page, cdp, fin + 20, tactil)], ['rueda (alternativa)', () => rueda(page, fin + 20)]];
-  for (const [nombre, mueve] of intentos) {
-    await irA(page, 0);
-    await espera(400);
-    await page.evaluate(() => window.__movil.empieza());
-    await mueve().catch((e) => console.log(`  ${nombre}: ${e.message.split('\n')[0]}`));
-    await espera(400);
-    const datos = await page.evaluate(() => window.__movil.termina());
-    if ((datos.cuadros.at(-1)?.[1] ?? 0) >= escena.inicio + escena.recorrido * 0.97) return { nombre, datos };
-    console.log(`  El ${nombre} no llegó al final de la escena.`);
+  await page.evaluate(() => window.__movil.empieza());
+  const cortes = [];
+  for (let k = 1; k <= TRAMOS.length; k++) {
+    cortes.push(await page.evaluate(() => performance.now()));
+    await gesto(page, cdp, tactil);
+    const resta = MS_PASO - (await page.evaluate(() => performance.now()) - cortes.at(-1));
+    if (resta > 0) await espera(resta);
+    const y = await page.evaluate(() => scrollY), debe = escena.inicio + (escena.recorrido * k) / TRAMOS.length;
+    if (Math.abs(y - debe) > 3) throw new Aviso(`El gesto ${k} dejó la página en ${Math.round(y)} px y su parada está en ${Math.round(debe)}.`);
   }
-  throw new Aviso('No se pudo recorrer la escena: no hay cifras de fluidez.');
+  return { cortes, datos: await page.evaluate(() => window.__movil.termina()) };
 }
 
 const mediana = (v) => { const o = [...v].sort((a, b) => a - b), k = o.length >> 1; return !o.length ? NaN : o.length % 2 ? o[k] : (o[k - 1] + o[k]) / 2; };
@@ -154,21 +145,14 @@ function resumir(intervalos, largas) {
   };
 }
 
-function analizar({ cuadros, largas }, { inicio, recorrido }) {
-  // Solo cuenta desde el cuadro en que empieza a moverse hasta el último movimiento.
-  const primero = Math.max(1, cuadros.findIndex(([, y]) => y > cuadros[0][1] + 0.5));
-  const ultimo = cuadros.findLastIndex(([, y], i) => i > 0 && y !== cuadros[i - 1][1]);
-  const partes = TRAMOS.map(() => ({ intervalos: [], largas: [] }));
-  const parte = (y) => { const a = (y - inicio) / recorrido, i = TRAMOS.findIndex(([, hasta]) => a <= hasta); return partes[i < 0 ? partes.length - 1 : i]; };
-  for (let i = primero; i <= ultimo; i++) parte(cuadros[i][1]).intervalos.push(cuadros[i][0] - cuadros[i - 1][0]);
-  for (const [t, dura] of largas) {
-    if (t + dura < cuadros[primero - 1][0] || t > cuadros[ultimo][0]) continue;
-    // Pertenece al primer cuadro que retrasó.
-    parte((cuadros.find(([c], i) => i >= primero && c >= t) ?? cuadros[ultimo])[1]).largas.push(dura);
-  }
+function analizar({ cuadros, largas }, cortes) {
+  const partes = cortes.map((desde) => {
+    const dentro = (t) => t >= desde && t < desde + MS_PASO;
+    return { intervalos: cuadros.slice(1).map(([t], i) => [t, t - cuadros[i][0]]).filter(([t]) => dentro(t)).map(([, d]) => d), largas: largas.filter(([t]) => dentro(t)).map(([, d]) => d) };
+  });
   return {
     total: resumir(partes.flatMap((p) => p.intervalos), partes.flatMap((p) => p.largas)),
-    ...Object.fromEntries(partes.map((p, i) => [TRAMOS[i][0], resumir(p.intervalos, p.largas)])),
+    ...Object.fromEntries(partes.map((p, i) => [TRAMOS[i], resumir(p.intervalos, p.largas)])),
   };
 }
 
@@ -185,9 +169,9 @@ async function fluidez(navegador, base, { ancho, freno }) {
     const escena = await escenaViva(page);
     const carga = await page.evaluate(() => window.__movil.lee());
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: freno }); // Por si se perdió al navegar.
-    const { nombre, datos } = await recorrer(page, cdp, escena, !escritorio);
-    pasadas.push({ carga, clsTotal: datos.cls, tramos: analizar(datos, escena) });
-    console.log(`  Pasada ${i}: ${nombre}, ${Math.round(escena.recorrido)} px.`);
+    const { cortes, datos } = await recorrer(page, cdp, escena, !escritorio);
+    pasadas.push({ carga, clsTotal: datos.cls, tramos: analizar(datos, cortes) });
+    console.log(`  Pasada ${i}: ${TRAMOS.length} gestos, ${TRAMOS.length} paradas.`);
     await ctx.close();
   }
 
@@ -201,7 +185,7 @@ async function fluidez(navegador, base, { ancho, freno }) {
   const fila = (c) => console.log(`  ${c[0].padEnd(10)}${c.slice(1).map((x) => String(x).padStart(10)).join('')}`);
   fila(['tramo', 'cuadros', 'mediana', 'p95', 'máximo', '% > 33', 'tareas', 'peor']);
   const de = (tramo, campo) => med((p) => p.tramos[tramo][campo]);
-  for (const t of ['total', ...TRAMOS.map(([n]) => n)]) {
+  for (const t of ['total', ...TRAMOS]) {
     fila([t, Math.round(de(t, 'cuadros')), ...['mediana', 'p95', 'maximo', 'lentos'].map((k) => cifra(de(t, k))), de(t, 'largas'), Math.round(de(t, 'peor'))]);
   }
 
@@ -236,9 +220,11 @@ async function vistas(navegador, base, { carpeta, anchos, solo }) {
       await page.goto(base);
       await asentar(page, 700);
       const { inicio, recorrido, pantalla } = await escenaViva(page);
-      for (const a of [0, 0.25, 0.5, 0.75, 0.95]) {
+      // Sin las paradas del navegador se puede mirar también a mitad de un paso; con ratón se ve la parada más cercana.
+      await page.evaluate(() => { document.documentElement.style.scrollSnapType = 'none'; });
+      for (const a of ancho < 700 ? [0, 0.12, 0.2, 0.4, 0.6, 0.8, 0.93] : [0, 0.2, 0.4, 0.6, 0.8]) {
         await irA(page, a ? inicio + recorrido * a : 0);
-        await asentar(page, 550);
+        await asentar(page, 1500);
         await foto(`inicio-escena-${String(a * 100).padStart(2, '0')}`);
       }
       for (const id of SECCIONES) {
@@ -357,6 +343,7 @@ async function revision(navegador, base, { ancho: solo }, estado) {
     ...ANCHOS_REVISION.map((ancho) => ({ ancho, nombre: `${ancho}` })),
     { ancho: 390, nombre: '390 con texto al 200 %', doble: true },
     { ancho: 390, nombre: '390 con movimiento reducido', esencial: true, opciones: { reducedMotion: 'reduce' } },
+    { ancho: 390, nombre: '390 con la barra de Safari escondida', barra: true, opciones: { bypassCSP: true } },
     { ancho: 390, nombre: '390 sin JavaScript', esencial: true, sinJs: true, opciones: { javaScriptEnabled: false } },
   ].filter((m) => !solo || m.ancho === solo);
   // También sirve si se corta por tiempo: enseña lo encontrado hasta entonces.
@@ -370,17 +357,17 @@ async function revision(navegador, base, { ancho: solo }, estado) {
         console.log(`  - ${que}\n      ${lista.slice(0, 8).join(' · ')}${lista.length > 8 ? ` · y ${lista.length - 8} más` : ''}`);
       }
     }
-    console.log(`\n${visitas} de ${modos.length * rutas.length} visitas (${rutas.length} páginas): ${total ? `${total} fallos distintos.` : 'sin fallos.'}`);
+    console.log(`\n${visitas} de ${modos.reduce((n, m) => n + (m.barra ? 1 : rutas.length), 0)} visitas (${rutas.length} páginas): ${total ? `${total} fallos distintos.` : 'sin fallos.'}`);
     if (total) process.exitCode = 1;
   };
 
-  for (const { ancho, nombre, doble, esencial, sinJs, opciones } of modos) {
+  for (const { ancho, nombre, doble, esencial, sinJs, barra, opciones } of modos) {
     const ctx = await contexto(navegador, ancho, 1, opciones);
     await ctx.addInitScript(() => {
       window.__politica = [];
       addEventListener('securitypolicyviolation', (e) => window.__politica.push(`${e.effectiveDirective} bloqueó ${e.blockedURI || 'un bloque en línea'}`));
     });
-    for (const ruta of rutas) {
+    for (const ruta of barra ? ['/'] : rutas) {
       const page = await ctx.newPage(), lugar = `${ruta} a ${nombre}`;
       page.on('pageerror', (e) => anota('Error de JavaScript', e.message.split('\n')[0], '', lugar));
       page.on('console', (m) => {
@@ -390,7 +377,7 @@ async function revision(navegador, base, { ancho: solo }, estado) {
         anota(/content.security.policy/i.test(m.text()) ? 'Política de seguridad' : 'Error en la consola', `${m.text().split('\n')[0].slice(0, 200)}${de && de !== ruta ? ` [${de}]` : ''}`, '', lugar);
       });
       if (doble) await (await ctx.newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: 32 } });
-      const respuesta = await page.goto(new URL(ruta, base).href), debe = ruta === '/no-existe/' ? 404 : 200;
+      const respuesta = await page.goto(new URL(barra ? `${ruta}?barra` : ruta, base).href), debe = ruta === '/no-existe/' ? 404 : 200;
       if (respuesta?.status() !== debe) anota('Estado inesperado', `${respuesta?.status()} en vez de ${debe}`, '', lugar);
       // Si la página fija su tamaño raíz, el ajuste del navegador no la cambia: se fuerza.
       if (doble) await page.evaluate(() => { if (parseFloat(getComputedStyle(document.documentElement).fontSize) < 31) document.documentElement.style.fontSize = '200%'; });
@@ -402,10 +389,11 @@ async function revision(navegador, base, { ancho: solo }, estado) {
         const escena = await medirEscena(page);
         if (!escena) anota('Escena', 'Inicio no tiene [data-escena]: ¿dist es antiguo?', '', lugar);
         // Los controles de la escena solo existen a mitad del recorrido.
-        else if (escena.viva && !esencial) for (const a of [0.35, 0.7]) {
+        else if (escena.viva && !esencial) for (const a of [0.2, 0.6]) {
           await irA(page, escena.inicio + escena.recorrido * a);
-          await espera(400);
+          await espera(1700);
           await mirar();
+          if (barra && !(await page.evaluate(() => document.elementFromPoint(innerWidth / 2, innerHeight - 1)?.closest('.es-noche')))) anota('Escena', 'el fondo no llega al borde inferior', '', lugar);
         } else if (!esencial && !doble) anota('Escena', 'no arrancó: quedan las dos partes apiladas', '', lugar);
         if (esencial) for (const que of await page.evaluate(faltaEsencial)) anota('Contenido esencial que no se ve', que, '', lugar);
       }

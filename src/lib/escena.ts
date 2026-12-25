@@ -1,10 +1,12 @@
 // Escena de Inicio: del relieve (el modelo) a sus observaciones, y de ahí a la encuesta.
-// Todo depende de `s`, el avance de 0 a FIN, que sale del scroll. Al dejar de bajar no se dibuja nada.
+// Todo depende de `s`, el avance de 0 a FIN. El scroll solo dice hacia qué parada va; la escena llega a su propio
+// ritmo, con velocidad limitada, así cada parte se ve completa. Al llegar no se dibuja nada.
 import { luz } from './luz';
 
-const FIN = 4.2;
-/** Avance en que se lee cada tamaño de muestra. */
-const PARA: Record<string, number> = { 100: 2.3, 400: 2.9, 1600: 3.48 };
+/** Avance de cada parada: portada, datos, las encuestas de 100, 400 y 1600 personas y la próxima reunión. */
+const PARADAS = [0, 1.35, 2.3, 2.9, 3.48, 4.2] as const, ULTIMA = PARADAS.length - 1;
+/** Velocidad máxima, en avance por segundo, y segundos que tarda en ganarla o perderla. */
+const RAPIDEZ = 1.2, SUAVIDAD = 0.32;
 const INCL = 0.42, ALTO = 1.12, GIRO = -0.3; // Los mismos de scripts/relieve-geometria.mjs: los puntos caen sobre la imagen.
 const PASO = 0.115;
 
@@ -12,8 +14,9 @@ const mezcla = (a: number, b: number, t: number) => a + (b - a) * t;
 const tramo = (v: number, a: number, b: number) => Math.min(1, Math.max(0, (v - a) / (b - a)));
 const suave = (t: number) => t * t * (3 - 2 * t);
 
-// Tres normales bivariadas: media x, media y, desviación x, desviación y, correlación, peso.
-const MEZ = [[-0.9, 0.15, 0.62, 0.5, 0.35, 1], [0.75, -0.35, 0.5, 0.62, -0.3, 0.82], [0.2, 1.15, 0.42, 0.38, 0, 0.42]] as const;
+// Tres normales bivariadas: media x, media y, desviación x, desviación y, correlación y la fracción acumulada de
+// observaciones que le toca, según su volumen (peso × desviaciones × √(1 − r²)).
+const MEZ = [[-0.9, 0.15, 0.62, 0.5, 0.35, 0.4841], [0.75, -0.35, 0.5, 0.62, -0.3, 0.8883], [0.2, 1.15, 0.42, 0.38, 0, 1]] as const;
 // Escrita entera, con los números ya operados: se llama miles de veces al abrir.
 function densidad(x: number, y: number) {
   const a = (x + 0.9) / 0.62, b = (y - 0.15) / 0.5, c = (x - 0.75) / 0.5, d = (y + 0.35) / 0.62, e = (x - 0.2) / 0.42, f = (y - 1.15) / 0.38;
@@ -44,11 +47,9 @@ function proyectar(g: Geo, k: Camara, x: number, y: number, z: number): [number,
   const rx = x * k.co - y * k.si, ry = x * k.si + y * k.co;
   return [k.px + (g.cx + rx * g.E - k.px) * k.Z, k.py + (g.cy + (ry * k.inc - z * ALTO) * g.E - k.py) * k.Z + k.dy];
 }
-/** El zoom parte de la cima, que no se mueve de su sitio al abrir la otra dimensión. */
-function camara(g: Geo, giro = GIRO, inc = INCL, Z = 1, dy = 0): Camara {
-  const k = (giro: number, inc: number, Z: number, dy: number, px: number, py: number) => ({ co: Math.cos(giro), si: Math.sin(giro), inc, Z, dy, px, py });
-  return k(giro, inc, Z, dy, ...proyectar(g, k(GIRO, INCL, 1, 0, 0, 0), CIMA[0], CIMA[1], ALTURA));
-}
+/** El zoom parte de la cima (px, py), que no se mueve de su sitio al abrir la otra dimensión. */
+const CO = Math.cos(GIRO), SI = Math.sin(GIRO), RX = CIMA[0] * CO - CIMA[1] * SI, RY = (CIMA[0] * SI + CIMA[1] * CO) * INCL - ALTURA * ALTO;
+const camara = (g: Geo, giro = GIRO, inc = INCL, Z = 1, dy = 0): Camara => ({ co: Math.cos(giro), si: Math.sin(giro), inc, Z, dy, px: g.cx + RX * g.E, py: g.cy + RY * g.E });
 
 const poligono = (p: [number, number][]) => p.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',');
 
@@ -69,10 +70,9 @@ function trazarRayos(desde: number, hasta: number): Rayo[] {
   });
 }
 function radio(T: Float32Array, nivel: number) {
-  let i = 0, f = PASOS - 1;
-  if (T[0]! <= nivel) return 0;
-  while (f - i > 1) { const m = (i + f) >> 1; if (T[m]! > nivel) i = m; else f = m; }
-  return (i + (T[i]! - nivel) / (T[i]! - T[f]! || 1)) * DR;
+  let i = 0;
+  while (i < PASOS - 1 && T[i]! > nivel) i++;
+  return i && (i - (T[i]! - nivel) / (T[i]! - T[i - 1]! || 1)) * DR;
 }
 function contorno(rayos: Rayo[], g: Geo, A: number, k: Camara, t: number) {
   const lejos = (1.25 * Math.max(g.cy, A - g.cy, g.W * INCL)) / (g.E * k.Z * INCL) + 2;
@@ -105,13 +105,9 @@ function trazarCurvas(n: number) {
 
 /** Observaciones de la misma mezcla que dibuja el relieve: x, y, altura y un retraso propio. */
 function sembrar(M: number) {
-  // Peso de cada normal en la mezcla: su volumen.
-  const pesos = MEZ.map(([, , p, q, r, g]) => g * p * q * Math.sqrt(1 - r * r)), total = pesos.reduce((x, y) => x + y);
   const P = new Float32Array(M * 4);
   for (let i = 0; i < M * 4; i += 4) {
-    let u = azar() * total, k = 0;
-    while (k < 2 && u > pesos[k]!) u -= pesos[k++]!;
-    const [mx, my, p, q, r] = MEZ[k]!, z1 = normal(), x = mx + p * z1, y = my + q * (r * z1 + Math.sqrt(1 - r * r) * normal());
+    const u = azar(), [mx, my, p, q, r] = MEZ.find((m) => u <= m[5])!, z1 = normal(), x = mx + p * z1, y = my + q * (r * z1 + Math.sqrt(1 - r * r) * normal());
     P[i] = x; P[i + 1] = y; P[i + 2] = densidad(x, y); P[i + 3] = azar();
   }
   return P;
@@ -136,8 +132,8 @@ function encuestar(M: number) {
   }
   return R;
 }
-const margen = (n: number) => 196 * Math.sqrt(0.25 / n);
-const MARGENES = [margen(100), margen(400), margen(1600)] as const;
+/** 1,96 errores típicos, 196·√(0,25/n), con 100, 400 y 1600 personas. */
+const MARGENES = [9.8, 4.9, 2.45] as const;
 const desfase = (t: number, r: number) => { const v = t * 1.45 - r * 0.45; return v <= 0 ? 0 : v >= 1 ? 1 : suave(v); };
 
 /** Deja respirar al navegador entre cálculos: en un celular modesto juntos serían una sola tarea larga. */
@@ -150,7 +146,7 @@ export async function iniciarEscena(pista: HTMLElement) {
   const uno = q('.es-uno'), dos = q('.es-dos'), num = q('.es-num'), dentro = q('.es-dentro'), guia = q('.es-guia');
   const cx = lienzo.getContext('2d')!, sigue = document.getElementById('proxima');
   const botones = [...pista.querySelectorAll<HTMLButtonElement>('[data-n]')], textos = [...pista.querySelectorAll<HTMLElement>('[data-margen]')];
-  const pasos = [...pista.querySelectorAll<HTMLButtonElement>('[data-ir]')];
+  const pasos = [...pista.querySelectorAll<HTMLButtonElement>('.es-pasos button')];
   const foco = luz(rel, dia);
 
   let doble: HTMLElement | undefined;
@@ -174,7 +170,7 @@ export async function iniciarEscena(pista: HTMLElement) {
 
   // g.H es el alto de la composición; A y N, los del lienzo y el fondo, que siguen por debajo cuando Safari esconde su barra.
   let g: Geo, A = 0, N = 0, D = 1, tinta = '', letra = '', recorrido = 1, muestra = -1;
-  const eje = { ppp: 1, base: 0, cx: 0, sd: 1, alto: 0 };
+  let eje: { ppp: number; base: number; cx: number; sd: number; alto: number };
   const pos = [0, 1, 2].map(() => new Float32Array(M * 2));
   const cubos = Array.from({ length: 11 }, () => new Float32Array(M * 2)), llenos = new Int32Array(11);
 
@@ -208,7 +204,7 @@ export async function iniciarEscena(pista: HTMLElement) {
     const filas = Math.ceil(pico / (porColumna / 4));
     const libre = g.m ? Math.max(56, base - 22 - (viva ? dos.offsetTop + dos.offsetHeight : g.H * 0.6)) : 0.52 * g.H;
     const sube = Math.min(ancho, libre / filas);
-    Object.assign(eje, { ppp, base, cx: centro, sd: 1.25 * ppp, alto: filas * sube });
+    eje = { ppp, base, cx: centro, sd: 1.25 * ppp, alto: filas * sube };
     pos.forEach((Q, j) => {
       const b = [1, 0.5, 0.25][j]!, col = porColumna / 2 ** j;
       cuenta.clear();
@@ -314,7 +310,6 @@ export async function iniciarEscena(pista: HTMLElement) {
       for (let i = 0; i < n; i += 2) { cx.moveTo(B[i]!, B[i + 1]!); cx.lineTo(B[i]! + 0.01, B[i + 1]!); }
       cx.stroke();
     });
-    cx.lineCap = 'butt';
 
     if (orden > 0.4) {
       const o = tramo(orden, 0.4, 1), mm = mezcla(mezcla(MARGENES[0], MARGENES[1], suave(a4)), MARGENES[2], suave(a16)), { ppp, base: y, cx: X } = eje;
@@ -327,36 +322,39 @@ export async function iniciarEscena(pista: HTMLElement) {
     }
     if (j !== muestra) {
       muestra = j;
-      const n = String([100, 400, 1600][j]);
       let caen = 0;
       for (let i = 0; i < M; i++) if (Math.abs(R[i * 3 + j]!) <= limite) caen++;
-      botones.forEach((e) => { e.ariaPressed = `${e.dataset['n'] === n}`; });
-      textos.forEach((e) => e.classList.toggle('es-on', e.dataset['margen'] === n));
+      botones.forEach((e, i) => { e.ariaPressed = `${i === j}`; });
+      textos.forEach((e, i) => e.classList.toggle('es-on', i === j));
       dentro.textContent = `${caen.toLocaleString('es-EC')} de las ${M.toLocaleString('es-EC')} encuestas cayeron dentro de ese margen.`;
     }
   }
 
   num.parentElement!.hidden = false;
   if (!viva) {
-    const fija = () => { medir(); pintar(PARA['1600']!); };
+    const fija = () => { medir(); pintar(PARADAS[4]); };
     fija();
     document.fonts.ready.then(fija);
-    let ancho = innerWidth;
-    addEventListener('resize', () => { if (innerWidth !== ancho) { ancho = innerWidth; fija(); } });
+    addEventListener('resize', () => { if (marco.clientWidth !== g.W) fija(); });
     return;
   }
 
-  let S = -1, meta = 0, cuadro = 0, antes = 0, lentos = 0, vistos = 0;
+  const raton = matchMedia('(hover:hover)').matches;
+  let S = -1, v = 0, meta = 0, cuadro = 0, antes = 0, lentos = 0, vistos = 0, viaja = false;
   let inicio = 0;
-  const leer = () => Math.min(FIN, Math.max(0, ((scrollY - inicio) / recorrido) * FIN));
+  /** Con ratón solo cuentan las paradas; con el dedo, también lo que hay entre ellas. */
+  const leer = () => {
+    const u = Math.min(ULTIMA, Math.max(0, ((scrollY - inicio) / recorrido) * ULTIMA)), w = raton ? Math.round(u) : u, i = Math.min(ULTIMA - 1, Math.floor(w));
+    return mezcla(PARADAS[i]!, PARADAS[i + 1]!, w - i);
+  };
   const andar = () => { if (!cuadro) { antes = 0; cuadro = requestAnimationFrame(paso); } };
   function rehacer() { medir(); inicio = pista.getBoundingClientRect().top + scrollY; S = -1; meta = leer(); andar(); }
 
   /** Si los cuadros llegan tarde, baja la resolución del dibujo, hasta dos veces. */
   function vigilar(dt: number) {
     if (dt > 200 || reduccion < 0.6) return;
-    vistos++; if (dt > 24) lentos++;
-    if (vistos < 30) return;
+    if (dt > 24) lentos++;
+    if (++vistos < 30) return;
     if (lentos > 12) { reduccion -= 0.25; ajustarLienzo(); }
     vistos = lentos = 0;
   }
@@ -364,31 +362,42 @@ export async function iniciarEscena(pista: HTMLElement) {
     const dt = antes ? t - antes : 16;
     if (antes) vigilar(dt);
     antes = t;
-    S = S < 0 ? meta : S + (meta - S) * (1 - Math.exp(-Math.min(50, dt) / 85));
-    if (Math.abs(meta - S) < 0.0008) S = meta;
+    if (S < 0) { S = meta; v = 0; }
+    // Muelle sin rebote que persigue la meta sin pasar de RAPIDEZ, o algo más si se ha quedado muy atrás.
+    const h = Math.min(50, dt) / 1000, w = 2 / SUAVIDAD, lejos = S - meta, tope = RAPIDEZ * SUAVIDAD * Math.max(1, Math.abs(lejos) / 1.35);
+    const d = Math.min(tope, Math.max(-tope, lejos)), a = (v + w * d) * h, k = Math.exp(-w * h);
+    v = (v - w * a) * k;
+    S += (d + a) * k - d;
+    if ((S - meta) * lejos <= 0 || Math.abs(meta - S) < 0.001) { S = meta; v = 0; viaja = false; }
     pintar(S);
+    if (!raton && S < 1.35) foco.pon(S);
     cuadro = S === meta ? 0 : requestAnimationFrame(paso);
   }
 
-  const raton = matchMedia('(hover:hover)').matches;
   rehacer();
   document.fonts.ready.then(rehacer);
   addEventListener('scroll', () => {
     const n = leer();
     if (n === meta) return;
+    // Un enlace que cruza varias paradas de golpe no las recorre: va directo.
+    if (Math.abs(n - meta) > 1.6 && !viaja) S = -1;
     meta = n; andar();
-    if (!raton && meta < 1) foco.pon(meta * 1.2);
   }, { passive: true });
+  // Al soltar la barra de desplazamiento a medias, la página se coloca en la parada que ya muestra la escena.
+  if (raton) addEventListener('scrollend', () => {
+    const u = ((scrollY - inicio) / recorrido) * ULTIMA, k = Math.round(u);
+    if (u < ULTIMA && Math.abs(u - k) > 0.01) irA(k);
+  });
 
-  const irA = (s: number) => scrollTo({ top: inicio + (s / FIN) * recorrido });
-  botones.forEach((e) => e.addEventListener('click', () => irA(PARA[e.dataset['n']!]!)));
-  pasos.forEach((e) => e.addEventListener('click', () => irA(Number(e.dataset['ir']))));
+  const irA = (k: number) => { viaja = true; scrollTo({ top: inicio + (k / ULTIMA) * recorrido, behavior: 'instant' }); };
+  botones.forEach((e, i) => e.addEventListener('click', () => irA(i + 2)));
+  pasos.forEach((e, i) => e.addEventListener('click', () => irA(i)));
   // Con teclado se puede volver a la portada desde más abajo: hay que mostrarla.
-  dia.addEventListener('focusin', (e) => { if (meta > 0.3 && (e.target as HTMLElement).matches(':focus-visible')) scrollTo({ top: inicio, behavior: 'instant' }); });
+  dia.addEventListener('focusin', (e) => { if (meta > 0.3 && (e.target as HTMLElement).matches(':focus-visible')) irA(0); });
 
-  let ancho = innerWidth, espera = 0;
+  let espera = 0;
   addEventListener('resize', () => {
     clearTimeout(espera);
-    espera = window.setTimeout(() => { if (innerWidth !== ancho || marco.clientHeight !== g.H) { ancho = innerWidth; rehacer(); } }, 120);
+    espera = window.setTimeout(() => { if (marco.clientWidth !== g.W || marco.clientHeight !== g.H) rehacer(); }, 120);
   });
 }
