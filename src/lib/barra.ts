@@ -6,8 +6,9 @@ const titulo = barra?.querySelector('[data-actual]');
 
 if (barra && indice && titulo) {
   const secciones = new Map<Element, HTMLAnchorElement>();
-  for (const a of indice.querySelectorAll<HTMLAnchorElement>('a[href^="#"]:not([href="#contenido"])')) {
-    const el = document.getElementById(a.hash.slice(1));
+  for (const a of indice.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')) {
+    // «Inicio» es la portada, no todo el contenido.
+    const el = a.hash === '#contenido' ? document.querySelector('[data-portada]') : document.getElementById(a.hash.slice(1));
     if (el) secciones.set(el.closest('section') ?? el, a);
   }
   const avance = barra.querySelector<HTMLElement>('[data-avance]');

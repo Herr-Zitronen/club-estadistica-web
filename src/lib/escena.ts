@@ -34,7 +34,7 @@ const normal = () => Math.sqrt(-2 * Math.log(1 - azar())) * Math.cos(2 * Math.PI
 interface Geo { W: number; H: number; m: boolean; E: number; cx: number; cy: number }
 interface Camara { co: number; si: number; inc: number; Z: number; dy: number; px: number; py: number }
 
-// La misma cuenta que hace Relieve.astro en CSS.
+// Parte de la cuenta que hace Relieve.astro en CSS.
 function geometria(W: number, H: number): Geo {
   const m = W < 700, baja = m && H < 600 && H > 500;
   return { W, H, m, E: m ? W / (baja ? 5.6 : 4.4) : Math.min(W / 6.9, H * 0.27), cx: (m ? 0.5 : 0.62) * W, cy: (baja ? 0.95 : m ? 0.86 : 0.8) * H };
@@ -130,7 +130,7 @@ export async function iniciarEscena(pista: HTMLElement) {
 
   function medir() {
     g = geometria(marco.clientWidth, lienzo.clientHeight);
-    D = Math.min(devicePixelRatio || 1, 1.5);
+    D = Math.min(devicePixelRatio || 1, g.m ? 2 : 1.5);
     lienzo.width = Math.round(g.W * D); lienzo.height = Math.round(g.H * D);
     const estilo = getComputedStyle(marco);
     tinta = estilo.color; letra = `400 16px ${estilo.fontFamily}`;
@@ -159,7 +159,7 @@ export async function iniciarEscena(pista: HTMLElement) {
 
   function pintar(s: number) {
     const gira = suave(tramo(s, 0.8, 2)), orden = tramo(s, 1.62, 2.12), a4 = tramo(s, 2.42, 2.74), a16 = tramo(s, 3.02, 3.34);
-    const k = camara(g, GIRO + 1.25 * gira, INCL + 0.12 * gira, 1.3, -(g.m ? 0.04 : 0.06) * g.H * suave(tramo(s, 0.8, 1.5)));
+    const k = camara(g, GIRO + 1.25 * gira, INCL + 0.12 * gira, 1.3, -(g.m ? 0.16 : 0.06) * g.H);
 
     if (viva) {
       const v1 = 1 - suave(tramo(s, 1.62, 1.78)), v2 = suave(tramo(s, 1.86, 2.08));

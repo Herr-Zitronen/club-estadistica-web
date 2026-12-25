@@ -16,13 +16,13 @@ const paginas = [
     <details>
       <summary>
         <span class="solo-lector">Índice, sección actual: </span>
-        <span data-actual>{secciones[0]?.texto}</span>
+        <span data-actual>Inicio</span>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" /></svg>
       </summary>
       <nav aria-label="Índice de Inicio">
         <ul>
-          <li><a href="#contenido">Inicio</a></li>
-          {secciones.map(({ id, texto }, i) => <li><a href={`#${id}`} aria-current={i === 0 ? 'true' : undefined}>{texto}</a></li>)}
+          <li><a href="#contenido" aria-current="true">Inicio</a></li>
+          {secciones.map(({ id, texto }) => <li><a href={`#${id}`}>{texto}</a></li>)}
         </ul>
         <ul>
           {paginas.map(({ ruta, texto }) => <li><a href={ruta}>{texto}</a></li>)}
