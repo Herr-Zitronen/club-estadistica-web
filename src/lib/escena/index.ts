@@ -1,7 +1,11 @@
 // La historia de Inicio: enlaza el desplazamiento y los botones con el guion (guion.mjs) y el dibujo (pintor.ts).
 import { MARGENES, encuestar, sembrar, trazarCurvas } from './datos';
 import { FINAL, TAMANOS, avance, estado, posicion } from './guion.mjs';
+import { crearEje } from './eje';
 import { crearPintor } from './pintor';
+
+/** Constante de tiempo con la que la historia alcanza al dedo: disimula un cuadro perdido sin sentirse lenta. */
+const SUAVIZADO = 80;
 
 /** Deja respirar al navegador entre cálculos: en un celular modesto juntos serían una sola tarea larga. */
 const pausa = () => new Promise((listo) => setTimeout(listo));
@@ -21,6 +25,16 @@ export async function iniciarEscena(pista: HTMLElement) {
   await pausa(); const R = encuestar(M);
   await pausa();
   const pintor = crearPintor(lienzo, { M, P, R, curvas });
+  if (!pintor) {
+    // Sin gráfica quedan las dos partes de texto, una debajo de la otra.
+    document.documentElement.classList.remove('escena-viva');
+    lienzo.hidden = true;
+    return;
+  }
+  await pausa();
+  const eje = crearEje(q('.es-eje'));
+  // Diagnóstico temporal: «sin=dibujo» deja el mismo recorrido sin pintar, para saber si el tirón viene del lienzo.
+  const sinDibujo = location.search.includes('sin=dibujo');
 
   // Las medidas se toman una vez: durante el desplazamiento solo se lee dónde está la sección.
   let arriba = 0, largo = 0, muestra = -1;
@@ -39,8 +53,7 @@ export async function iniciarEscena(pista: HTMLElement) {
   function medir() {
     arriba = parseFloat(getComputedStyle(marco).top) || 0;
     largo = pista.offsetHeight - marco.offsetHeight;
-    const estilo = getComputedStyle(marco);
-    pintor.medir(marco.clientWidth, lienzo.clientHeight, viva ? dos.offsetTop + dos.offsetHeight : 0, estilo.color, estilo.fontFamily);
+    eje.medir(pintor!.medir(marco.clientWidth, lienzo.clientHeight, viva ? dos.offsetTop + dos.offsetHeight : 0));
     muestra = -1;
   }
 
@@ -50,7 +63,8 @@ export async function iniciarEscena(pista: HTMLElement) {
       ver(uno, e.texto1, (e.texto1 - 1) * 24);
       ver(dos, e.texto2, (1 - e.texto2) * 24);
     }
-    const cuantos = pintor.pintar(e);
+    const cuantos = sinDibujo ? Math.round(e.nube * M) : pintor!.pintar(e);
+    if (!sinDibujo) eje.pintar(e);
     if (e.texto1 > 0) {
       // De diez en diez: escribir en cada cuadro obligaría a recolocar el texto cada vez.
       const cifra = miles.format(cuantos - (cuantos % 10));
@@ -67,6 +81,7 @@ export async function iniciarEscena(pista: HTMLElement) {
 
   /** Si cambió el tamaño desde la última medida. */
   const cambio = () => marco.clientWidth !== pintor.tamanoDe().W || lienzo.clientHeight !== pintor.tamanoDe().H;
+  lienzo.addEventListener('webglcontextlost', (e) => e.preventDefault());
 
   num.parentElement!.hidden = false;
   if (!viva) {
@@ -74,17 +89,24 @@ export async function iniciarEscena(pista: HTMLElement) {
     fija();
     document.fonts.ready.then(fija);
     addEventListener('resize', () => { if (cambio()) fija(); });
+    lienzo.addEventListener('webglcontextrestored', () => { pintor.recuperar(); fija(); });
     return;
   }
 
   let anota: ((s: number, ms: number) => void) | undefined;
   if (location.search.includes('medir')) import('../medidor').then((m) => { anota = m.crearMedidor(pista); });
 
-  let S = -1, cuadro = 0;
+  let S = -1, cuadro = 0, ultimo = 0;
   const va = () => arriba - pista.getBoundingClientRect().top;
-  const paso = () => {
+  const paso = (t: number) => {
     cuadro = 0;
-    const s = avance(va(), largo);
+    const r = pista.getBoundingClientRect(), meta = avance(arriba - r.top, largo);
+    // Al empezar, tras medir o fuera de la pantalla va directo; a la vista, alcanza al dedo en unas décimas.
+    const directo = S < 0 || r.bottom < 0 || r.top > innerHeight;
+    let s = directo ? meta : S + (meta - S) * (1 - Math.exp(-(ultimo ? Math.min(64, t - ultimo) : 16) / SUAVIZADO));
+    if (Math.abs(meta - s) < 0.002) s = meta;
+    ultimo = s === meta ? 0 : t;
+    if (s !== meta) cuadro = requestAnimationFrame(paso);
     if (s === S) return;
     S = s;
     const antes = performance.now();
@@ -93,6 +115,7 @@ export async function iniciarEscena(pista: HTMLElement) {
   };
   const andar = () => { cuadro ||= requestAnimationFrame(paso); };
   const rehacer = () => { medir(); S = -1; andar(); };
+  lienzo.addEventListener('webglcontextrestored', () => { pintor.recuperar(); rehacer(); });
 
   rehacer();
   document.fonts.ready.then(rehacer);

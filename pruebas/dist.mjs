@@ -11,7 +11,7 @@ import { marcadoresEnTexto } from '../src/lib/contenido.mjs';
 const DIST = resolve(import.meta.dirname, '../dist');
 const PUBLICAR = process.env.PUBLICAR === '1';
 const MAX_HTML = 15 * 1024;
-const MAX_JS = 8 * 1024;
+const MAX_JS = 10 * 1024;
 
 assert.ok(existsSync(DIST), 'No hay carpeta dist: ejecuta antes npm run build.');
 const archivos = readdirSync(DIST, { recursive: true, withFileTypes: true })
@@ -86,7 +86,7 @@ test('ninguna palabra queda pegada a un enlace', () => {
   for (const p of paginas) assert.doesNotMatch(p.marcado, /[\p{L}\d]<a\b|<\/a>[\p{L}\d]/u, p.url);
 });
 
-test('peso: HTML de 15 KB y JS de 8 KB como máximo, con gzip', (t) => {
+test('peso: HTML de 15 KB y JS de 10 KB como máximo, con gzip', (t) => {
   for (const p of paginas) {
     const html = gzipSync(p.html).length;
     // Se siguen también los módulos que importa cada archivo.

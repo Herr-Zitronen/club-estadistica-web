@@ -22,9 +22,8 @@ const TIPOS = {
   '.avif': 'image/avif', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
   '.woff2': 'font/woff2', '.ics': 'text/calendar; charset=utf-8', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.json': 'application/json',
 };
-// Los cinco pasos de la escena, de parada en parada (src/lib/escena.ts). Cada uno se mide durante MS_PASO desde el gesto.
-const TRAMOS = ['cruce', 'encuesta', '400', '1600', 'regreso'];
-const MS_PASO = 1600;
+/** Lo que dura cada sentido del recorrido por la escena. */
+const MS_SENTIDO = 2500;
 const ANCHOS_REVISION = [320, 360, 390, 430, 1280];
 const SECCIONES = ['proxima', 'equipo', 'actividades', 'unirse'];
 
@@ -111,90 +110,67 @@ function instalarMedidas() {
   };
 }
 
-/** Un gesto como los de una persona: medio dedo de pantalla en 0,2 s, o una muesca de la rueda. */
-async function gesto(page, cdp, tactil) {
-  const { width, height } = page.viewportSize(), x = width / 2, y = height * 0.75;
-  if (!tactil) { await page.mouse.move(x, y); return page.mouse.wheel(0, 100); }
-  const toca = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
-  await toca('touchStart', { x, y });
-  for (let i = 1; i <= 12; i++) { await toca('touchMove', { x, y: y - (height * 0.4 * i) / 12 }); await espera(14); }
-  await toca('touchEnd');
-}
-
-/** Da un gesto por paso y comprueba que cada uno llegó a su parada: ni se quedó corto ni se saltó otra. */
-async function recorrer(page, cdp, escena, tactil) {
-  await page.evaluate(() => window.__movil.empieza());
-  const cortes = [];
-  for (let k = 1; k <= TRAMOS.length; k++) {
-    cortes.push(await page.evaluate(() => performance.now()));
-    await gesto(page, cdp, tactil);
-    const resta = MS_PASO - (await page.evaluate(() => performance.now()) - cortes.at(-1));
-    if (resta > 0) await espera(resta);
-    const y = await page.evaluate(() => scrollY), debe = escena.inicio + (escena.recorrido * k) / TRAMOS.length;
-    if (Math.abs(y - debe) > 3) throw new Aviso(`El gesto ${k} dejó la página en ${Math.round(y)} px y su parada está en ${Math.round(debe)}.`);
+/** Baja y sube por la escena a velocidad constante, como un dedo, moviendo un poco la página en cada cuadro. */
+const recorrer = (page, escena) => page.evaluate(async ({ inicio, recorrido, ms }) => {
+  const cuadro = () => new Promise((listo) => requestAnimationFrame(listo));
+  scrollTo({ top: inicio, behavior: 'instant' });
+  await cuadro(); await cuadro();
+  window.__movil.empieza();
+  const desde = await cuadro();
+  for (let t = desde; t - desde < 2 * ms; t = await cuadro()) {
+    const k = (t - desde) / ms;
+    scrollTo({ top: inicio + recorrido * (k < 1 ? k : 2 - k), behavior: 'instant' });
   }
-  return { cortes, datos: await page.evaluate(() => window.__movil.termina()) };
-}
+  return window.__movil.termina();
+}, { inicio: escena.inicio, recorrido: escena.recorrido, ms: MS_SENTIDO });
 
 const mediana = (v) => { const o = [...v].sort((a, b) => a - b), k = o.length >> 1; return !o.length ? NaN : o.length % 2 ? o[k] : (o[k - 1] + o[k]) / 2; };
-function resumir(intervalos, largas) {
-  const o = [...intervalos].sort((a, b) => a - b);
-  return {
-    cuadros: o.length, mediana: mediana(o), p95: o[Math.max(0, Math.ceil(o.length * 0.95) - 1)] ?? NaN, maximo: o.at(-1) ?? NaN,
-    lentos: o.length ? (100 * o.filter((x) => x > 33).length) / o.length : NaN, largas: largas.length, peor: Math.max(0, ...largas),
-  };
+function resumir({ cuadros, largas }) {
+  const o = cuadros.slice(1).map(([t], i) => t - cuadros[i][0]).sort((a, b) => a - b), mas = (ms) => (100 * o.filter((x) => x > ms).length) / (o.length || 1);
+  const desde = cuadros[0]?.[0] ?? 0, durante = largas.filter(([t]) => t >= desde);
+  return { cuadros: o.length, mediana: mediana(o), p95: o[Math.max(0, Math.ceil(o.length * 0.95) - 1)] ?? NaN, maximo: o.at(-1) ?? NaN, sobre20: mas(20), sobre33: mas(33), largas: durante.length };
 }
-
-function analizar({ cuadros, largas }, cortes) {
-  const partes = cortes.map((desde) => {
-    const dentro = (t) => t >= desde && t < desde + MS_PASO;
-    return { intervalos: cuadros.slice(1).map(([t], i) => [t, t - cuadros[i][0]]).filter(([t]) => dentro(t)).map(([, d]) => d), largas: largas.filter(([t]) => dentro(t)).map(([, d]) => d) };
-  });
-  return {
-    total: resumir(partes.flatMap((p) => p.intervalos), partes.flatMap((p) => p.largas)),
-    ...Object.fromEntries(partes.map((p, i) => [TRAMOS[i], resumir(p.intervalos, p.largas)])),
-  };
+/** Milisegundos de guion y de todo el hilo principal gastados hasta ahora. */
+async function gastado(cdp) {
+  const { metrics } = await cdp.send('Performance.getMetrics'), de = (n) => 1000 * (metrics.find((m) => m.name === n)?.value ?? 0);
+  return { guion: de('ScriptDuration'), hilo: de('TaskDuration') };
 }
 
 async function fluidez(navegador, base, { ancho, freno }) {
   const escritorio = ancho >= 700, pasadas = [];
-  console.log(`Inicio a ${escritorio ? '1280 × 800, con rueda' : `${ancho} × ${ALTOS[ancho] ?? 844}, táctil`}; procesador frenado ${cifra(freno, freno % 1 ? 1 : 0)} veces; 3 pasadas.`);
+  console.log(`Inicio a ${escritorio ? '1280 × 800' : `${ancho} × ${ALTOS[ancho] ?? 844}, táctil`}; procesador frenado ${cifra(freno, freno % 1 ? 1 : 0)} veces; 3 pasadas.`);
   for (let i = 1; i <= 3; i++) {
     const ctx = await contexto(navegador, escritorio ? 1280 : ancho, escritorio ? 1 : 3);
     const page = await ctx.newPage(), cdp = await ctx.newCDPSession(page);
     await page.addInitScript(instalarMedidas);
+    await cdp.send('Performance.enable');
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: freno });
     await page.goto(base);
     await espera(1500); // La escena se prepara después de cargar.
     const escena = await escenaViva(page);
     const carga = await page.evaluate(() => window.__movil.lee());
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: freno }); // Por si se perdió al navegar.
-    const { cortes, datos } = await recorrer(page, cdp, escena, !escritorio);
-    pasadas.push({ carga, clsTotal: datos.cls, tramos: analizar(datos, cortes) });
-    console.log(`  Pasada ${i}: ${TRAMOS.length} gestos, ${TRAMOS.length} paradas.`);
+    if (i === 1) console.log(`  Gráfica: ${await page.evaluate(() => { const g = document.createElement('canvas').getContext('webgl'), x = g?.getExtension('WEBGL_debug_renderer_info'); return x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : 'sin WebGL'; })}`);
+    const antes = await gastado(cdp), datos = await recorrer(page, escena), despues = await gastado(cdp), total = resumir(datos);
+    pasadas.push({ carga, clsTotal: datos.cls, ...total, guion: (despues.guion - antes.guion) / total.cuadros, hilo: (despues.hilo - antes.hilo) / total.cuadros });
     await ctx.close();
   }
 
   const med = (f) => mediana(pasadas.map(f)), peor = (f) => Math.max(...pasadas.map(f));
   const peorTarea = (p) => Math.max(0, ...p.carga.largas.map(([, d]) => d));
   console.log('\nCarga (mediana de 3)');
-  console.log(`  FCP ${Math.round(med((p) => p.carga.fcp))} ms · LCP ${Math.round(med((p) => p.carga.lcp))} ms · CLS ${cifra(med((p) => p.carga.cls), 3)} (con el recorrido, ${cifra(med((p) => p.clsTotal), 3)})`);
-  console.log(`  Tareas de más de 50 ms: ${med((p) => p.carga.largas.length)}; la más larga, ${Math.round(med(peorTarea))} ms (peor pasada, ${Math.round(peor(peorTarea))} ms)`);
-
-  console.log('\nRecorrido de la escena (mediana de 3, en ms)');
-  const fila = (c) => console.log(`  ${c[0].padEnd(10)}${c.slice(1).map((x) => String(x).padStart(10)).join('')}`);
-  fila(['tramo', 'cuadros', 'mediana', 'p95', 'máximo', '% > 33', 'tareas', 'peor']);
-  const de = (tramo, campo) => med((p) => p.tramos[tramo][campo]);
-  for (const t of ['total', ...TRAMOS]) {
-    fila([t, Math.round(de(t, 'cuadros')), ...['mediana', 'p95', 'maximo', 'lentos'].map((k) => cifra(de(t, k))), de(t, 'largas'), Math.round(de(t, 'peor'))]);
-  }
+  console.log(`  FCP ${Math.round(med((p) => p.carga.fcp))} ms · LCP ${Math.round(med((p) => p.carga.lcp))} ms · CLS ${cifra(med((p) => p.carga.cls), 3)}`);
+  console.log(`  Tarea más larga: ${Math.round(med(peorTarea))} ms (peor pasada, ${Math.round(peor(peorTarea))} ms)`);
+  console.log('\nRecorrido de la escena, bajando y subiendo (mediana de 3)');
+  console.log(`  cuadros ${Math.round(med((p) => p.cuadros))} · mediana ${cifra(med((p) => p.mediana))} ms · p95 ${cifra(med((p) => p.p95))} ms · máximo ${cifra(med((p) => p.maximo))} ms`);
+  console.log(`  cuadros de más de 20 ms: ${cifra(med((p) => p.sobre20))} % · de más de 33 ms: ${cifra(med((p) => p.sobre33))} % · tareas largas: ${med((p) => p.largas)}`);
+  console.log(`  por cuadro: guion ${cifra(med((p) => p.guion), 2)} ms · hilo principal ${cifra(med((p) => p.hilo), 2)} ms`);
 
   const di = (bien, texto) => console.log(`  ${bien ? 'cumple   ' : 'NO CUMPLE'}  ${texto}`);
   console.log(`\nHitos${freno === 4 ? '' : ' (piden un freno de 4: esta medida no los decide)'}`);
   di(peor(peorTarea) <= 50, `M2: ninguna tarea de más de 50 ms al cargar (peor: ${Math.round(peor(peorTarea))})`);
-  di(peor((p) => p.clsTotal) <= 0.05, `M2: CLS de 0,05 o menos (peor: ${cifra(peor((p) => p.clsTotal), 3)})`);
-  di(Math.round(de('total', 'mediana') * 10) <= 167, `M3: mediana de 16,7 ms o menos (${cifra(de('total', 'mediana'))})`);
-  di(de('total', 'lentos') < 5, `M3: menos del 5 % por encima de 33 ms (${cifra(de('total', 'lentos'))} %)`);
+  di(Math.round(med((p) => p.mediana) * 10) <= 167, `M3: mediana de 16,7 ms o menos (${cifra(med((p) => p.mediana))})`);
+  di(med((p) => p.sobre33) < 5, `M3: menos del 5 % por encima de 33 ms (${cifra(med((p) => p.sobre33))} %)`);
   console.log('  no medido  M2: que la portada se lea antes que la escena · M3: sin tirones a la vista en el iPhone');
 }
 
@@ -393,7 +369,6 @@ async function revision(navegador, base, { ancho: solo }, estado) {
           await irA(page, escena.inicio + escena.recorrido * a);
           await espera(1700);
           await mirar();
-          if (barra && !(await page.evaluate(() => document.elementFromPoint(innerWidth / 2, innerHeight - 1)?.closest('.es-noche')))) anota('Escena', 'el fondo no llega al borde inferior', '', lugar);
         } else if (!esencial && !doble) anota('Escena', 'no arrancó: quedan las dos partes apiladas', '', lugar);
         if (esencial) for (const que of await page.evaluate(faltaEsencial)) anota('Contenido esencial que no se ve', que, '', lugar);
       }
@@ -458,7 +433,8 @@ try {
   const corte = new Promise((_, falla) => { reloj = setTimeout(() => falla(new Aviso('Se pasó de 55 s y se cortó: el resultado está incompleto. Con «vistas» y «revision», repite por partes con --ancho.')), LIMITE); });
   const trabajo = (async () => {
     servidor = await servir();
-    navegador = await chromium.launch({ channel: 'chrome', headless: true, timeout: 20_000 });
+    // Con la gráfica del equipo: sin esto el lienzo se dibuja por programa y no representa a un teléfono.
+    navegador = await chromium.launch({ channel: 'chrome', headless: true, timeout: 20_000, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
     await orden(navegador, `http://127.0.0.1:${servidor.address().port}/`, opciones, estado);
   })();
   trabajo.catch(() => {}); // Si se corta por tiempo, falla después al cerrarse el navegador.

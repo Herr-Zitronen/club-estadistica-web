@@ -6,7 +6,10 @@ import { GUION_ESCENA } from '../lib/escena-arranque.mjs';
 <script is:inline set:html={GUION_ESCENA} />
 <section id="encuesta" class="es-pista" data-escena aria-labelledby="encuesta-titulo" tabindex="-1">
   <div class="es-marco">
-    <canvas class="es-puntos" aria-hidden="true"></canvas>
+    <div class="es-grafico" aria-hidden="true">
+      <canvas class="es-puntos"></canvas>
+      <div class="es-eje"><i></i><i></i><i></i></div>
+    </div>
     <div class="ancho es-n">
       <div class="es-uno">
         <h2 id="encuesta-titulo">Detrás de cada forma hay observaciones.</h2>
@@ -33,7 +36,13 @@ import { GUION_ESCENA } from '../lib/escena-arranque.mjs';
 <style>
   /* Sin tramo fijo, el gráfico ocupa su sitio debajo del texto. */
   .es-marco{position:relative;overflow:clip;display:flex;flex-direction:column}
-  .es-puntos{order:1;display:block;width:100%;height:420px}
+  .es-grafico{position:relative;order:1;height:420px}
+  .es-puntos{display:block;width:100%;height:100%}
+  /* El origen del eje es el centro de su base: src/lib/escena/eje.ts lo lleva a su sitio. */
+  .es-eje{position:absolute;left:0;top:0;opacity:0;font-size:1rem;line-height:1.2;pointer-events:none}
+  .es-eje i{position:absolute;top:4px;left:0;width:1.5px;height:12px;margin-left:-.75px;background:currentColor}
+  .es-eje i:first-child{top:9.25px;left:-50px;width:100px;height:1.5px;margin:0}
+  .es-eje :global(span){position:absolute;top:26px;transform:translateX(-50%);white-space:nowrap;opacity:.85}
   .es-n{position:relative;padding-block:clamp(56px,9svh,120px)}
   .es-n h2{max-width:11em}
   .es-n .entrada{margin-top:16px;max-width:23em}
@@ -50,10 +59,11 @@ import { GUION_ESCENA } from '../lib/escena-arranque.mjs';
   /* Alto de la pantalla menos la barra, y 200svh de recorrido: src/lib/escena/guion.mjs lo reparte. */
   :global(.escena-viva) .es-pista{--alto:calc(max(100svh,500px) - 3.5rem);height:calc(var(--alto) + 200svh)}
   :global(.escena-viva) .es-marco{position:sticky;top:3.5rem;height:var(--alto)}
-  :global(.escena-viva) .es-puntos{position:absolute;inset:0;height:100%}
+  :global(.escena-viva) .es-grafico{position:absolute;inset:0;height:100%}
   :global(.escena-viva) .es-n{position:absolute;inset:0;padding-block:0}
   :global(.escena-viva) :is(.es-uno,.es-dos){position:absolute;top:24px;left:var(--margen);right:var(--margen);margin:0;padding:0;visibility:hidden}
   :global(.escena-viva) .es-uno{visibility:visible}
+  :global(.escena-viva) :is(.es-uno,.es-dos){will-change:transform,opacity}
   :global(.escena-viva) .es-n h2{font-size:1.75rem;max-width:none}
   :global(.escena-viva) .es-n .entrada{margin-top:10px;font-size:1.0625rem;line-height:1.4}
   :global(.escena-viva) .es-margenes{gap:0;margin-top:12px}
@@ -79,5 +89,5 @@ import { GUION_ESCENA } from '../lib/escena-arranque.mjs';
     :global(.escena-viva) .es-margenes{margin-top:clamp(14px,2.6svh,24px)}
     :global(.escena-viva) .es-margenes p{font-size:1.125rem;line-height:1.55}
   }
-  @media(scripting:none){.es-puntos{display:none}}
+  @media(scripting:none){.es-grafico{display:none}}
 </style>

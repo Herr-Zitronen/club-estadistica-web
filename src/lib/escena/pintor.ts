@@ -1,10 +1,11 @@
-// Dibuja la historia en el lienzo: de las curvas de nivel a las observaciones, y de ahí al histograma.
+// Dibuja la historia con la tarjeta gráfica (WebGL): de las curvas de nivel a las observaciones, y de ahí al
+// histograma. Los puntos se suben una vez; en cada cuadro solo cambian unos pocos números y los mueve la gráfica.
 import { ALTURA, CIMA, MARGENES } from './datos';
-import { desfase, mezcla, suave, tramo, type estado } from './guion.mjs';
+import { suave, type estado } from './guion.mjs';
 
 const INCL = 0.42, ALTO = 1.12, GIRO = -0.3; // Los mismos de scripts/relieve-geometria.mjs.
-/** Niveles de opacidad de los puntos: cada uno se dibuja junto. */
-const NIVELES = 11;
+/** El color entra en los datos cuando se vuelven encuestas: de la tinta al petróleo vivo. */
+const TINTA = [18, 32, 35], DATO = [10, 108, 128];
 
 export interface Datos {
   M: number;
@@ -12,6 +13,9 @@ export interface Datos {
   R: Float32Array;
   curvas: { l: number; seg: number[] }[];
 }
+
+/** Dónde va el eje del histograma: centro, base y píxeles por punto porcentual. */
+export interface Eje { x: number; y: number; ppp: number; m: boolean }
 
 interface Geo { W: number; H: number; m: boolean; E: number; cx: number; cy: number }
 
@@ -23,25 +27,90 @@ function geometria(W: number, H: number): Geo {
 /** El zoom parte de la cima (px, py), que no se mueve de su sitio al abrir la otra dimensión. */
 const CO = Math.cos(GIRO), SI = Math.sin(GIRO), RX = CIMA[0] * CO - CIMA[1] * SI, RY = (CIMA[0] * SI + CIMA[1] * CO) * INCL - ALTURA * ALTO;
 
+/** Color de los datos en un momento del guion, de 0 a 255. */
+export const colorDato = (orden: number) => TINTA.map((c, i) => Math.round(c + (DATO[i]! - c) * suave(orden)));
+
+// Del modelo (x, y, altura) a la pantalla, en píxeles CSS.
+const PROYECTA = `uniform vec2 res;uniform vec3 giro;uniform vec3 camara;
+vec2 proyecta(float x,float y,float h){float ry=x*giro.y+y*giro.x;return camara.xy+vec2(x*giro.x-y*giro.y,ry*giro.z-h*${ALTO})*camara.z;}
+vec4 pantalla(vec2 p){return vec4(p.x/res.x*2.0-1.0,1.0-p.y/res.y*2.0,0.0,1.0);}`;
+
+const PUNTOS = `attribute vec4 modelo;attribute vec4 antes;attribute vec2 despues;attribute vec3 dentro;
+uniform vec3 paso;uniform vec3 elegido;uniform mediump float grosor;varying float alfa;
+${PROYECTA}
+float desfase(float t,float r){float v=clamp(t*1.45-r*0.45,0.0,1.0);return v*v*(3.0-2.0*v);}
+void main(){
+float r=modelo.w;
+vec2 p=proyecta(modelo.x,modelo.y,modelo.z);
+float a=0.42+0.125*clamp(2.0-(modelo.x*giro.y+modelo.y*giro.x),0.0,4.0);
+float t=desfase(paso.x,r);
+vec2 h=mix(mix(antes.xy,antes.zw,desfase(paso.y,r)),despues,desfase(paso.z,r));
+p=mix(p,h,t);
+alfa=mix(a,mix(0.38,0.95,dot(dentro,elegido)),t);
+gl_Position=pantalla(p);gl_PointSize=grosor;}`;
+
+const REDONDO = `precision mediump float;uniform vec3 color;uniform float grosor;varying float alfa;
+void main(){float a=alfa*clamp(grosor*0.5-length(gl_PointCoord-0.5)*grosor,0.0,1.0);gl_FragColor=vec4(color*a,a);}`;
+
+const CURVAS = `attribute vec3 modelo;uniform float fuerza;varying float alfa;
+${PROYECTA}
+void main(){alfa=fuerza*(0.55+0.45*modelo.z/${ALTURA.toFixed(4)});gl_Position=pantalla(proyecta(modelo.x,modelo.y,modelo.z));}`;
+
+const LISO = `precision mediump float;uniform vec3 color;varying float alfa;
+void main(){gl_FragColor=vec4(color*alfa,alfa);}`;
+
+function programa(gl: WebGLRenderingContext, vertices: string, fragmentos: string) {
+  const p = gl.createProgram()!;
+  for (const [tipo, fuente] of [[gl.VERTEX_SHADER, vertices], [gl.FRAGMENT_SHADER, fragmentos]] as const) {
+    const s = gl.createShader(tipo)!;
+    gl.shaderSource(s, fuente); gl.compileShader(s); gl.attachShader(p, s);
+  }
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(`Sombreador: ${gl.getProgramInfoLog(p)}`);
+  const atributos = new Map<string, number>(), u = new Map<string, WebGLUniformLocation | null>();
+  return {
+    p,
+    a: (n: string) => atributos.get(n) ?? atributos.set(n, gl.getAttribLocation(p, n)).get(n)!,
+    u: (n: string) => (u.has(n) ? u.get(n)! : u.set(n, gl.getUniformLocation(p, n)).get(n)!),
+  };
+}
+
+/** Devuelve null si el navegador no ofrece WebGL. */
 export function crearPintor(lienzo: HTMLCanvasElement, { M, P, R, curvas }: Datos) {
-  const cx = lienzo.getContext('2d')!;
-  const pos = [0, 1, 2].map(() => new Float32Array(M * 2));
-  const cubos = Array.from({ length: NIVELES }, () => new Float32Array(M * 2)), llenos = new Int32Array(NIVELES);
-  // Un punto ya dibujado: copiarlo cuesta menos que trazar cada uno en cada cuadro.
-  const punto = document.createElement('canvas');
-  let g: Geo, D = 1, tinta = '', letra = '', lado = 0;
-  let eje: { ppp: number; base: number; cx: number };
+  const gl = lienzo.getContext('webgl', { antialias: false, alpha: true, powerPreference: 'low-power' });
+  if (!gl) return null;
+
+  // Por observación: modelo (4), histograma con 100 y 400 (4), con 1600 (2) y si cae dentro de cada margen (3).
+  const CAMPOS = 13, puntos = new Float32Array(M * CAMPOS);
+  for (let i = 0; i < M; i++) {
+    puntos.set(P.subarray(i * 4, i * 4 + 4), i * CAMPOS);
+    for (let j = 0; j < 3; j++) puntos[i * CAMPOS + 10 + j] = Math.abs(R[i * 3 + j]!) <= MARGENES[j]! ? 1 : 0;
+  }
+  const trazos: number[] = [];
+  for (const { l, seg } of curvas) for (let i = 0; i < seg.length; i += 2) trazos.push(seg[i]!, seg[i + 1]!, l);
+  const vertices = new Float32Array(trazos);
+
+  let g: Geo, D = 1;
+  let gpu: ReturnType<typeof preparar>;
+
+  function preparar() {
+    const pp = programa(gl!, PUNTOS, REDONDO), pc = programa(gl!, CURVAS, LISO);
+    const bp = gl!.createBuffer(), bc = gl!.createBuffer();
+    gl!.bindBuffer(gl!.ARRAY_BUFFER, bc);
+    gl!.bufferData(gl!.ARRAY_BUFFER, vertices, gl!.STATIC_DRAW);
+    gl!.enable(gl!.BLEND);
+    gl!.blendFunc(gl!.ONE, gl!.ONE_MINUS_SRC_ALPHA);
+    return { pp, pc, bp, bc };
+  }
+  gpu = preparar();
+
+  const subir = () => { gl.bindBuffer(gl.ARRAY_BUFFER, gpu.bp); gl.bufferData(gl.ARRAY_BUFFER, puntos, gl.STATIC_DRAW); };
 
   /** `bajo` es dónde termina el texto en móvil: el histograma no lo pisa. */
-  function medir(ancho: number, alto: number, bajo: number, color: string, fuente: string) {
+  function medir(ancho: number, alto: number, bajo: number): Eje {
     g = geometria(ancho, alto);
-    D = Math.min(devicePixelRatio || 1, g.m ? 2 : 1.5);
+    D = Math.min(devicePixelRatio || 1, 2);
     lienzo.width = Math.round(g.W * D); lienzo.height = Math.round(g.H * D);
-    tinta = color; letra = `400 16px ${fuente}`;
-    lado = Math.ceil((g.m ? 2.3 : 3) * D) + 2;
-    punto.width = punto.height = lado;
-    const p = punto.getContext('2d')!;
-    p.fillStyle = tinta; p.beginPath(); p.arc(lado / 2, lado / 2, (lado - 2) / 2, 0, 2 * Math.PI); p.fill();
 
     // Histograma de puntos: un punto por encuesta, apilados según su resultado.
     const ppp = g.m ? Math.min(12, g.W / 34) : Math.min((30 * g.W) / 1280, 38), porColumna = g.m ? 4 : 8, paso = ppp / porColumna;
@@ -51,83 +120,74 @@ export function crearPintor(lienzo: HTMLCanvasElement, { M, P, R, curvas }: Dato
     for (let i = 0; i < M; i++) { const k = Math.round(R[i * 3 + 2]! / 0.25), n = (cuenta.get(k) ?? 0) + 1; cuenta.set(k, n); pico = Math.max(pico, n); }
     const libre = g.m ? Math.max(56, base - 22 - bajo) : 0.52 * g.H;
     const sube = Math.min(paso, libre / Math.ceil(pico / (porColumna / 4)));
-    eje = { ppp, base, cx: centro };
-    pos.forEach((Q, j) => {
+    for (let j = 0; j < 3; j++) {
       const b = [1, 0.5, 0.25][j]!, col = porColumna / 2 ** j;
       cuenta.clear();
       for (let i = 0; i < M; i++) {
         const k = Math.round(R[i * 3 + j]! / b), n = cuenta.get(k) ?? 0;
         cuenta.set(k, n + 1);
-        Q[i * 2] = centro + k * b * ppp + ((n % col) - (col - 1) / 2) * paso;
-        Q[i * 2 + 1] = base - 6 - Math.floor(n / col) * sube;
+        puntos[i * CAMPOS + 4 + j * 2] = centro + k * b * ppp + ((n % col) - (col - 1) / 2) * paso;
+        puntos[i * CAMPOS + 5 + j * 2] = base - 6 - Math.floor(n / col) * sube;
       }
-    });
+    }
+    subir();
+    return { x: centro, y: base, ppp, m: g.m };
+  }
+
+  function apuntar(donde: number, tamano: number, salto: number, desde: number) {
+    if (donde < 0) return;
+    gl!.enableVertexAttribArray(donde);
+    gl!.vertexAttribPointer(donde, tamano, gl!.FLOAT, false, salto * 4, desde * 4);
   }
 
   /** Dibuja un momento del guion y devuelve cuántas observaciones se ven. */
   function pintar(e: ReturnType<typeof estado>) {
     const { gira, orden, a4, a16, tamano } = e;
     const giro = GIRO + 1.25 * gira, inc = INCL + 0.12 * gira, Z = 1.3, dy = -(g.m ? 0.16 : 0.06) * g.H;
-    const co = Math.cos(giro), si = Math.sin(giro), px = g.cx + RX * g.E, py = g.cy + RY * g.E;
-    // Coeficientes de proyección sueltos: evita crear un vector por punto en cada cuadro.
-    const ax = px + (g.cx - px) * Z, ay = py + (g.cy - py) * Z + dy, ez = g.E * Z;
+    const px = g.cx + RX * g.E, py = g.cy + RY * g.E;
     const cuantos = Math.round(e.nube * M);
+    const color = colorDato(orden).map((c) => c / 255) as [number, number, number];
+    const comun = (p: ReturnType<typeof programa>) => {
+      gl!.useProgram(p.p);
+      gl!.uniform2f(p.u('res'), g.W, g.H);
+      gl!.uniform3f(p.u('giro'), Math.cos(giro), Math.sin(giro), inc);
+      gl!.uniform3f(p.u('camara'), px + (g.cx - px) * Z, py + (g.cy - py) * Z + dy, g.E * Z);
+      gl!.uniform3f(p.u('color'), ...color);
+      for (let i = 0; i < 4; i++) gl!.disableVertexAttribArray(i);
+    };
 
-    cx.setTransform(D, 0, 0, D, 0, 0);
-    cx.clearRect(0, 0, g.W, g.H);
-    cx.strokeStyle = cx.fillStyle = tinta;
+    gl!.viewport(0, 0, lienzo.width, lienzo.height);
+    gl!.clear(gl!.COLOR_BUFFER_BIT);
 
     if (e.curvas > 0) {
-      cx.lineWidth = 1;
-      for (const { l, seg } of curvas) {
-        cx.globalAlpha = 0.34 * e.curvas * (0.55 + (0.45 * l) / ALTURA);
-        cx.beginPath();
-        for (let i = 0; i < seg.length; i += 2) {
-          const x = seg[i]!, y = seg[i + 1]!, u = ax + (x * co - y * si) * ez, v = ay + ((x * si + y * co) * inc - l * ALTO) * ez;
-          if (i & 2) cx.lineTo(u, v); else cx.moveTo(u, v);
-        }
-        cx.stroke();
-      }
+      const { pc, bc } = gpu;
+      comun(pc);
+      gl!.bindBuffer(gl!.ARRAY_BUFFER, bc);
+      apuntar(pc.a('modelo'), 3, 3, 0);
+      // Las líneas miden un píxel de la pantalla, más finas que en CSS: se compensa con opacidad.
+      gl!.uniform1f(pc.u('fuerza'), 0.34 * Math.min(D, 1.7) * e.curvas);
+      gl!.drawArrays(gl!.LINES, 0, vertices.length / 3);
     }
 
-    const limite = MARGENES[tamano]!, [h0, h1, h2] = pos as [Float32Array, Float32Array, Float32Array];
-    llenos.fill(0);
-    for (let i = 0; i < cuantos; i++) {
-      const r = P[i * 4 + 3]!;
-      let x = 0, y = 0, alfa = 0;
-      if (orden < 1) {
-        const X = P[i * 4]!, Y = P[i * 4 + 1]!, ry = X * si + Y * co;
-        x = ax + (X * co - Y * si) * ez; y = ay + (ry * inc - P[i * 4 + 2]! * ALTO) * ez;
-        alfa = 0.42 + 0.125 * Math.min(4, Math.max(0, 2 - ry));
-      }
-      if (orden > 0) {
-        const k4 = desfase(a4, r), k16 = desfase(a16, r), t = orden < 1 ? desfase(orden, r) : 1, n = i * 2;
-        let hx = h0[n]! + (h1[n]! - h0[n]!) * k4, hy = h0[n + 1]! + (h1[n + 1]! - h0[n + 1]!) * k4;
-        hx += (h2[n]! - hx) * k16; hy += (h2[n + 1]! - hy) * k16;
-        x += (hx - x) * t; y += (hy - y) * t;
-        alfa += ((Math.abs(R[i * 3 + tamano]!) <= limite ? 0.95 : 0.38) - alfa) * t;
-      }
-      const c = (alfa * 10 + 0.5) | 0, B = cubos[c]!, n = llenos[c]!;
-      B[n] = x; B[n + 1] = y; llenos[c] = n + 2;
-    }
-    const d = lado / D, medio = d / 2;
-    for (let c = 0; c < NIVELES; c++) {
-      const B = cubos[c]!, n = llenos[c]!;
-      cx.globalAlpha = c / 10;
-      for (let i = 0; i < n; i += 2) cx.drawImage(punto, B[i]! - medio, B[i + 1]! - medio, d, d);
-    }
-
-    if (orden > 0.4) {
-      const o = tramo(orden, 0.4, 1), mm = mezcla(mezcla(MARGENES[0], MARGENES[1], suave(a4)), MARGENES[2], suave(a16)), { ppp, base: y, cx: X } = eje;
-      const x1 = X - mm * ppp, x2 = X + mm * ppp;
-      cx.globalAlpha = o; cx.lineWidth = 1.5; cx.beginPath();
-      cx.moveTo(x1, y + 10); cx.lineTo(x2, y + 10); cx.moveTo(x1, y + 4); cx.lineTo(x1, y + 16); cx.moveTo(x2, y + 4); cx.lineTo(x2, y + 16);
-      cx.stroke();
-      cx.font = letra; cx.textAlign = 'center'; cx.globalAlpha = o * 0.85;
-      for (let v = 40; v <= 60; v += g.m ? 10 : 5) cx.fillText(`${v}\u00a0%`, X + (v - 50) * ppp, y + 40);
-    }
+    const { pp, bp } = gpu;
+    comun(pp);
+    gl!.bindBuffer(gl!.ARRAY_BUFFER, bp);
+    apuntar(pp.a('modelo'), 4, CAMPOS, 0);
+    apuntar(pp.a('antes'), 4, CAMPOS, 4);
+    apuntar(pp.a('despues'), 2, CAMPOS, 8);
+    apuntar(pp.a('dentro'), 3, CAMPOS, 10);
+    gl!.uniform3f(pp.u('paso'), orden, a4, a16);
+    gl!.uniform3f(pp.u('elegido'), +(tamano === 0), +(tamano === 1), +(tamano === 2));
+    gl!.uniform1f(pp.u('grosor'), (g.m ? 2.8 : 3.4) * D);
+    gl!.drawArrays(gl!.POINTS, 0, cuantos);
     return cuantos;
   }
 
-  return { medir, pintar, tamanoDe: () => g };
+  return {
+    medir,
+    pintar,
+    tamanoDe: () => g,
+    /** Safari puede soltar la gráfica en segundo plano: al recuperarla se vuelve a subir todo. */
+    recuperar: () => { gpu = preparar(); subir(); },
+  };
 }

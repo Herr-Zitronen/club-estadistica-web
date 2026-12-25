@@ -14,16 +14,20 @@ if (barra && indice && titulo) {
   const avance = barra.querySelector<HTMLElement>('[data-avance]');
   // Aparece cuando la cabecera de la portada sale de la pantalla, y desde ahí se queda.
   const cabecera = document.querySelector('header');
+  // Medir al cambiar de tamaño, no al desplazarse: medir en cada gesto obliga a recalcular la página.
+  let fin = 0, alto = 0, cuadro = 0;
   const pinta = () => {
-    const fin = raiz.scrollHeight - innerHeight;
-    barra.classList.toggle('visible', scrollY > (cabecera?.offsetHeight ?? 0) || indice.open);
+    cuadro = 0;
+    barra.classList.toggle('visible', scrollY > alto || indice.open);
     if (avance) avance.style.transform = `scaleX(${fin > 0 ? Math.min(1, Math.max(0, scrollY / fin)) : 0})`;
   };
+  const andar = () => { cuadro ||= requestAnimationFrame(pinta); };
+  const medir = () => { fin = raiz.scrollHeight - innerHeight; alto = cabecera?.offsetHeight ?? 0; andar(); };
 
   barra.hidden = false;
-  new ResizeObserver(pinta).observe(document.body);
-  addEventListener('resize', pinta);
-  addEventListener('scroll', pinta, { passive: true });
+  new ResizeObserver(medir).observe(document.body);
+  addEventListener('resize', medir);
+  addEventListener('scroll', andar, { passive: true });
 
   const vigia = new IntersectionObserver((entradas) => {
     for (const { isIntersecting, target } of entradas) {
