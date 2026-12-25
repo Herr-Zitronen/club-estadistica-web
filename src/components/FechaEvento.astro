@@ -10,6 +10,11 @@ interface Props {
 const { evento, soloDia = false } = Astro.props;
 const horas = soloDia ? null : textoHoras(evento);
 const maquina = evento.fecha && (evento.hora && !soloDia ? `${evento.fecha}T${evento.hora}-05:00` : evento.fecha);
-const texto = [textoDias(evento), horas].filter(Boolean).join('. ');
+const dias = textoDias(evento);
 ---
-{maquina ? <time datetime={maquina}>{texto}</time> : texto}
+{maquina ? <time datetime={maquina}>{dias}{horas && <Fragment>. <span>{horas}</span></Fragment>}</time> : dias}
+
+<style>
+  /* El horario pasa entero a la línea siguiente; si no cabe, se parte. */
+  span{display:inline-block}
+</style>

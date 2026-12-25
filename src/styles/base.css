@@ -44,7 +44,7 @@ h3,.t3{font-size:1.5rem;line-height:1.22;letter-spacing:-.016em}
 
 .boton{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:0 26px;background:var(--acc);color:var(--sobre-acc);text-decoration:none;font:400 1.0625rem/1.2 var(--f-texto);border:0;border-radius:3px;cursor:pointer;transition:background .2s,transform .2s var(--sal)}
 .boton:active{transform:scale(.985)}
-.enlace{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:400;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 calc(50% + .72em)/100% 1px no-repeat}
+.enlace{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:400;text-decoration:underline 1px;text-underline-offset:.35em}
 .boton svg,.enlace svg{flex:none;width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6;transition:transform .3s var(--sal)}
 @media(hover:hover){.boton:hover{background:var(--acc2)}:is(.boton,.enlace):hover svg{transform:translateX(4px)}}
 
