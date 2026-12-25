@@ -25,7 +25,7 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
       vigia.observe(el);
       // Con opacity y no visibility: así los lectores de pantalla lo siguen encontrando.
       el.style.opacity = '0';
-      const curva = el.parentElement?.closest('section')?.querySelector<SVGPathElement>('[data-curva] path');
+      const curva = 'titular' in el.dataset ? el.parentElement?.closest('section')?.querySelector<SVGPathElement>('[data-curva] path') : null;
       if (curva) { curva.style.strokeDasharray = '1'; curva.style.strokeDashoffset = '1'; }
     });
 }

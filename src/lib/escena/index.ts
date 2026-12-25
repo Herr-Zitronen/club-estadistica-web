@@ -28,7 +28,7 @@ export async function iniciarEscena(pista: HTMLElement) {
   if (!pintor) {
     // Sin gráfica quedan las dos partes de texto, una debajo de la otra.
     document.documentElement.classList.remove('escena-viva');
-    lienzo.hidden = true;
+    lienzo.parentElement!.hidden = true;
     return;
   }
   await pausa();

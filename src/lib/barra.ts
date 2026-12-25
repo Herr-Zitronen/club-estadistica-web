@@ -41,7 +41,7 @@ if (barra && indice && titulo) {
       // El nombre entra con suavidad en lugar de saltar de un texto a otro.
       if (!quieto.matches) titulo.animate({ opacity: [0, 1], transform: ['translateY(6px)', 'none'] }, { duration: 220, easing: 'ease-out' });
     }
-  }, { rootMargin: '-40% 0px -59%' });
+  }, { rootMargin: '-20% 0px -79%' });
   for (const s of secciones.keys()) vigia.observe(s);
 
   document.addEventListener('keydown', (e) => {
