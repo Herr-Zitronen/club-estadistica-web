@@ -23,11 +23,14 @@ export interface Privacidad { actualizado?: string; secciones: { titulo: string;
 /** Con PUBLICAR=1 se exige contenido completo; sin ella, la web es un borrador que no se indexa. */
 export const publicar = process.env['PUBLICAR'] === '1';
 
-const dePrueba = process.env['CONTENIDO'] === 'prueba';
+const juego = process.env['CONTENIDO'];
+const dePrueba = juego === 'prueba';
+// «muestra» es la vista previa para enseñar el diseño: se puede subir a mano, pero nunca como versión oficial.
+if (juego === 'muestra' && publicar) throw new Error('CONTENIDO=muestra son datos de ejemplo: no se puede publicar con PUBLICAR=1.');
 if (dePrueba && process.env['CF_PAGES']) throw new Error('CONTENIDO=prueba usa personas, proyectos y una reunión inventados: no se puede desplegar. Quita esa variable en Cloudflare.');
 
-const archivos = import.meta.glob<unknown>(['/contenido/*.json', '/pruebas/contenido/*.json'], { eager: true, import: 'default' });
-const leer = (nombre: string) => archivos[`${dePrueba ? '/pruebas' : ''}/contenido/${nombre}.json`];
+const archivos = import.meta.glob<unknown>(['/contenido/*.json', '/pruebas/contenido/*.json', '/muestra/contenido/*.json'], { eager: true, import: 'default' });
+const leer = (nombre: string) => archivos[`${dePrueba ? '/pruebas' : juego === 'muestra' ? '/muestra' : ''}/contenido/${nombre}.json`];
 
 const crudo = { sitio: leer('sitio'), integrantes: leer('integrantes'), reunion: leer('reunion'), actividades: leer('actividades'), privacidad: leer('privacidad'), proyectos: leer('proyectos') };
 const revision = validarContenido(crudo);

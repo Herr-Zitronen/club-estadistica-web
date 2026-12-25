@@ -2,6 +2,24 @@
 
 > **Nada de esta guía se ha probado todavía con cuentas reales.** Los pasos marcados **[sin probar]** salen de la documentación oficial, consultada el 24-12-2026. Los nombres de los botones pueden variar. Lo que sí se comprobó en la laptop se indica como tal.
 
+## Vista previa en línea (hecha el 25-12-2026)
+
+https://club-estadistica-avance.pages.dev
+
+- Proyecto de Cloudflare **Pages** `club-estadistica-avance`, en la cuenta personal de Joel, subido a mano (sin GitHub).
+- Contenido de `muestra/contenido`: todo rotulado como ejemplo, sin datos de personas. Con `noindex`; la abre quien tenga el enlace.
+- **Comprobado en línea:** las páginas responden 200, una inexistente 404, llegan las cabeceras de `_headers`, sin errores en consola y la historia arranca.
+- No se actualiza sola. Para subir cambios, en PowerShell:
+
+```powershell
+$env:SITE_URL='https://club-estadistica-avance.pages.dev'; $env:CONTENIDO='muestra'
+npm run build
+npx wrangler@4 pages deploy dist --project-name club-estadistica-avance --branch main
+Remove-Item Env:SITE_URL, Env:CONTENIDO
+```
+
+La versión oficial seguirá los pasos de abajo, con una cuenta del club. Las secciones 2 a 5 siguen sin probar.
+
 ## Antes de empezar
 
 - Un correo del club que se herede, y no uno personal. Todas las cuentas se crean con él.

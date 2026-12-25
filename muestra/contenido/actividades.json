@@ -1,0 +1,14 @@
+[
+  {
+    "nombre": "Talleres (ejemplo)",
+    "descripcion": "Se practica con un conjunto de datos, desde la pregunta hasta el gráfico.",
+    "frecuencia": "Cada semana",
+    "orden": 1
+  },
+  {
+    "nombre": "Proyectos en equipo (ejemplo)",
+    "descripcion": "Grupos pequeños responden una pregunta con datos y publican el resultado.",
+    "frecuencia": "Cada semestre",
+    "orden": 2
+  }
+]

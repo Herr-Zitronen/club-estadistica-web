@@ -103,7 +103,7 @@ const secciones = [
   .mas{margin-top:20px}
   .unirse{position:relative;isolation:isolate;padding-block:var(--entre) 300px}
   .fondo{position:absolute;inset:0;z-index:-1}
-  .columnas{display:grid;gap:40px}
+  .columnas{display:grid;grid-template-columns:minmax(0,1fr);gap:40px}
   @media(min-width:861px){
     /* El relieve se coloca según el alto: con menos, la cima quedaría detrás del texto. */
     .unirse{min-height:clamp(44rem,26rem + 33vw,55rem);padding-bottom:clamp(64px,8vw,112px)}

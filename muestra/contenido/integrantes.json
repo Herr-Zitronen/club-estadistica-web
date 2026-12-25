@@ -1,0 +1,26 @@
+[
+  {
+    "tipo": "docente",
+    "nombre": "Docente de ejemplo",
+    "cargo": "Docente responsable",
+    "frase": "Aquí irá el papel del docente en el club.",
+    "orden": 1,
+    "consentimiento": true
+  },
+  {
+    "tipo": "directiva",
+    "nombre": "Presidencia de ejemplo",
+    "cargo": "Presidencia",
+    "frase": "Aquí irá una frase breve de la persona.",
+    "orden": 1,
+    "consentimiento": true
+  },
+  {
+    "tipo": "directiva",
+    "nombre": "Secretaría de ejemplo",
+    "cargo": "Secretaría",
+    "frase": "Aquí irá una frase breve de la persona.",
+    "orden": 2,
+    "consentimiento": true
+  }
+]
