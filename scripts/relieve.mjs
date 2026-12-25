@@ -6,7 +6,7 @@ import { ENCUADRES, LUCES, MEZCLA, capaLuz, curvas, rasterizar } from './relieve
 
 const DESTINO = new URL('../src/assets/relieve/', import.meta.url);
 const MUESTRAS = 3; // supermuestreo por lado: 9 muestras por píxel
-const LINEA = { color: [14, 70, 55], alfa: 0.28 };
+const LINEA = { color: [13, 70, 83], alfa: 0.28 };
 const CALIDAD = {
   luz: { avif: { quality: 90, effort: 6 } },
   lineas: { avif: { quality: 85, effort: 6 } },
@@ -117,14 +117,14 @@ for (const nombre of ['ancho', 'estrecho']) {
 
 {
   const o = ENCUADRES.ficha, r = rasterizar(MEZCLA, o, MUESTRAS);
-  const luz = capaLuz(r, MEZCLA, o, LUCES.izquierda, { luz: [96, 142, 124], sombra: [6, 28, 22] });
-  const crudo = componer(luz, curvas(r, o), [18, 61, 49], [255, 255, 255], 0.1);
+  const luz = capaLuz(r, MEZCLA, o, LUCES.izquierda, { luz: [92, 134, 145], sombra: [5, 27, 33] });
+  const crudo = componer(luz, curvas(r, o), [13, 70, 83], [255, 255, 255], 0.1);
   vigilar('ficha', [await guardar('ficha', crudo, o, 3, CALIDAD.ficha)]);
 }
 
 {
   const o = ENCUADRES.compartir, r = rasterizar(MEZCLA, o, MUESTRAS);
-  const crudo = componer(capaLuz(r, MEZCLA, o, LUCES.izquierda), curvas(r, o), [230, 234, 230], LINEA.color, LINEA.alfa);
+  const crudo = componer(capaLuz(r, MEZCLA, o, LUCES.izquierda), curvas(r, o), [228, 233, 234], LINEA.color, LINEA.alfa);
   const info = await sharp(crudo, { raw: { width: o.ancho, height: o.alto, channels: 3 } })
     .jpeg({ quality: 88, mozjpeg: true, chromaSubsampling: '4:4:4' })
     .toFile(fileURLToPath(new URL('compartir.jpg', DESTINO)));

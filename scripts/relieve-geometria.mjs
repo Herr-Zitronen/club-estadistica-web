@@ -9,7 +9,8 @@ export const MEZCLA = [
 ];
 
 const GIRO = -0.3;
-const PERSPECTIVA = 0.07;
+// Sin perspectiva: la escena de Inicio proyecta sus puntos igual y deben caer sobre la imagen.
+const PERSPECTIVA = 0;
 const ENFASIS = 1.25; // exagera la pendiente solo para iluminar
 const CO = Math.cos(GIRO);
 const SI = Math.sin(GIRO);
@@ -120,7 +121,7 @@ export function rasterizar(mezcla, o, m) {
  * Capa de una luz como RGBA premultiplicado en coma flotante (0 a 1), ya
  * promediado por píxel. Promediar premultiplicado evita halos en las cimas.
  */
-export function capaLuz(r, mezcla, o, L, { luz = [255, 255, 255], sombra = [10, 58, 45] } = {}) {
+export function capaLuz(r, mezcla, o, L, { luz = [255, 255, 255], sombra = [9, 54, 65] } = {}) {
   const { W, H, m, prof, sx, sy } = r, w = W / m, sal = new Float32Array(w * (H / m) * 4), d = new Float64Array(3);
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const k = j * W + i;
