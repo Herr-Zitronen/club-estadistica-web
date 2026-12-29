@@ -1,6 +1,7 @@
 // La historia de Inicio: enlaza el desplazamiento y los botones con el guion (guion.mjs) y el dibujo (pintor.ts).
 import { MARGENES, encuestar, sembrar, trazarCurvas } from './datos';
-import { FINAL, TAMANOS, avance, estado, posicion } from './guion.mjs';
+import { FINAL, TAMANOS, avance, estado, posicion, tramo } from './guion.mjs';
+import { crearPersonas } from './personas';
 import { crearEje } from './eje';
 import { crearPintor } from './pintor';
 
@@ -33,6 +34,8 @@ export async function iniciarEscena(pista: HTMLElement) {
   }
   await pausa();
   const eje = crearEje(q('.es-eje'));
+  const personas = crearPersonas(q<HTMLCanvasElement>('.es-personas'));
+  const franjas = [...pista.querySelectorAll<HTMLElement>('.es-franja')];
   // Diagnóstico temporal: «sin=dibujo» deja el mismo recorrido sin pintar, para saber si el tirón viene del lienzo.
   const sinDibujo = location.search.includes('sin=dibujo');
 
@@ -54,6 +57,7 @@ export async function iniciarEscena(pista: HTMLElement) {
     arriba = parseFloat(getComputedStyle(marco).top) || 0;
     largo = pista.offsetHeight - marco.offsetHeight;
     eje.medir(pintor!.medir(marco.clientWidth, lienzo.clientHeight, viva ? dos.offsetTop + dos.offsetHeight : 0));
+    if (viva) personas.medir(uno.offsetTop + uno.offsetHeight);
     muestra = -1;
   }
 
@@ -63,12 +67,23 @@ export async function iniciarEscena(pista: HTMLElement) {
       ver(uno, e.texto1, (e.texto1 - 1) * 24);
       ver(dos, e.texto2, (1 - e.texto2) * 24);
     }
-    const cuantos = sinDibujo ? Math.round(e.nube * M) : pintor!.pintar(e);
-    if (!sinDibujo) eje.pintar(e);
-    if (e.texto1 > 0) {
-      // De diez en diez: escribir en cada cuadro obligaría a recolocar el texto cada vez.
-      const cifra = miles.format(cuantos - (cuantos % 10));
-      if (num.textContent !== cifra) num.textContent = cifra;
+    if (!sinDibujo) { pintor!.pintar(e); eje.pintar(e); }
+    // Primer acto: de una persona a 1600. Después se funde con las encuestas.
+    let n = 1600;
+    if (viva) {
+      const paso = tramo(s, 1.55, 1.9);
+      n = personas.pintar(tramo(s, 1, 1.55), 1 - paso);
+      lienzo.style.opacity = paso.toFixed(3);
+      const f = `scaleY(${(Math.min(tramo(s, 1, 1.1), 1 - paso)).toFixed(3)})`;
+      for (const franja of franjas) franja.style.transform = f;
+    }
+    // Sin recorrido fijo el primer texto se queda a la vista con la cifra final.
+    if (!viva || e.texto1 > 0) {
+      const cifra = miles.format(n);
+      if (num.textContent !== cifra) {
+        num.textContent = cifra;
+        num.nextSibling!.textContent = n === 1 ? ' persona simulada' : ' personas simuladas';
+      }
     }
     if (e.tamano === muestra) return;
     muestra = e.tamano;

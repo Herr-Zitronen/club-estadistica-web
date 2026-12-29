@@ -4,6 +4,8 @@ import Curva from '../components/Curva.astro';
 import DatosEstructurados from '../components/DatosEstructurados.astro';
 import Escena from '../components/Escena.astro';
 import Flecha from '../components/Flecha.astro';
+import Franjas from '../components/Franjas.astro';
+import Galton from '../components/Galton.astro';
 import Portada from '../components/Portada.astro';
 import Proyectos from '../components/Proyectos.astro';
 import Relieve from '../components/Relieve.astro';
@@ -44,6 +46,7 @@ const secciones = [
       <p class="mas"><a class="enlace" href="/proyectos/">Ver todos los proyectos<Flecha /></a></p>
     </section>
   )}
+  <Galton />
   <Escena />
 
   <section id="el-club" class="ancho club" aria-labelledby="el-club-titulo" tabindex="-1">
@@ -51,6 +54,7 @@ const secciones = [
     <h2 id="el-club-titulo" data-titular>El club</h2>
     <p class="entrada" data-entra>Qué hacemos y quiénes lo organizan.</p>
     <p class="mas" data-entra><a class="enlace" href="/el-club/">Conocer el club<Flecha /></a></p>
+    <Franjas />
   </section>
 
   <section id="unirse" class="unirse" aria-labelledby="unirse-titulo" tabindex="-1">
@@ -68,7 +72,9 @@ const secciones = [
 <script>
   import '../lib/barra';
   import { iniciarEscena } from '../lib/escena';
+  import { abrir } from '../lib/apertura';
   import '../lib/entradas';
+  import { galton } from '../lib/galton';
   import { luz } from '../lib/luz';
 
   const seccion = document.querySelector<HTMLElement>('#unirse');
@@ -76,7 +82,12 @@ const secciones = [
 
   const portada = document.querySelector<HTMLElement>('[data-portada]');
   const relieve = portada?.querySelector<HTMLElement>('[data-relieve]');
-  if (portada && relieve) luz(relieve, portada);
+  if (portada && relieve) {
+    luz(relieve, portada);
+    abrir(portada);
+  }
+  const tabla = document.querySelector<HTMLElement>('[data-galton]');
+  if (tabla) galton(tabla);
 
   // La historia se prepara con la página ya cargada y en reposo, no en pleno desplazamiento. Si alguien llega
   // antes a ella, al acercarse.

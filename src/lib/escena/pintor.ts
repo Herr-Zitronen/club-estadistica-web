@@ -4,8 +4,8 @@ import { ALTURA, CIMA, MARGENES } from './datos';
 import { suave, type estado } from './guion.mjs';
 
 const INCL = 0.42, ALTO = 1.12, GIRO = -0.3; // Los mismos de scripts/relieve-geometria.mjs.
-/** El color entra en los datos cuando se vuelven encuestas: de la tinta al petróleo vivo. */
-const TINTA = [18, 32, 35], DATO = [10, 108, 128];
+/** El color entra en los datos cuando se vuelven encuestas: del blanco al petróleo claro. */
+const TINTA = [240, 245, 246], DATO = [134, 186, 196];
 
 export interface Datos {
   M: number;

@@ -1,0 +1,20 @@
+---
+// Las actividades como franjas escalonadas. Solo petróleo: el orden lo dan el largo y el tono.
+import { actividades } from '../lib/datos';
+const tonos = ['#1b6472', '#4a8894', '#86b0b8', '#c2d8db'];
+---
+{actividades.length > 0 && (
+  <ul class="franjas" data-dim="noche">
+    {actividades.map(({ nombre }, i) => (
+      <li data-entra><span>{nombre}</span><i style={`--tono:${tonos[i % 4]};--largo:${28 + (i % 4) * 12}%`} aria-hidden="true"></i></li>
+    ))}
+  </ul>
+)}
+<style>
+  .franjas{margin-top:32px;border-radius:3px;overflow:clip}
+  li{display:flex;align-items:stretch;justify-content:space-between;gap:16px;min-height:72px}
+  li+li{border-top:1px solid var(--lin)}
+  span{align-self:center;min-width:0;padding:12px 0 12px 20px;font:400 1.5rem/1.2 var(--f-titulo);overflow-wrap:anywhere}
+  i{flex:0 0 var(--largo);background:var(--tono)}
+  @media(min-width:861px){li{min-height:96px}span{font-size:2.25rem;padding-left:32px}}
+</style>

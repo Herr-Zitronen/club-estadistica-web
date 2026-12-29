@@ -10,9 +10,12 @@ import { sitio } from '../lib/datos';
       <li><a href="/privacidad/">Privacidad</a></li>
     </ul>
   </div>
+  <p class="rotulo" aria-hidden="true">estadística</p>
 </footer>
 
 <style>
+  .rotulo{font:400 23vw/.95 var(--f-titulo);letter-spacing:-.05em;text-align:center;color:var(--borde);overflow:clip;padding-block:.05em .12em;user-select:none}
+  @media(min-width:1280px){.rotulo{font-size:18.5rem}}
   footer{position:relative;border-top:1px solid var(--lin);color:var(--mut);font-size:1rem;line-height:1.5}
   div,ul{display:flex;flex-wrap:wrap;align-items:center;gap:4px 32px}
   div{justify-content:space-between;padding-block:24px}
