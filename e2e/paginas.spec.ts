@@ -41,3 +41,14 @@ test('sin JavaScript se lee todo lo esencial', async ({ browser }) => {
   await expect(page.getByRole('heading', { name: 'Método' })).toBeVisible();
   await contexto.close();
 });
+
+test('toda la tarjeta de un proyecto lleva a su ficha y muestra sus cifras', async ({ page }) => {
+  await page.goto('/proyectos/');
+  const tarjeta = page.locator('li.hoja').filter({ has: page.locator('[data-grafico="puntos"]') });
+  await expect(tarjeta.getByRole('link')).toHaveCount(1);
+  for (const cifra of ['120', '95', '60']) await expect(tarjeta.getByText(cifra, { exact: false }).first()).toBeVisible();
+  const caja = await tarjeta.locator('figure').boundingBox();
+  if (!caja) throw new Error('sin gráfico');
+  await tarjeta.locator('figure').click({ position: { x: caja.width / 2, y: caja.height / 2 }, force: true });
+  await expect(page).toHaveURL(/\/proyectos\/biblioteca\/$/);
+});

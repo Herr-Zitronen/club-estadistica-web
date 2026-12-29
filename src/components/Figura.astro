@@ -1,30 +1,70 @@
 ---
-// Gráfico de barras de un proyecto. Se dibuja al construir, sin JS.
+// Gráfico de un proyecto: histograma, piruleta o puntos, según sus datos (lib/graficos). Se dibuja al construir,
+// sin JS. Etiquetas y cifras son texto; el dibujo es adorno para los lectores de pantalla.
 import type { Proyecto } from '../lib/datos';
+import { grafico } from '../lib/graficos.mjs';
 
 interface Props { figura: Proyecto['figura'] }
 const { figura } = Astro.props;
+const { datos, unidad } = figura;
+const forma = grafico(figura);
 const numero = new Intl.NumberFormat('es');
-const maximo = Math.max(...figura.datos.map((d) => d.valor)) || 1;
+const maximo = Math.max(...datos.map((d) => d.valor)) || 1;
+
+// Puntos: cuatro por fila, desde abajo. Un solo trazo con extremos redondos dibuja todos.
+const paso = forma.tipo === 'puntos' ? forma.paso : 1;
+const alto = Math.ceil(maximo / paso / 4) * 12;
+const trazo = (n: number) => Array.from({ length: n }, (_, i) => `M${5 + (i % 4) * 12} ${alto - 6 - Math.floor(i / 4) * 12}h0`).join('');
 ---
-<figure>
-  <ul>
-    {figura.datos.map(({ etiqueta, valor }) => (
-      <li class="apoyo">
-        <span>{etiqueta}</span>
-        <span class="valor">{numero.format(valor)} {figura.unidad}</span>
-        <svg width="100%" height="10" aria-hidden="true" focusable="false"><rect width={`${(valor / maximo) * 100}%`} height="10" rx="3" /></svg>
+<figure data-grafico={forma.tipo}>
+  <ul class={forma.tipo}>
+    {datos.map(({ etiqueta, valor }) => (
+      <li class="apoyo" style={forma.tipo === 'histograma' ? `--h:${Math.round((valor / maximo) * 96)}` : undefined}>
+        <span class="nombre">{etiqueta}</span>
+        <span class="valor">{numero.format(valor)}{forma.tipo === 'piruleta' ? ` ${unidad}` : <span class="solo-lector"> {unidad}</span>}</span>
+        {forma.tipo === 'histograma' && <svg width="100%" height={Math.round((valor / maximo) * 96)} aria-hidden="true" focusable="false"><rect width="100%" height="100%" /></svg>}
+        {forma.tipo === 'piruleta' && (
+          <svg width="100%" height="14" aria-hidden="true" focusable="false">
+            <line x1="0" y1="7" x2={`${(valor / maximo) * 100}%`} y2="7" />
+            <circle cx={`${(valor / maximo) * 100}%`} cy="7" r="6" />
+          </svg>
+        )}
+        {forma.tipo === 'puntos' && <svg width="46" height={alto} aria-hidden="true" focusable="false"><path d={trazo(valor / paso)} /></svg>}
       </li>
     ))}
   </ul>
-  <figcaption class="apoyo tenue">{figura.pie}</figcaption>
+  <figcaption class="apoyo tenue">
+    {forma.tipo === 'histograma' && <span>En {unidad}. </span>}
+    {forma.tipo === 'puntos' && <span>{paso === 1 ? `En ${unidad}. Cada punto es 1` : `Cada punto son ${numero.format(paso)} ${unidad}`}. </span>}
+    {figura.pie}
+  </figcaption>
 </figure>
 
 <style>
-  ul{display:grid;gap:14px}
-  li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:4px;align-items:end}
-  .valor{text-align:right}
-  svg{display:block;grid-column:1/-1}
-  rect{fill:var(--acc)}
+  figure{min-width:0}
+  li{min-width:0}
+  svg{display:block}
+  rect,circle{fill:var(--acc)}
+  line,path{stroke:var(--acc);stroke-width:2}
+  path{stroke-width:9;stroke-linecap:round;fill:none}
   figcaption{margin-top:18px}
+
+  .piruleta{display:grid;gap:14px}
+  .piruleta li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:4px;align-items:end}
+  .piruleta .valor{text-align:right}
+  /* El círculo del valor máximo sobresale del 100 %: se le deja sitio. */
+  .piruleta svg{grid-column:1/-1;width:calc(100% - 7px);overflow:visible}
+
+  .histograma{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px}
+  .histograma li{display:grid;grid-template-rows:8rem auto;grid-template-columns:minmax(0,1fr);text-align:center}
+  .histograma .nombre{grid-area:2/1;padding-top:6px;line-height:1.3;text-wrap:balance}
+  .histograma .valor{grid-area:1/1;align-self:end}
+  .histograma svg{grid-area:1/1;align-self:end}
+  /* La cifra se apoya sobre su barra. */
+  .histograma .valor{margin-bottom:calc(var(--h) * 1px)}
+
+  .puntos{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 8px}
+  .puntos li{flex:1 1 4.5rem;display:flex;flex-direction:column;align-items:center;text-align:center}
+  .puntos .valor{order:-2;margin-bottom:4px}
+  .puntos svg{order:-1;margin-bottom:6px}
 </style>

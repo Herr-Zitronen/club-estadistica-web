@@ -24,8 +24,8 @@ Quién hace qué en `src/`. Diseño: `../DESIGN.md`.
 | `Isla.astro` | La navegación de todo el sitio; la pone `Base`. Su módulo es `lib/isla.ts` |
 | `Encabezado.astro` | `<Encabezado titulo dato={{ cifra, texto }}?>entrada</Encabezado>`: encabezado oscuro de Proyectos, El club y Unirme. Pide `oscura` en `Base` |
 | `Escena.astro` | `<Escena />`: raíz `[data-escena]`; la historia de la encuesta |
-| `Proyectos.astro` | `<Proyectos proyectos nivel={2 \| 3} />`: la lista, con el primero destacado; el título de la sección lo pone la página |
-| `Figura.astro` | `<Figura figura />`: gráfico de barras en SVG de un proyecto |
+| `Proyectos.astro` | `<Proyectos proyectos nivel={2 \| 3} />`: tarjetas iguales y pulsables enteras; el título de la sección lo pone la página |
+| `Figura.astro` | `<Figura figura />`: gráfico de un proyecto: histograma, puntos o piruleta según sus datos (`lib/graficos.mjs`) |
 | `Reunion.astro` | `<Reunion />`, solo en Inicio: `#proxima`, una línea que pasa sola a «fecha por confirmar» |
 | `Directorio.astro` | `<Directorio docentes directiva nivel={2 \| 3} />` |
 | `Solicitud.astro` | `<Solicitud nivel={2 \| 3} />`: la hoja con lo que se pide |

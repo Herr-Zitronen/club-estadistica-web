@@ -36,12 +36,12 @@ Si alguien pide salir, quítalo de la lista y borra su foto. Quítalo también d
 
 ## Proyectos
 
-Trabajos con datos hechos por miembros. Salen en la página Proyectos, cada uno con su ficha. En Inicio aparecen los tres primeros de la lista; el primero va destacado.
+Trabajos con datos hechos por miembros. Salen en la página Proyectos, cada uno con su ficha. En Inicio aparecen los tres primeros de la lista.
 
 - Escribe título, dirección de la página, periodo y un resumen de una o dos frases. La dirección va en minúsculas, sin tildes y con guiones: `horas-de-estudio`. No la cambies después de publicar.
 - **Ficha:** la pregunta, los datos usados, el método y el resultado. Los cuatro son obligatorios. No nombres a personas en estos textos.
 - **Autores:** opcional. Cada nombre, escrito igual que en Equipo y con su permiso activado. Si no coincide, no se publica ningún cambio.
-- **Gráfico:** cada barra lleva una etiqueta y un número desde 0. Indica la unidad y, en el pie, de dónde salen los datos.
+- **Gráfico:** cada dato lleva una etiqueta y un número desde 0. Indica la unidad y, en el pie, de dónde salen los datos. La forma se elige sola: histograma si las etiquetas son tramos («De 5 a 10»), puntos si son conteos y líneas con círculo en los demás casos.
 - **Enlace:** opcional, con `https://`.
 - Los que empiezan por «Ejemplo:» no son reales: sustitúyelos o bórralos todos. Sin proyectos, Inicio no muestra la sección y la página Proyectos dice que aún no hay.
 

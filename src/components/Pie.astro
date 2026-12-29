@@ -1,26 +1,47 @@
 ---
 import { sitio } from '../lib/datos';
 ---
-<footer>
+<footer data-dim="noche">
   <div class="ancho">
-    <p>{`${sitio.nombre}, ${sitio.institucion}`}</p>
-    <ul>
-      <li>{sitio.correoEnlace ? <a href={`mailto:${sitio.correoEnlace}`}>{sitio.correo}</a> : sitio.correo}</li>
-      {sitio.instagram && <li><a href={sitio.instagram}>Instagram</a></li>}
-      <li><a href="/privacidad/">Privacidad</a></li>
-    </ul>
+    <div class="columnas">
+      <div>
+        <p class="nombre">{sitio.nombre}</p>
+        <p class="tenue">{sitio.institucion}</p>
+      </div>
+      <nav aria-label="Pie de página">
+        <p class="etiqueta">Páginas</p>
+        <ul>
+          <li><a href="/proyectos/">Proyectos</a></li>
+          <li><a href="/el-club/">El club</a></li>
+          <li><a href="/unirme/">Unirme</a></li>
+        </ul>
+      </nav>
+      <div>
+        <p class="etiqueta">Contacto</p>
+        <ul>
+          <li>{sitio.correoEnlace ? <a href={`mailto:${sitio.correoEnlace}`}>{sitio.correo}</a> : sitio.correo}</li>
+          {sitio.instagram && <li><a href={sitio.instagram}>Instagram</a></li>}
+          <li><a href="/privacidad/">Privacidad</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="firma" aria-hidden="true">estadística</p>
   </div>
-  <p class="rotulo" aria-hidden="true">estadística</p>
 </footer>
 
 <style>
-  .rotulo{font:400 23vw/.95 var(--f-titulo);letter-spacing:-.05em;text-align:center;color:var(--borde);overflow:clip;padding-block:.05em .12em;user-select:none}
-  @media(min-width:1280px){.rotulo{font-size:18.5rem}}
-  footer{position:relative;border-top:1px solid var(--lin);color:var(--mut);font-size:1rem;line-height:1.5}
-  div,ul{display:flex;flex-wrap:wrap;align-items:center;gap:4px 32px}
-  div{justify-content:space-between;padding-block:24px}
-  ul{gap:0 24px}
-  p,ul,li{min-width:0}
+  footer{font-size:1rem;line-height:1.5}
+  .ancho{padding-block:40px 24px}
+  .columnas{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+  .columnas>*,li,a{min-width:0}
+  .nombre{font:400 1.5rem/1.25 var(--f-titulo)}
+  ul{display:flex;flex-wrap:wrap;gap:0 24px}
   li{display:flex;align-items:center;min-height:44px}
-  a{display:inline-flex;align-items:center;min-width:0;min-height:44px;overflow-wrap:anywhere}
+  a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere;text-decoration-color:transparent}
+  a:hover{text-decoration-color:currentColor}
+  .firma{margin-top:24px;padding-top:16px;border-top:1px solid var(--lin);font:400 clamp(2rem,6vw,3.5rem)/1 var(--f-titulo);letter-spacing:-.03em;color:var(--borde);user-select:none}
+  @media(min-width:861px){
+    .columnas{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}
+    ul{display:block}
+  }
 </style>

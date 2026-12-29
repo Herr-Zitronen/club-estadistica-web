@@ -1,20 +1,30 @@
 ---
-// Las actividades como franjas escalonadas. Solo petróleo: el orden lo dan el largo y el tono.
+// Las actividades como tarjetas. Los cuadros son las semanas de un semestre; la frecuencia se lee siempre como texto.
 import { actividades } from '../lib/datos';
-const tonos = ['#1b6472', '#4a8894', '#86b0b8', '#c2d8db'];
+import { semanas } from '../lib/graficos.mjs';
 ---
 {actividades.length > 0 && (
-  <ul class="franjas" data-dim="noche">
-    {actividades.map(({ nombre }, i) => (
-      <li data-entra><span>{nombre}</span><i style={`--tono:${tonos[i % 4]};--largo:${28 + (i % 4) * 12}%`} aria-hidden="true"></i></li>
+  <ul class="actividades-inicio">
+    {actividades.map(({ nombre, descripcion, frecuencia }) => (
+      <li class="hoja" data-entra>
+        <h3 class="t3">{nombre}</h3>
+        <p class="tenue">{descripcion}</p>
+        {frecuencia && (
+          <div class="frecuencia">
+            <p class="etiqueta">{frecuencia}</p>
+            {semanas(frecuencia) && <span class="semanas" aria-hidden="true">{semanas(frecuencia)?.map((si) => <i class={si ? 'si' : undefined}></i>)}</span>}
+          </div>
+        )}
+      </li>
     ))}
   </ul>
 )}
 <style>
-  .franjas{margin-top:32px;border-radius:3px;overflow:clip}
-  li{display:flex;align-items:stretch;justify-content:space-between;gap:16px;min-height:72px}
-  li+li{border-top:1px solid var(--lin)}
-  span{align-self:center;min-width:0;padding:12px 0 12px 20px;font:400 1.5rem/1.2 var(--f-titulo);overflow-wrap:anywhere}
-  i{flex:0 0 var(--largo);background:var(--tono)}
-  @media(min-width:861px){li{min-height:96px}span{font-size:2.25rem;padding-left:32px}}
+  .actividades-inicio{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:32px}
+  li{display:flex;flex-direction:column;gap:12px;min-width:0;padding:clamp(20px,4vw,32px)}
+  .frecuencia{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:12px}
+  .semanas{display:grid;grid-template-columns:repeat(8,12px);gap:4px}
+  i{height:12px;border:1px solid var(--borde);border-radius:2px}
+  i.si{background:var(--acc);border-color:var(--acc)}
+  @media(min-width:861px){.actividades-inicio{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
