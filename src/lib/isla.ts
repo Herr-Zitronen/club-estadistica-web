@@ -25,11 +25,16 @@ if (riel && nav) {
   };
   const abrir = (si: boolean) => {
     if (!boton) return;
+    // En lo alto de la página está siempre abierta.
+    const tope = scrollY < 40;
+    si ||= tope;
     abierta = si;
     nav.classList.toggle('abierta', si);
     boton.ariaExpanded = `${si}`;
     // Recogida, la parada de teclado es el botón que cubre la página actual.
     enlaces[actual]!.tabIndex = si ? 0 : -1;
+    // Allí no hay nada que abrir ni cerrar: el botón sobra.
+    boton.hidden = tope && boton !== document.activeElement;
     colocar();
     if (si) riel.classList.remove('oculta');
   };
@@ -50,7 +55,6 @@ if (riel && nav) {
   };
 
   if (boton) {
-    boton.hidden = false;
     boton.addEventListener('click', () => abrir(!abierta));
     // Solo sobre la página actual: abrir al pasar por «Unirme» lo movería bajo el cursor.
     boton.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') abrir(true); });
@@ -96,6 +100,7 @@ if (riel && nav) {
   addEventListener('scroll', () => {
     const y = Math.max(0, scrollY), d = y - previo;
     previo = y;
+    if (boton && y < 40 !== boton.hidden) abrir(enfocada());
     suma = d * suma > 0 ? suma + d : d;
     if (quieto.matches || y < 80 || suma < -12) riel.classList.remove('oculta');
     else if (suma > 24 && !abierta && !enfocada()) riel.classList.add('oculta');

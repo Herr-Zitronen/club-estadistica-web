@@ -37,9 +37,6 @@ export async function iniciarEscena(pista: HTMLElement) {
   const eje = crearEje(q('.es-eje'));
   const personas = crearPersonas(q<HTMLCanvasElement>('.es-personas'));
   const franjas = [...pista.querySelectorAll<HTMLElement>('.es-franja')];
-  // Diagnóstico temporal: «sin=dibujo» deja el mismo recorrido sin pintar, para saber si el tirón viene del lienzo.
-  const sinDibujo = location.search.includes('sin=dibujo');
-
   // Las medidas se toman una vez: durante el desplazamiento solo se lee dónde está la sección.
   let arriba = 0, largo = 0, muestra = -1;
 
@@ -70,7 +67,8 @@ export async function iniciarEscena(pista: HTMLElement) {
     }
     // Mientras los puntos no se ven no se dibujan; tras medir sí, para que la gráfica quede preparada.
     const paso = viva ? tramo(s, 1.55, 1.9) : 1;
-    if (!sinDibujo) { if (paso || muestra < 0) pintor!.pintar(e); eje.pintar(e); }
+    if (paso || muestra < 0) pintor!.pintar(e);
+    eje.pintar(e);
     // Primer acto: de una persona a 1600. Después se funde con las encuestas.
     let n = 1600;
     if (viva) {
@@ -110,9 +108,6 @@ export async function iniciarEscena(pista: HTMLElement) {
     return;
   }
 
-  let anota: ((s: number, ms: number) => void) | undefined;
-  if (location.search.includes('medir')) import('../medidor').then((m) => { anota = m.crearMedidor(pista); });
-
   let S = -1, cuadro = 0, ultimo = 0;
   const va = () => arriba - pista.getBoundingClientRect().top;
   const paso = (t: number) => {
@@ -126,9 +121,7 @@ export async function iniciarEscena(pista: HTMLElement) {
     if (s !== meta) cuadro = requestAnimationFrame(paso);
     if (s === S) return;
     S = s;
-    const antes = performance.now();
     pintar(s);
-    anota?.(s, performance.now() - antes);
   };
   const andar = () => { cuadro ||= requestAnimationFrame(paso); };
   const rehacer = () => { medir(); S = -1; andar(); };

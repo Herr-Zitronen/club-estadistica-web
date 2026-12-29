@@ -17,6 +17,12 @@ async function abrirIsla(page: Page) {
 const fuera = (page: Page) => (tactil() ? page.touchscreen.tap(5, 400) : page.mouse.click(5, 400));
 const pulsar = (page: Page, nombre: string) => (tactil() ? enlace(page, nombre).tap() : enlace(page, nombre).click());
 
+/** Fuera de lo alto, donde se recoge, pero sin llegar a ocultarse. */
+async function bajarUnPoco(page: Page) {
+  await irA(page, 60);
+  await expect(isla(page).getByRole('button')).toBeVisible();
+}
+
 /** Recogida: solo la página actual y «Unirme». */
 async function recogida(page: Page, si: boolean) {
   const boton = isla(page).getByRole('button');
@@ -26,12 +32,15 @@ async function recogida(page: Page, si: boolean) {
 
 test('recogida muestra la página actual y «Unirme», y se abre y cierra con el teclado', async ({ page }) => {
   await page.goto('/el-club/');
+  await bajarUnPoco(page);
   await recogida(page, true);
   const boton = isla(page).getByRole('button', { name: 'El club: ver las páginas' });
   await expect(enlace(page, 'El club')).toHaveAttribute('aria-current', 'page');
 
   // Tras el salto al contenido, el botón es la primera parada: al llegar con el teclado se abre.
+  // El salto al contenido está arriba del todo: desde él se vuelve a bajar antes de seguir.
   await page.keyboard.press('Tab');
+  await bajarUnPoco(page);
   await page.keyboard.press('Tab');
   await expect(boton).toBeFocused();
   await recogida(page, false);
@@ -50,8 +59,21 @@ test('recogida muestra la página actual y «Unirme», y se abre y cierra con el
   await recogida(page, true);
 });
 
+test('en lo alto de la página se abre sola, y al bajar se recoge', async ({ page }) => {
+  await page.goto('/el-club/');
+  await expect(isla(page).getByRole('link')).toHaveCount(4);
+  await expect(isla(page).getByRole('button')).toHaveCount(0);
+  await fuera(page);
+  await expect(isla(page).getByRole('link')).toHaveCount(4);
+  await bajarUnPoco(page);
+  await recogida(page, true);
+  await irA(page, 0);
+  await expect(isla(page).getByRole('link')).toHaveCount(4);
+});
+
 test('al salir el foco se recoge', async ({ page }) => {
   await page.goto('/');
+  await bajarUnPoco(page);
   await enlace(page, 'Unirme').focus();
   await page.keyboard.press('Shift+Tab');
   await recogida(page, false);
@@ -61,6 +83,7 @@ test('al salir el foco se recoge', async ({ page }) => {
 
 test('un toque o el ratón en la página actual abre; fuera, cierra; en otra, navega', async ({ page }) => {
   await page.goto('/');
+  await bajarUnPoco(page);
   await abrirIsla(page);
   await recogida(page, false);
   await fuera(page);
@@ -73,6 +96,7 @@ test('un toque o el ratón en la página actual abre; fuera, cierra; en otra, na
 
 test('en un proyecto, «Proyectos» queda marcado y lleva a la lista', async ({ page }) => {
   await page.goto('/proyectos/estudio/');
+  await bajarUnPoco(page);
   await abrirIsla(page);
   await expect(enlace(page, 'Proyectos')).toHaveAttribute('aria-current', 'true');
   await pulsar(page, 'Proyectos');
@@ -107,6 +131,7 @@ test('con movimiento reducido no se oculta', async ({ page }) => {
 
 test('cabe en pantalla abierta, con botones de 44 px como mínimo', async ({ page }) => {
   await page.goto('/proyectos/');
+  await bajarUnPoco(page);
   await abrirIsla(page);
   for (const nombre of nombres) await expect(enlace(page, nombre)).toBeVisible();
   // Se espera a que termine el muelle.
