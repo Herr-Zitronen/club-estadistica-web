@@ -372,15 +372,10 @@ async function revision(navegador, base, { ancho: solo }, estado) {
         } else if (!esencial && !doble) anota('Escena', 'no arrancó: quedan las dos partes apiladas', '', lugar);
         if (esencial) for (const que of await page.evaluate(faltaEsencial)) anota('Contenido esencial que no se ve', que, '', lugar);
       }
-      // Al final y un poco hacia arriba aparece la barra; se mira también con su índice abierto.
-      if (ruta === '/' && !sinJs) {
-        const fin = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
-        await irA(page, fin);
-        await espera(120);
-        await irA(page, Math.max(0, fin - 200));
-        await espera(150);
-        await page.evaluate(() => { const d = document.querySelector('[data-barra] details'); if (d) d.open = true; });
-        await espera(50);
+      // La isla se mira también al principio de la página.
+      if (!sinJs) {
+        await irA(page, 0);
+        await espera(900);
         await mirar();
       }
       if (!sinJs) for (const v of await page.evaluate(() => window.__politica)) anota('Política de seguridad', v, '', lugar);

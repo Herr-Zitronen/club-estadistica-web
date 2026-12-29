@@ -1,5 +1,6 @@
 ---
-// Lista de proyectos; el primero va destacado. El título de la sección y el margen exterior los pone la página.
+// Tarjetas de proyecto. Toda la tarjeta se pulsa con un solo enlace, el del título, estirado sobre ella.
+// El título de la sección y el margen exterior los pone la página.
 import type { Proyecto } from '../lib/datos';
 import Figura from './Figura.astro';
 import Flecha from './Flecha.astro';
@@ -13,28 +14,38 @@ const { proyectos, nivel } = Astro.props;
 const Titulo = `h${nivel}` as const;
 ---
 <ul class="lista">
-  {proyectos.map(({ id, titulo, periodo, resumen, figura }, i) => (
-    <li class:list={['hoja', { destacado: i === 0 }]}>
-      <div>
-        <p class="apoyo tenue">{periodo}</p>
-        <Titulo class="t3">{titulo}</Titulo>
-        <p class="resumen">{resumen}</p>
-        <a class="enlace" href={`/proyectos/${id}/`}>Ver el proyecto<span class="solo-lector">: {titulo}</span><Flecha /></a>
-      </div>
+  {proyectos.map(({ id, titulo, periodo, resumen, figura }) => (
+    <li class="hoja">
+      <p class="apoyo tenue">{periodo}</p>
+      <Titulo class="t3"><a href={`/proyectos/${id}/`}>{titulo}</a></Titulo>
+      <p class="resumen">{resumen}</p>
       <Figura figura={figura} />
+      <span class="ir" aria-hidden="true"><Flecha /></span>
     </li>
   ))}
 </ul>
 
 <style>
-  .lista{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;margin-top:32px}
-  .lista>li{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:28px;padding:clamp(20px,4vw,40px)}
+  .lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:28px;margin-top:32px}
+  li{position:relative;display:flex;flex-direction:column;min-width:0;padding:clamp(20px,3vw,32px)}
   .t3{margin-top:4px}
-  .resumen{margin-top:12px;max-width:34em}
-  .enlace{margin-top:8px}
-  @media(min-width:861px){
-    .lista{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .lista>.destacado{grid-column:1/-1;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(40px,6vw,88px)}
-    .destacado .t3{font-size:2rem}
+  a{text-decoration:none}
+  a::after{content:"";position:absolute;inset:0;z-index:1}
+  .resumen{margin:12px 0 24px;max-width:34em}
+  .ir{display:grid;place-items:center;align-self:flex-end;width:44px;height:44px;margin-top:auto;border:1px solid var(--borde);border-radius:50%;transition:background-color .3s,color .3s}
+  /* El margen automático puede quedar en cero: el hueco mínimo lo pone la figura. */
+  li>:global(figure){margin-bottom:16px}
+  .ir :global(svg){width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6}
+  li:hover .ir,li:focus-within .ir{background:var(--acc);border-color:var(--acc);color:var(--sobre-acc)}
+  /* El foco rodea la tarjeta entera, que es lo que se pulsa. */
+  @supports selector(:has(a)){
+    li:has(a:focus-visible){outline:2px solid var(--acc);outline-offset:4px}
+    a:focus-visible{outline:none}
+  }
+  @media(hover:hover) and (prefers-reduced-motion:no-preference){
+    li{transition:transform .5s var(--sal)}
+    li:hover{transform:translateY(-6px)}
+    /* Sin esto, en el borde inferior la tarjeta subiría y bajaría sin parar. */
+    li:hover a::after{bottom:-6px}
   }
 </style>

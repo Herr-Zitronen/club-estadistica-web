@@ -1,0 +1,43 @@
+---
+// Borde de curva normal entre un bloque claro y uno oscuro. Va dentro del oscuro, que necesita
+// «position:relative»; el borde de arriba asoma por fuera, así que ahí no se puede recortar. Con «abajo» cierra
+// el bloque por dentro y «dim» le da los colores del siguiente.
+interface Props { abajo?: boolean; dim?: 'dia' | 'noche' }
+const { abajo, dim } = Astro.props;
+
+// Silueta fija: solo se estira en vertical.
+const alto = 72;
+const pasos = 48;
+const puntos = Array.from({ length: pasos + 1 }, (_, i) => {
+  const y = Math.exp(-((i / pasos - 0.5) ** 2) / (2 * 0.17 ** 2));
+  return `${i} ${+(alto * (1 - y)).toFixed(1)}`;
+});
+const silueta = `M0 ${alto}L${puntos.join(' ')} ${pasos} ${alto}z`;
+---
+<div class:list={['borde', { abajo }]} data-dim={dim} aria-hidden="true"><svg viewBox={`0 0 ${pasos} ${alto}`} preserveAspectRatio="none"><path d={silueta} /></svg></div>
+<style>
+  /* Mide 1 px y marca el paso del borde por la pantalla. La silueta lo cubre: así no queda una línea entre ambas. */
+  .borde{position:absolute;left:0;right:0;top:0;height:1px;pointer-events:none}
+  .abajo{top:auto;bottom:-1px}
+  svg{position:absolute;left:0;bottom:0;width:100%;height:72px;fill:var(--bg)}
+  /* Se anima una variable, no «transform»: así el navegador repinta la forma a cada paso. Animando la
+     transformación estiraba en su capa una imagen ya pintada y el borde salía borroso. */
+  @property --arco{syntax:'<number>';inherits:false;initial-value:0}
+  path{transform:scaleY(var(--arco));transform-origin:0 100%}
+  /* La altura sigue a sin(πp): recto al asomar, arqueado a mitad de camino y recto al llegar arriba. */
+  @keyframes arquea{
+    0%,100%{--arco:0}
+    12.5%,87.5%{--arco:.383}
+    25%,75%{--arco:.707}
+    37.5%,62.5%{--arco:.924}
+    50%{--arco:1}
+  }
+  @supports (animation-timeline:view()){
+    @media(prefers-reduced-motion:no-preference){
+      .borde{view-timeline:--borde block}
+      path{animation:arquea linear both}
+      /* Regla aparte: el minificador podría unirla a «animation» y los navegadores descartarían ambas. */
+      .borde path{animation-timeline:--borde}
+    }
+  }
+</style>

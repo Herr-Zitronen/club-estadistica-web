@@ -1,11 +1,13 @@
 // La historia de Inicio: enlaza el desplazamiento y los botones con el guion (guion.mjs) y el dibujo (pintor.ts).
 import { MARGENES, encuestar, sembrar, trazarCurvas } from './datos';
-import { FINAL, TAMANOS, avance, estado, posicion } from './guion.mjs';
+import { FINAL, TAMANOS, avance, estado, posicion, tramo } from './guion.mjs';
+import { crearPersonas } from './personas';
 import { crearEje } from './eje';
 import { crearPintor } from './pintor';
 
-/** Constante de tiempo con la que la historia alcanza al dedo: disimula un cuadro perdido sin sentirse lenta. */
-const SUAVIZADO = 80;
+/** Constante de tiempo con la que la historia alcanza al desplazamiento. Con el dedo disimula un cuadro perdido
+ * sin sentirse lenta; con rueda, más larga, para que sus saltos se deslicen. */
+const SUAVIZADO = matchMedia('(pointer:fine)').matches ? 220 : 100;
 
 /** Deja respirar al navegador entre cálculos: en un celular modesto juntos serían una sola tarea larga. */
 const pausa = () => new Promise((listo) => setTimeout(listo));
@@ -33,9 +35,8 @@ export async function iniciarEscena(pista: HTMLElement) {
   }
   await pausa();
   const eje = crearEje(q('.es-eje'));
-  // Diagnóstico temporal: «sin=dibujo» deja el mismo recorrido sin pintar, para saber si el tirón viene del lienzo.
-  const sinDibujo = location.search.includes('sin=dibujo');
-
+  const personas = crearPersonas(q<HTMLCanvasElement>('.es-personas'));
+  const franjas = [...pista.querySelectorAll<HTMLElement>('.es-franja')];
   // Las medidas se toman una vez: durante el desplazamiento solo se lee dónde está la sección.
   let arriba = 0, largo = 0, muestra = -1;
 
@@ -54,6 +55,7 @@ export async function iniciarEscena(pista: HTMLElement) {
     arriba = parseFloat(getComputedStyle(marco).top) || 0;
     largo = pista.offsetHeight - marco.offsetHeight;
     eje.medir(pintor!.medir(marco.clientWidth, lienzo.clientHeight, viva ? dos.offsetTop + dos.offsetHeight : 0));
+    if (viva) personas.medir(uno.offsetTop + uno.offsetHeight);
     muestra = -1;
   }
 
@@ -63,12 +65,25 @@ export async function iniciarEscena(pista: HTMLElement) {
       ver(uno, e.texto1, (e.texto1 - 1) * 24);
       ver(dos, e.texto2, (1 - e.texto2) * 24);
     }
-    const cuantos = sinDibujo ? Math.round(e.nube * M) : pintor!.pintar(e);
-    if (!sinDibujo) eje.pintar(e);
-    if (e.texto1 > 0) {
-      // De diez en diez: escribir en cada cuadro obligaría a recolocar el texto cada vez.
-      const cifra = miles.format(cuantos - (cuantos % 10));
-      if (num.textContent !== cifra) num.textContent = cifra;
+    // Mientras los puntos no se ven no se dibujan; tras medir sí, para que la gráfica quede preparada.
+    const paso = viva ? tramo(s, 1.55, 1.9) : 1;
+    if (paso || muestra < 0) pintor!.pintar(e);
+    eje.pintar(e);
+    // Primer acto: de una persona a 1600. Después se funde con las encuestas.
+    let n = 1600;
+    if (viva) {
+      n = personas.pintar(tramo(s, 1, 1.55), 1 - paso);
+      lienzo.style.opacity = paso.toFixed(3);
+      const f = `scaleY(${(Math.min(tramo(s, 1, 1.1), 1 - paso)).toFixed(3)})`;
+      for (const franja of franjas) franja.style.transform = f;
+    }
+    // Sin recorrido fijo el primer texto se queda a la vista con la cifra final.
+    if (!viva || e.texto1 > 0) {
+      const cifra = miles.format(n);
+      if (num.textContent !== cifra) {
+        num.textContent = cifra;
+        num.nextSibling!.textContent = n === 1 ? ' persona simulada' : ' personas simuladas';
+      }
     }
     if (e.tamano === muestra) return;
     muestra = e.tamano;
@@ -93,9 +108,6 @@ export async function iniciarEscena(pista: HTMLElement) {
     return;
   }
 
-  let anota: ((s: number, ms: number) => void) | undefined;
-  if (location.search.includes('medir')) import('../medidor').then((m) => { anota = m.crearMedidor(pista); });
-
   let S = -1, cuadro = 0, ultimo = 0;
   const va = () => arriba - pista.getBoundingClientRect().top;
   const paso = (t: number) => {
@@ -109,9 +121,7 @@ export async function iniciarEscena(pista: HTMLElement) {
     if (s !== meta) cuadro = requestAnimationFrame(paso);
     if (s === S) return;
     S = s;
-    const antes = performance.now();
     pintar(s);
-    anota?.(s, performance.now() - antes);
   };
   const andar = () => { cuadro ||= requestAnimationFrame(paso); };
   const rehacer = () => { medir(); S = -1; andar(); };

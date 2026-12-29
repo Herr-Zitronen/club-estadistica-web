@@ -1,0 +1,30 @@
+---
+// Las actividades como tarjetas. Los cuadros son las semanas de un semestre; la frecuencia se lee siempre como texto.
+import { actividades } from '../lib/datos';
+import { semanas } from '../lib/graficos.mjs';
+---
+{actividades.length > 0 && (
+  <ul class="actividades-inicio">
+    {actividades.map(({ nombre, descripcion, frecuencia }) => (
+      <li class="hoja" data-entra>
+        <h3 class="t3">{nombre}</h3>
+        <p class="tenue">{descripcion}</p>
+        {frecuencia && (
+          <div class="frecuencia">
+            <p class="etiqueta">{frecuencia}</p>
+            {semanas(frecuencia) && <span class="semanas" aria-hidden="true">{semanas(frecuencia)?.map((si) => <i class={si ? 'si' : undefined}></i>)}</span>}
+          </div>
+        )}
+      </li>
+    ))}
+  </ul>
+)}
+<style>
+  .actividades-inicio{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:32px}
+  li{display:flex;flex-direction:column;gap:12px;min-width:0;padding:clamp(20px,4vw,32px)}
+  .frecuencia{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:12px}
+  .semanas{display:grid;grid-template-columns:repeat(8,12px);gap:4px}
+  i{height:12px;border:1px solid var(--borde);border-radius:2px}
+  i.si{background:var(--acc);border-color:var(--acc)}
+  @media(min-width:861px){.actividades-inicio{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>

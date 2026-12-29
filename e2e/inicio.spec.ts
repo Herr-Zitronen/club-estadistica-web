@@ -6,39 +6,20 @@ const arribaDe = (page: Page, selector: string) => page.locator(selector).evalua
 /** Distancia a un punto de la página. Se consulta repetidamente: el navegador tarda en colocarla. */
 const lejosDe = (page: Page, y: number) => async () => Math.abs((await posicion(page)) - y);
 
-test('la barra aparece tras la portada, se queda al bajar y su índice se maneja con el teclado', async ({ page }) => {
-  await page.goto('/');
-  const barra = page.locator('[data-barra]'), boton = barra.locator('summary');
-  const indice = page.getByRole('navigation', { name: 'Índice de Inicio' });
-  await expect(barra).toBeHidden();
-
-  const proyectos = await arribaDe(page, '#proyectos');
-  await irA(page, proyectos);
-  await expect(barra).toBeInViewport();
-  await irA(page, proyectos + 300);
-  await expect(barra).toBeInViewport();
-  await expect(boton).toContainText('Proyectos');
-
-  await boton.focus();
-  await page.keyboard.press('Enter');
-  await expect(indice).toBeVisible();
-  await page.keyboard.press('Tab');
-  await expect(indice.getByRole('link').first()).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(indice).toBeHidden();
-  await expect(boton).toBeFocused();
-});
-
-test('el índice lleva a una sección, y «atrás» devuelve al mismo punto', async ({ page }) => {
+test('un enlace a una sección la deja bajo la navegación, y «atrás» devuelve al mismo punto', async ({ page }) => {
   await page.goto('/');
   await irA(page, await arribaDe(page, '#encuesta'));
-  const barra = page.locator('[data-barra]');
-  await barra.locator('summary').click();
   const antes = await posicion(page);
-  await barra.locator('a[href="#el-club"]').click();
+  await page.getByRole('link', { name: 'Saltar la historia' }).dispatchEvent('click');
   await expect(page).toHaveURL(/#el-club$/);
-  // Se admite el hueco que deja la barra.
+  // Se admite el hueco reservado para la isla.
   await expect.poll(() => page.locator('#el-club').evaluate((e) => Math.abs(e.getBoundingClientRect().top))).toBeLessThanOrEqual(120);
+  // «Atrás» en pleno desplazamiento suave no restaura la posición: se espera a que termine.
+  await expect.poll(async () => {
+    const y = await posicion(page);
+    await page.waitForTimeout(200);
+    return (await posicion(page)) - y;
+  }).toBe(0);
   await page.goBack();
   await expect.poll(lejosDe(page, antes)).toBeLessThanOrEqual(100);
 });
@@ -101,5 +82,12 @@ test('nada fijo con fondo oscuro queda junto a los bordes de la pantalla', async
   for (const y of [...paradas, ...paradas.toReversed()]) {
     await irA(page, y);
     expect(await revisar(), `en ${y} px`).toEqual([]);
+    // La cápsula es oscura y va dentro de un riel fijo sin fondo. Se mide en reposo (sin el desplazamiento de
+    // ocultarse o volver): separada de los bordes.
+    const [arriba, izq, der] = await page.locator('[data-isla]').evaluate((riel) => {
+      const nav = riel.querySelector('nav')!, ancho = document.documentElement.clientWidth;
+      return [riel.getBoundingClientRect().top, nav.offsetLeft + riel.getBoundingClientRect().left, ancho - riel.getBoundingClientRect().left - nav.offsetLeft - nav.offsetWidth];
+    });
+    expect(Math.min(arriba!, izq!, der!), `cápsula en ${y} px`).toBeGreaterThanOrEqual(7);
   }
 });

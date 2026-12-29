@@ -8,6 +8,7 @@ https://club-estadistica-avance.pages.dev
 
 - Proyecto de Cloudflare **Pages** `club-estadistica-avance`, con el contenido de `muestra/contenido`: todo rotulado como ejemplo, sin datos de personas. Con `noindex`; la abre quien tenga el enlace.
 - **Se actualiza sola:** cada push a `main` pasa las pruebas en GitHub Actions y, si salen bien, el trabajo `desplegar` de `.github/workflows/ci.yml` sube la web. Lighthouse informa, pero no bloquea.
+- **Rediseño en revisión:** cada push a la rama `claude/rediseno-base` con su PR abierto sube, tras las mismas pruebas, a https://rediseno.club-estadistica-avance.pages.dev. No toca el enlace principal. Al aprobarse el rediseño, quitar esta condición de `ci.yml`.
 - Necesita dos secretos en el repositorio: `CLOUDFLARE_API_TOKEN` (permiso *Cloudflare Pages: Edit*) y `CLOUDFLARE_ACCOUNT_ID`. Se guardan con `gh secret set NOMBRE`, que pide el valor sin mostrarlo.
 
 La versión oficial seguirá los pasos de abajo, con una cuenta del club. Las secciones 2 a 5 siguen sin probar.

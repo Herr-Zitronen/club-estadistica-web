@@ -4,7 +4,7 @@ import { getImage } from 'astro:assets';
 import geologica from '../assets/fuentes/geologica.woff2?url';
 import stix from '../assets/fuentes/stix-two.woff2?url';
 import relieve from '../assets/relieve/compartir.jpg';
-import Cabecera from '../components/Cabecera.astro';
+import Isla from '../components/Isla.astro';
 import Pie from '../components/Pie.astro';
 import { publicar, sitio } from '../lib/datos';
 import { buscarFoto } from '../lib/medios';
@@ -15,11 +15,11 @@ interface Props {
   descripcion?: string | undefined;
   /** Para la 404, que no tiene una dirección propia. */
   sinIndice?: boolean | undefined;
-  /** En Inicio la cabecera va dentro de la escena. */
-  inicio?: boolean | undefined;
+  /** La página empieza en oscuro (portada o encabezado) y pasa por detrás de la isla. */
+  oscura?: boolean | undefined;
 }
 
-const { titulo, descripcion = sitio.descripcion, sinIndice = false, inicio = false } = Astro.props;
+const { titulo, descripcion = sitio.descripcion, sinIndice = false, oscura = false } = Astro.props;
 const tituloCompleto = titulo ? `${titulo} · ${sitio.nombre}` : `${sitio.nombre} · ${sitio.institucion}`;
 const direccion = new URL(Astro.url.pathname, Astro.site);
 const compartir = sitio.imagenCompartir ? {
@@ -37,7 +37,7 @@ const compartir = sitio.imagenCompartir ? {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#E4E9EA" />
+    <meta name="theme-color" content={oscura ? '#0B2930' : '#F6F4EE'} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {[stix, geologica].map((fuente) => <link rel="preload" href={fuente} as="font" type="font/woff2" crossorigin />)}
     <title>{tituloCompleto}</title>
@@ -59,10 +59,16 @@ const compartir = sitio.imagenCompartir ? {
   </head>
   <body>
     <a class="salto" href="#contenido" data-salto>Saltar al contenido</a>
-    {!inicio && <Cabecera />}
-    <main id="contenido" tabindex="-1">
+    <Isla />
+    <main id="contenido" tabindex="-1" class:list={[!oscura && 'bajo-isla']}>
       <slot />
     </main>
     <Pie />
+    <script>
+      // Diagnóstico temporal (src/lib/medidor.ts): solo se descarga con «?medir».
+      // «?worker&url» lo compila aparte: un import() normal añade a todas las páginas 1 KB de precarga de Vite.
+      import medidor from '../lib/medidor.ts?worker&url';
+      if (location.search.includes('medir')) import(/* @vite-ignore */ medidor);
+    </script>
   </body>
 </html>

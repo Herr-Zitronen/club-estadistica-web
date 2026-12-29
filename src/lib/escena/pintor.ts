@@ -4,8 +4,8 @@ import { ALTURA, CIMA, MARGENES } from './datos';
 import { suave, type estado } from './guion.mjs';
 
 const INCL = 0.42, ALTO = 1.12, GIRO = -0.3; // Los mismos de scripts/relieve-geometria.mjs.
-/** El color entra en los datos cuando se vuelven encuestas: de la tinta al petróleo vivo. */
-const TINTA = [18, 32, 35], DATO = [10, 108, 128];
+/** El color entra en los datos cuando se vuelven encuestas: del blanco al petróleo claro. */
+const TINTA = [240, 245, 246], DATO = [134, 186, 196];
 
 export interface Datos {
   M: number;
@@ -109,7 +109,8 @@ export function crearPintor(lienzo: HTMLCanvasElement, { M, P, R, curvas }: Dato
   /** `bajo` es dónde termina el texto en móvil: el histograma no lo pisa. */
   function medir(ancho: number, alto: number, bajo: number): Eje {
     g = geometria(ancho, alto);
-    D = Math.min(devicePixelRatio || 1, 2);
+    // En celular, 1,5 basta para puntos redondos y son casi la mitad de píxeles.
+    D = Math.min(devicePixelRatio || 1, g.m ? 1.5 : 2);
     lienzo.width = Math.round(g.W * D); lienzo.height = Math.round(g.H * D);
 
     // Histograma de puntos: un punto por encuesta, apilados según su resultado.

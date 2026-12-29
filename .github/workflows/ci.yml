@@ -88,12 +88,17 @@ jobs:
   desplegar:
     name: Vista previa en Cloudflare Pages
     needs: [contenido, navegador]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # main actualiza el enlace principal; el rediseño, mientras se revisa, sube a uno aparte.
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event.pull_request.head.ref == 'claude/rediseno-base' &&
+      github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
       CONTENIDO: muestra
-      SITE_URL: https://club-estadistica-avance.pages.dev
+      SITE_URL: https://${{ github.event_name == 'pull_request' && 'rediseno.' || '' }}club-estadistica-avance.pages.dev
+      RAMA: ${{ github.event_name == 'pull_request' && 'rediseno' || 'main' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -107,4 +112,4 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" -a -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Faltan los secretos de Cloudflare (docs/DESPLIEGUE.md)."; exit 1; }
-          npx --yes wrangler@4.177.0 pages deploy dist --project-name club-estadistica-avance --branch main
+          npx --yes wrangler@4.177.0 pages deploy dist --project-name club-estadistica-avance --branch "$RAMA"
