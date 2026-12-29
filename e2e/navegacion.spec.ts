@@ -38,9 +38,8 @@ test('recogida muestra la página actual y «Unirme», y se abre y cierra con el
   await expect(enlace(page, 'El club')).toHaveAttribute('aria-current', 'page');
 
   // Tras el salto al contenido, el botón es la primera parada: al llegar con el teclado se abre.
-  // El salto al contenido está arriba del todo: desde él se vuelve a bajar antes de seguir.
-  await page.keyboard.press('Tab');
-  await bajarUnPoco(page);
+  // El foco se pone sin desplazar: tabular hasta el salto subiría al principio, donde la isla no se recoge.
+  await page.getByRole('link', { name: 'Saltar al contenido' }).evaluate((a: HTMLElement) => a.focus({ preventScroll: true }));
   await page.keyboard.press('Tab');
   await expect(boton).toBeFocused();
   await recogida(page, false);
