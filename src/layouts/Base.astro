@@ -64,5 +64,11 @@ const compartir = sitio.imagenCompartir ? {
       <slot />
     </main>
     <Pie />
+    <script>
+      // Diagnóstico temporal (src/lib/medidor.ts): solo se descarga con «?medir».
+      // «?worker&url» lo compila aparte: un import() normal añade a todas las páginas 1 KB de precarga de Vite.
+      import medidor from '../lib/medidor.ts?worker&url';
+      if (location.search.includes('medir')) import(/* @vite-ignore */ medidor);
+    </script>
   </body>
 </html>
