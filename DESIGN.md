@@ -56,7 +56,7 @@ Un solo color de acento. El color nunca informa solo: los estados llevan forma y
 
 `data-dim="noche"` redefine los tokens: los dos colores principales se intercambian. Lo usan la portada, la tabla de Galton, la historia y los encabezados de página.
 
-La isla tiene tokens propios, iguales de día y de noche: `--isla` `#0E1719`, `--isla-caja` `#2B393D`, `--isla-texto` `#F2F6F6`, `--isla-claro` `#EEF2F2` e `--isla-marca` `#7FD0E0`.
+La isla tiene tokens propios del petróleo, iguales de día y de noche: `--isla` `#12404A`, `--isla-caja` `#1F5A67`, `--isla-texto` `#F0F5F6`, `--isla-claro` `#E4E9EA` e `--isla-marca` `#B6CBD0`.
 
 Petróleo:
 

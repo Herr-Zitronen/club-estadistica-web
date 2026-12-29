@@ -16,7 +16,7 @@
   --f-titulo:"STIX Two Text","Times New Roman",Times,serif;--f-texto:Geologica,Arial,sans-serif;--f-etiqueta:"IBM Plex Mono",ui-monospace,monospace;
   --margen:clamp(20px,4vw,48px);--entre:clamp(88px,11vw,152px);
   /* La isla de navegación y el alto que hay que dejarle libre arriba. */
-  --isla:#0E1719;--isla-caja:#2B393D;--isla-texto:#F2F6F6;--isla-claro:#EEF2F2;--isla-marca:#7FD0E0;
+  --isla:#12404A;--isla-caja:#1F5A67;--isla-texto:#F0F5F6;--isla-claro:#E4E9EA;--isla-marca:#B6CBD0;
   --isla-arriba:max(12px,env(safe-area-inset-top));--hueco:calc(var(--isla-arriba) + 60px)}
 
 *,::before,::after{box-sizing:border-box}
