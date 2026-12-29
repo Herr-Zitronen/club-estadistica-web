@@ -14,13 +14,16 @@
 :root{
   --sal:cubic-bezier(.22,.8,.24,1);
   --f-titulo:"STIX Two Text","Times New Roman",Times,serif;--f-texto:Geologica,Arial,sans-serif;--f-etiqueta:"IBM Plex Mono",ui-monospace,monospace;
-  --margen:clamp(20px,4vw,48px);--entre:clamp(88px,11vw,152px)}
+  --margen:clamp(20px,4vw,48px);--entre:clamp(88px,11vw,152px);
+  /* La isla de navegación y el alto que hay que dejarle libre arriba. */
+  --isla:#0E1719;--isla-caja:#2B393D;--isla-texto:#F2F6F6;--isla-claro:#EEF2F2;--isla-marca:#7FD0E0;
+  --isla-arriba:max(12px,env(safe-area-inset-top));--hueco:calc(var(--isla-arriba) + 60px)}
 
 *,::before,::after{box-sizing:border-box}
 *{margin:0}
 /* Imprescindible: sin esto se verían a la vez la reunión pasada y el aviso de fecha por confirmar. */
 [hidden]{display:none!important}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}
+html{scroll-padding-top:var(--hueco);scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}
 body{font:300 1.125rem/1.6 var(--f-texto);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
 [data-dim]{color:var(--ink);background:var(--bg)}
 a{color:inherit;text-underline-offset:.25em;text-decoration-thickness:1px}
@@ -30,6 +33,7 @@ img{display:block;max-width:100%;height:auto}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:2px}
 main:focus,section:focus{outline:none}
+.bajo-isla{padding-top:var(--hueco)}
 
 h1,h2,h3,.t1,.t2,.t3{font-family:var(--f-titulo);font-weight:400;text-wrap:balance}
 p,li,dd,figcaption{text-wrap:pretty}

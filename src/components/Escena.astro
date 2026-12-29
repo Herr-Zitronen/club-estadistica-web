@@ -64,14 +64,14 @@ import Divisor from './Divisor.astro';
   .es-dentro{font-size:1rem;line-height:1.5;min-height:3em;margin-top:12px;max-width:22em}
   .es-tamanos{display:none}
 
-  /* Alto de la pantalla menos la barra, y el recorrido: 200svh con el dedo y 320svh con rueda.
+  /* Alto de la pantalla (el texto deja arriba el hueco de la isla), y el recorrido: 200svh con el dedo y 320svh con rueda.
      src/lib/escena/guion.mjs lo reparte. */
-  :global(.escena-viva) .es-pista{--alto:calc(max(100svh,500px) - 3.5rem);height:calc(var(--alto) + 200svh)}
+  :global(.escena-viva) .es-pista{--alto:max(100svh,500px);height:calc(var(--alto) + 200svh)}
   @media(pointer:fine) and (min-width:861px){:global(.escena-viva) .es-pista{height:calc(var(--alto) + 320svh)}}
-  :global(.escena-viva) .es-marco{position:sticky;top:3.5rem;height:var(--alto)}
+  :global(.escena-viva) .es-marco{position:sticky;top:0;height:var(--alto)}
   :global(.escena-viva) .es-grafico{position:absolute;inset:0;height:100%}
   :global(.escena-viva) .es-n{position:absolute;inset:0;padding-block:0}
-  :global(.escena-viva) :is(.es-uno,.es-dos){position:absolute;top:24px;left:var(--margen);right:var(--margen);margin:0;padding:0;visibility:hidden}
+  :global(.escena-viva) :is(.es-uno,.es-dos){position:absolute;top:calc(var(--hueco) + 8px);left:var(--margen);right:var(--margen);margin:0;padding:0;visibility:hidden}
   :global(.escena-viva) .es-uno{visibility:visible}
   :global(.escena-viva) :is(.es-uno,.es-dos){will-change:transform,opacity}
   :global(.escena-viva) .es-n h2{font-size:1.75rem;max-width:none}
@@ -88,12 +88,12 @@ import Divisor from './Divisor.astro';
   @media(max-width:699.98px) and (max-height:700px){
     :global(.escena-viva) .es-n h2{font-size:1.5rem}
     :global(.escena-viva) .es-n .entrada{font-size:1rem;margin-top:6px}
-    :global(.escena-viva) :is(.es-uno,.es-dos){top:12px}
+    :global(.escena-viva) :is(.es-uno,.es-dos){top:var(--hueco)}
     :global(.escena-viva) .es-margenes{margin-top:8px}
     :global(.escena-viva) .es-dentro{display:none}
   }
   @media(min-width:861px){
-    :global(.escena-viva) :is(.es-uno,.es-dos){top:clamp(40px,10svh,120px)}
+    :global(.escena-viva) :is(.es-uno,.es-dos){top:calc(3.5rem + clamp(40px,10svh,120px))}
     :global(.escena-viva) .es-n h2{font-size:clamp(2rem,5.4svh,2.875rem);max-width:11em}
     :global(.escena-viva) .es-n .entrada{font-size:clamp(1.125rem,2.4svh,1.3125rem);line-height:1.5;margin-top:clamp(12px,2.2svh,20px)}
     :global(.escena-viva) .es-tamanos{margin-top:clamp(16px,3svh,28px)}

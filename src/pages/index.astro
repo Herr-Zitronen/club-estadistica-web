@@ -1,6 +1,4 @@
 ---
-import Barra from '../components/Barra.astro';
-import Curva from '../components/Curva.astro';
 import DatosEstructurados from '../components/DatosEstructurados.astro';
 import Escena from '../components/Escena.astro';
 import Flecha from '../components/Flecha.astro';
@@ -24,23 +22,14 @@ const organizacion = real(sitio.nombre) && {
   ...(sitio.instagram && { sameAs: [sitio.instagram] }),
   ...(real(sitio.institucion) && { parentOrganization: { '@type': 'Organization', name: sitio.institucion } }),
 };
-const secciones = [
-  { id: 'proxima', texto: 'Próxima reunión' },
-  ...(proyectos.length > 0 ? [{ id: 'proyectos', texto: 'Proyectos' }] : []),
-  { id: 'encuesta', texto: 'La encuesta' },
-  { id: 'el-club', texto: 'El club' },
-  { id: 'unirse', texto: 'Unirse al club' },
-];
 ---
-<Base inicio>
+<Base oscura>
   {organizacion && <DatosEstructurados slot="cabeza" datos={organizacion} />}
 
   <Portada />
-  <Barra secciones={secciones} />
   <Reunion />
   {proyectos.length > 0 && (
     <section id="proyectos" class="ancho proyectos" aria-labelledby="proyectos-titulo" tabindex="-1">
-      <Curva />
       <h2 id="proyectos-titulo" class="etiqueta corchete" data-titular>Proyectos</h2>
       <Proyectos proyectos={proyectos.slice(0, 3)} nivel={3} />
       <p class="mas"><a class="boton boton-barra" href="/proyectos/">Ver todos los proyectos<Flecha /></a></p>
@@ -50,7 +39,6 @@ const secciones = [
   <Escena />
 
   <section id="el-club" class="ancho club" aria-labelledby="el-club-titulo" tabindex="-1">
-    <Curva />
     <h2 id="el-club-titulo" class="etiqueta corchete" data-titular>El club</h2>
     <p class="t2" data-entra>Qué hacemos y quiénes lo organizan.</p>
     <p class="mas" data-entra><a class="boton boton-barra" href="/el-club/">Conocer el club<Flecha /></a></p>
@@ -61,7 +49,6 @@ const secciones = [
     <div class="fondo"><Relieve variante="cierre" /></div>
     <div class="ancho columnas">
       <div>
-        <Curva />
         <h2 id="unirse-titulo" data-titular>Unirse al club</h2>
         <p class="entrada" data-entra>Está abierto a {sitio.ingreso.quienes}. No hace falta experiencia previa en estadística.</p>
       </div>
@@ -70,7 +57,6 @@ const secciones = [
   </section>
 </Base>
 <script>
-  import '../lib/barra';
   import { iniciarEscena } from '../lib/escena';
   import { abrir } from '../lib/apertura';
   import '../lib/entradas';

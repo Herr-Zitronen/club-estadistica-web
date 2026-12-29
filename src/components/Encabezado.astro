@@ -1,0 +1,34 @@
+---
+// Encabezado oscuro de una página: título, entrada y, si el contenido da una, una cifra. La isla va encima y
+// abajo cierra con la curva, como todo paso de oscuro a claro. Lo que se ponga dentro sigue a la entrada.
+import Divisor from './Divisor.astro';
+
+interface Props {
+  titulo: string;
+  /** Se calcula del contenido al construir. Sin dato no se pasa: nunca se escribe a mano. */
+  dato?: { cifra: number; texto: string } | undefined;
+}
+const { titulo, dato } = Astro.props;
+---
+<div class="encabezado" data-dim="noche">
+  <div class="ancho columnas">
+    <div>
+      <h1 class="titular"><span>{titulo}</span></h1>
+      <slot />
+    </div>
+    {dato && <p class="dato"><strong>{dato.cifra}</strong> {dato.texto}</p>}
+  </div>
+  <Divisor abajo dim="dia" />
+</div>
+
+<style>
+  .encabezado{position:relative;padding-block:calc(var(--hueco) + clamp(24px,6vw,80px)) calc(72px + clamp(16px,3vw,40px))}
+  .columnas{display:grid;gap:28px}
+  .encabezado :global(.entrada){margin-top:16px}
+  .dato{border-top:1px solid var(--lin);padding-top:16px;color:var(--mut)}
+  strong{display:block;font:400 clamp(3rem,9vw,6rem)/1 var(--f-titulo);color:var(--ink)}
+  @media(min-width:861px){
+    .columnas{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:end}
+    .dato{border-top:0;border-left:1px solid var(--lin);padding:0 0 0 24px}
+  }
+</style>

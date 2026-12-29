@@ -13,11 +13,11 @@ Dirección elegida: **Superficie**. La web construida (`src/`) es la referencia 
 | Datos destacados | El margen se cierra |
 | Color en los datos | Pasan de la tinta a petróleo claro al convertirse en encuestas |
 | Movimiento de la historia | Suavizado, con la cámara fija |
-| Cambio de sección | Borde de curva normal; una curva abre cada sección |
+| Cambio de sección | Borde de curva normal donde cambia el color; sin adornos sobre los títulos |
 | Entrada de las secciones | El contenido sube |
 | Forma de los botones | Rectos, 3 px; la flecha avanza y el botón se hunde al pulsarlo |
-| Cabecera | Unirme como botón |
-| Barra de Inicio | Aparece al salir la cabecera y se queda; dice la sección, muestra el avance y abre el índice |
+| Navegación | Isla: cápsula oscura centrada arriba, sin logo, igual en todo el sitio |
+| Encabezado de página | Oscuro en Proyectos, El club y Unirme, con una cifra del contenido |
 | Persona sin foto | Relieve propio |
 | Cursor sobre el relieve | La luz lo sigue |
 | Composición de Equipo | Directorio con ficha; cambio de persona con cortina |
@@ -54,7 +54,9 @@ Un solo color de acento. El color nunca informa solo: los estados llevan forma y
 
 ### La otra dimensión
 
-`data-dim="noche"` redefine los tokens: los dos colores principales se intercambian. Solo lo usa «Qué hacemos»; la portada y la historia van en claro.
+`data-dim="noche"` redefine los tokens: los dos colores principales se intercambian. Lo usan la portada, la tabla de Galton, la historia y los encabezados de página.
+
+La isla tiene tokens propios, iguales de día y de noche: `--isla` `#0E1719`, `--isla-caja` `#2B393D`, `--isla-texto` `#F2F6F6`, `--isla-claro` `#EEF2F2` e `--isla-marca` `#7FD0E0`.
 
 Petróleo:
 
@@ -80,11 +82,11 @@ En Inicio hay tres: al pie de la portada, sobre la tabla de Galton y bajo la his
 
 ## Tabla de Galton
 
-Franja oscura antes de la historia. El dibujo queda fijo bajo la barra durante 80svh en táctil y 160svh con ratón (`pointer: fine` y 861 px o más); la franja da el fondo y lo fijo no lleva ninguno. Las bolas empiezan a caer cuando la tabla ya ocupa casi toda la pantalla y la curva queda terminada al 85 % del tramo, para poder verla. El avance alcanza al desplazamiento con una constante de 120 ms en táctil y 220 ms con ratón. Con movimiento reducido o poca altura no hay tramo fijo y se ve terminada; sin JS no aparece.
+Franja oscura antes de la historia. El dibujo queda fijo, dejando arriba el hueco de la isla, durante 80svh en táctil y 160svh con ratón (`pointer: fine` y 861 px o más); la franja da el fondo y lo fijo no lleva ninguno. Las bolas empiezan a caer cuando la tabla ya ocupa casi toda la pantalla y la curva queda terminada al 85 % del tramo, para poder verla. El avance alcanza al desplazamiento con una constante de 120 ms en táctil y 220 ms con ratón. Con movimiento reducido o poca altura no hay tramo fijo y se ve terminada; sin JS no aparece.
 
 ## Portada e historia
 
-La portada es una página normal: cabecera, titular, «Unirme» y el relieve. En celular el relieve va debajo del texto.
+La portada es una página normal: titular, «Unirme» y el relieve. En celular el relieve va debajo del texto.
 
 La historia («La encuesta») va después de los proyectos. La vista queda fija durante 200svh en táctil y 320svh con ratón en pantallas de 861 px o más, y el avance sale directamente del desplazamiento:
 
@@ -128,8 +130,8 @@ Tamaños en `rem`, cifras tabulares, espacio duro entre número y unidad. Los ti
 
 ## Componentes
 
-- **Cabecera:** nombre, Proyectos, El club y Unirme como botón. Sin menú oculto en celular.
-- **Barra de Inicio:** sección actual y Unirme; el índice reúne las secciones y las páginas.
+- **Isla de navegación:** recogida muestra la página actual en una caja y «Unirme». Se abre al pasar el cursor sobre la página actual, al tocarla o al llegar con el teclado, y muestra Inicio, Proyectos y El club. Se cierra con Escape, tocando fuera o al salir. Al bajar se oculta y al subir vuelve; no se oculta cerca del principio, abierta, con el foco ni con movimiento reducido. En Unirme, Privacidad y la 404 va siempre abierta, porque ninguna de las tres secciones es la actual. Sin JavaScript se ven todos los enlaces.
+- **Encabezado de página:** título, entrada y una cifra contada del contenido (proyectos publicados, actividades). Si no hay dato, no hay cifra. Cierra con la curva. Unirme no lleva cifra: el contenido no guarda la duración de la reunión como dato.
 - **Próxima reunión:** una línea bajo la portada. Pasada la fecha dice «fecha por confirmar».
 - **Proyectos:** lista en `/proyectos/` y una ficha por proyecto: pregunta, datos, método, resultado, autores y figura.
 - **El club:** «Qué hacemos» y el directorio del equipo, en `/el-club/`.
@@ -140,7 +142,7 @@ Tamaños en `rem`, cifras tabulares, espacio duro entre número y unidad. Los ti
 
 ## Movimiento
 
-Curva única `cubic-bezier(.22,.8,.24,1)`. 
+Curva única `cubic-bezier(.22,.8,.24,1)`; la isla usa un muelle (`linear()`).
 | Momento | Qué ocurre |
 |---|---|
 | Titulares | El título de cada página sube entero, solo con CSS |
@@ -148,10 +150,11 @@ Curva única `cubic-bezier(.22,.8,.24,1)`.
 | Entre páginas | Fundido de 0,22 s; nunca en táctil |
 | Portada | Aparecen las líneas y luego la luz; la luz sigue al cursor o, en táctil, al desplazamiento |
 | Ficha | La imagen entra como cortina, 0,52 s, en el sentido de la lista |
-| Secciones | Una curva normal se dibuja (0,7 s) y después sube el contenido 16 px en 0,6 s, una vez |
+| Secciones | El contenido sube 16 px en 0,6 s, una vez |
+| Isla | Muelle de 0,7 s: la caja se desliza con el borde delantero antes que el trasero; al cambiar de página desde ella, la cápsula rebota |
 | Botones | Se hunden al 96 % mientras se pulsan |
 
-Límites: solo se mueven `transform`, `opacity` y, en transiciones breves, `clip-path`. Nada en bucle; nada dibuja en reposo. La luz son capas superpuestas que solo cambian de opacidad. Con movimiento reducido todo aparece en su estado final. La historia es la excepción: dibuja con WebGL mientras se desplaza. Sin librerías, `backdrop-filter` ni capas fijas a pantalla completa.
+Límites: solo se mueven `transform`, `opacity` y, en transiciones breves, `clip-path`; la isla anima además el ancho de sus enlaces y su caja. Nada en bucle; nada dibuja en reposo. La luz son capas superpuestas que solo cambian de opacidad. Con movimiento reducido todo aparece en su estado final. La historia es la excepción: dibuja con WebGL mientras se desplaza. Sin librerías, `backdrop-filter` ni capas fijas a pantalla completa.
 
 ## Presupuesto por página
 

@@ -1,11 +1,9 @@
 ---
-// «Qué hacemos»: la sección oscura de la página El club. Sus dos bordes son curvas normales.
+// «Qué hacemos», en la página El club.
 import { actividades } from '../lib/datos';
-import Divisor from './Divisor.astro';
 ---
 {actividades.length > 0 && (
-  <section id="actividades" class="actividades" data-dim="noche" aria-labelledby="actividades-titulo" tabindex="-1">
-    <Divisor />
+  <section id="actividades" class="actividades" aria-labelledby="actividades-titulo" tabindex="-1">
     <div class="ancho columnas">
       <h2 id="actividades-titulo" data-titular>Qué hacemos</h2>
       <dl>
@@ -18,12 +16,10 @@ import Divisor from './Divisor.astro';
         ))}
       </dl>
     </div>
-    <Divisor abajo dim="dia" />
   </section>
 )}
 <style>
-  /* Sin overflow: recortaría la silueta, que sale por encima. */
-  .actividades{position:relative;padding-block:var(--entre) calc(var(--entre) + 40px)}
+  .actividades{padding-block:clamp(16px,4vw,64px) 0}
   .columnas{display:grid;gap:clamp(32px,7vw,104px)}
   dl{display:grid;gap:36px}
   dt{font-weight:400;font-size:1.375rem;line-height:1.35;letter-spacing:-.012em}
