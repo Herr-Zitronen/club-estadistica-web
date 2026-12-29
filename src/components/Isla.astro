@@ -1,6 +1,6 @@
 ---
-// La navegación de todo el sitio: una cápsula oscura arriba. Con JavaScript (src/lib/isla.ts) se recoge a la
-// página actual y «Unirme»; sin él se ven siempre todos los enlaces.
+// La navegación de todo el sitio: una cápsula oscura arriba, siempre con todos sus enlaces. src/lib/isla.ts la
+// oculta al bajar y desliza la caja de la página actual; sin él todo funciona igual.
 const paginas = [
   { ruta: '/', texto: 'Inicio' },
   { ruta: '/proyectos/', texto: 'Proyectos' },
@@ -9,18 +9,13 @@ const paginas = [
 const actual = Astro.url.pathname;
 // «page» es la propia página; «true», una página interior de esa sección (un proyecto).
 const marca = (ruta: string) => (actual === ruta ? 'page' : ruta !== '/' && actual.startsWith(ruta) ? 'true' : undefined);
-const aqui = paginas.find(({ ruta }) => marca(ruta));
 ---
 <header class="riel" data-isla>
-  <nav aria-label="Principal" class:list={[aqui && 'con-actual']}>
-    <div class="fila">
-      <span class="caja" aria-hidden="true"></span>
-      {aqui && <button type="button" aria-expanded="false" aria-controls="isla-enlaces" aria-label={`${aqui.texto}: ver las páginas`} hidden></button>}
-      <ul id="isla-enlaces">
-        {paginas.map(({ ruta, texto }) => <li class:list={[marca(ruta) && 'actual']}><a href={ruta} aria-current={marca(ruta)}>{texto}</a></li>)}
-        <li class="unirme"><a href="/unirme/" aria-current={marca('/unirme/')}>Unirme</a></li>
-      </ul>
-    </div>
+  <nav aria-label="Principal">
+    <ul>
+      {paginas.map(({ ruta, texto }) => <li><a href={ruta} aria-current={marca(ruta)}>{texto}</a></li>)}
+      <li class="unirme"><a href="/unirme/" aria-current={marca('/unirme/')}>Unirme</a></li>
+    </ul>
   </nav>
 </header>
 <script>
@@ -38,37 +33,21 @@ const aqui = paginas.find(({ ruta }) => marca(ruta));
   .riel:global(.oculta) nav{translate:0 calc(-100% - var(--isla-arriba) - 4px);opacity:0;pointer-events:none;transition:translate .45s var(--suave),opacity .3s .05s}
   .riel nav:global(.bota){animation:bota .62s ease-out}
   @keyframes bota{18%{scale:.94 .9}45%{scale:1.045 1.06}70%{scale:.99 .985}}
-  .fila{position:relative}
   ul{display:flex;flex-wrap:wrap;justify-content:center}
-  li{flex:none;overflow:hidden;white-space:nowrap}
+  li{flex:none;white-space:nowrap}
   .unirme{margin-left:4px}
   a{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:max-content;min-width:44px;min-height:44px;padding:0 16px;border-radius:10px;color:rgb(242 246 246 / .7);text-decoration:none;transition:color .3s,background-color .3s,scale .5s var(--muelle)}
-  a[aria-current]{color:var(--isla-texto);background:var(--isla-caja)}
+  a[aria-current]{color:var(--isla-texto)}
+  /* La caja de la página actual va detrás de su texto; al deslizarse pasa por debajo de los demás enlaces. */
+  li:not(.unirme) a[aria-current]{z-index:0}
+  li:not(.unirme) a[aria-current]::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:10px;background:var(--isla-caja);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .14);transform-origin:0 0}
   a:active{scale:.93}
   .unirme a{padding:0 18px;background:var(--isla-claro);color:var(--isla)}
   .unirme a[aria-current]{background:var(--isla-marca);text-decoration:underline 1px;text-underline-offset:.35em}
   @media(hover:hover){a:hover{color:var(--isla-texto)}.unirme a:hover{color:var(--isla);background:var(--sobre-osc)}.unirme a[aria-current]:hover{background:var(--isla-marca)}}
-  /* La cápsula recorta: el foco va por dentro. */
-  a:focus-visible,button:focus-visible{outline:2px solid var(--isla-marca);outline-offset:-3px;border-radius:10px}
+  /* El foco va por dentro del enlace. */
+  a:focus-visible{outline:2px solid var(--isla-marca);outline-offset:-3px;border-radius:10px}
   .unirme a:focus-visible{outline-color:var(--isla);outline-offset:-4px}
-
-  /* Recogida: solo la página actual y «Unirme». Se decide en CSS, antes de pintar, para que no nazca abierta. */
-  @media(scripting:enabled){
-    .con-actual li{width:var(--ancho,auto);transition:width .7s var(--muelle),visibility 0s}
-    .con-actual:not(:global(.abierta)) li:not(.actual,.unirme){width:0;visibility:hidden;transition:width .55s var(--suave),visibility 0s .55s}
-    .con-actual:not(:global(.abierta)) li.actual{transition:width .55s var(--suave)}
-  }
-  /* La caja señala la página actual. Su borde delantero llega antes que el trasero: parece líquida. */
-  .caja{position:absolute;top:0;height:44px;left:var(--izq,0);right:var(--der,0);border-radius:10px;background:var(--isla-caja);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .14);display:none;transition:left .75s var(--muelle),right .5s var(--muelle)}
-  nav:global(.atras) .caja{transition-duration:.5s,.75s}
-  nav:global(.viva) .caja{display:block}
-  nav:global(.viva) li:not(.unirme) a[aria-current]{background:none}
-  /* Con la letra muy grande («em» de la consulta) los enlaces pasan a varias filas: cada uno marca su fondo. */
-  @media(max-width:19.9em){nav:global(.viva) .caja{display:none}nav:global(.viva) li:not(.unirme) a[aria-current]{background:var(--isla-caja)}}
-  /* El botón cubre la página actual mientras está recogida; abierta, deja pasar el toque al enlace. */
-  button{position:absolute;z-index:2;top:0;left:var(--izq,0);width:calc(100% - var(--izq,0px) - var(--der,0px));height:44px;padding:0;background:none;border:0;cursor:pointer}
-  nav:global(.abierta) button{pointer-events:none}
-  nav:global(.quieta) *{transition:none!important}
 
   @media(max-width:460px){nav{font-size:.6875rem;letter-spacing:.05em}a{padding:0 10px}.unirme a{padding:0 12px}}
   @media(max-width:359.98px){a{padding:0 8px}.unirme a{padding:0 10px}}

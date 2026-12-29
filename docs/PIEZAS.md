@@ -21,7 +21,7 @@ Quién hace qué en `src/`. Diseño: `../DESIGN.md`.
 | `Divisor.astro` | `<Divisor abajo? dim? />`: borde de curva normal dentro de una sección oscura (con `position:relative` y sin recorte) |
 | `lib/luz.ts` | `luz(relieve: HTMLElement, zona?: HTMLElement): { pon(x: number): void }`; `x` de 0 a 1 mueve la luz de izquierda a derecha. Con ratón la sigue sola |
 | `lib/entradas.ts` | Se importa y actúa: `data-titular` y `data-entra` (suben 16 px), una sola vez y solo si aún no estaban en pantalla |
-| `Isla.astro` | La navegación de todo el sitio; la pone `Base`. Su módulo es `lib/isla.ts` |
+| `Isla.astro` | La navegación de todo el sitio; la pone `Base`. Siempre abierta; su módulo, `lib/isla.ts`, solo la oculta al bajar y desliza la caja de la página actual con `transform` |
 | `Encabezado.astro` | `<Encabezado titulo dato={{ cifra, texto }}?>entrada</Encabezado>`: encabezado oscuro de Proyectos, El club y Unirme. Pide `oscura` en `Base` |
 | `Escena.astro` | `<Escena />`: raíz `[data-escena]`; la historia de la encuesta |
 | `Proyectos.astro` | `<Proyectos proyectos nivel={2 \| 3} />`: tarjetas iguales y pulsables enteras; el título de la sección lo pone la página |

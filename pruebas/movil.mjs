@@ -372,10 +372,9 @@ async function revision(navegador, base, { ancho: solo }, estado) {
         } else if (!esencial && !doble) anota('Escena', 'no arrancó: quedan las dos partes apiladas', '', lugar);
         if (esencial) for (const que of await page.evaluate(faltaEsencial)) anota('Contenido esencial que no se ve', que, '', lugar);
       }
-      // La isla se mira también abierta, al principio de la página.
+      // La isla se mira también al principio de la página.
       if (!sinJs) {
         await irA(page, 0);
-        await page.evaluate(() => document.querySelector('[data-isla] button')?.click());
         await espera(900);
         await mirar();
       }

@@ -130,7 +130,7 @@ Tamaños en `rem`, cifras tabulares, espacio duro entre número y unidad. Los ti
 
 ## Componentes
 
-- **Isla de navegación:** recogida muestra la página actual en una caja y «Unirme». Se abre al pasar el cursor sobre la página actual, al tocarla o al llegar con el teclado, y muestra Inicio, Proyectos y El club. Se cierra con Escape, tocando fuera o al salir. En lo alto de la página se abre sola y no hay nada que cerrar. Al bajar se oculta y al subir vuelve; no se oculta cerca del principio, abierta, con el foco ni con movimiento reducido. En Unirme, Privacidad y la 404 va siempre abierta, porque ninguna de las tres secciones es la actual. Sin JavaScript se ven todos los enlaces.
+- **Isla de navegación:** cápsula siempre abierta, con Inicio, Proyectos, El club y Unirme a la vista. La página actual (o su sección) lleva una caja fija detrás del texto. Al bajar se oculta y al subir vuelve; no se oculta cerca del principio, con el foco del teclado ni con movimiento reducido. Con la letra muy grande los enlaces pasan a varias filas. Sin JavaScript se ven todos los enlaces.
 - **Encabezado de página:** título, entrada y una cifra contada del contenido (proyectos publicados, actividades). Si no hay dato, no hay cifra. Cierra con la curva. Unirme no lleva cifra: el contenido no guarda la duración de la reunión como dato.
 - **Próxima reunión:** una línea bajo la portada. Pasada la fecha dice «fecha por confirmar».
 - **Proyectos:** tarjetas iguales en `/proyectos/` e Inicio, pulsables enteras, y una ficha por proyecto: pregunta, datos, método, resultado, autores y figura. El gráfico sale de los datos (`lib/graficos.mjs`): histograma si las etiquetas son tramos, puntos si son conteos y piruleta en el resto. Con ratón la tarjeta se levanta.
@@ -153,10 +153,10 @@ Curva única `cubic-bezier(.22,.8,.24,1)`; la isla usa un muelle (`linear()`).
 | Portada | Aparecen las líneas y luego la luz; la luz sigue al cursor o, en táctil, al desplazamiento |
 | Ficha | La imagen entra como cortina, 0,52 s, en el sentido de la lista |
 | Secciones | El contenido sube 16 px en 0,6 s, una vez |
-| Isla | Muelle de 0,7 s: la caja se desliza con el borde delantero antes que el trasero; al cambiar de página desde ella, la cápsula rebota |
+| Isla | Muelle de 0,7 s: al cambiar de página desde ella, la caja se desliza desde el enlace anterior y la cápsula rebota |
 | Botones | Se hunden al 96 % mientras se pulsan |
 
-Límites: solo se mueven `transform`, `opacity` y, en transiciones breves, `clip-path`; la isla anima además el ancho de sus enlaces y su caja. Nada en bucle; nada dibuja en reposo. La luz son capas superpuestas que solo cambian de opacidad. Con movimiento reducido todo aparece en su estado final. La historia es la excepción: dibuja con WebGL mientras se desplaza. Sin librerías, `backdrop-filter` ni capas fijas a pantalla completa.
+Límites: solo se mueven `transform`, `opacity` y, en transiciones breves, `clip-path`. Nada en bucle; nada dibuja en reposo. La luz son capas superpuestas que solo cambian de opacidad. Con movimiento reducido todo aparece en su estado final. La historia es la excepción: dibuja con WebGL mientras se desplaza. Sin librerías, `backdrop-filter` ni capas fijas a pantalla completa.
 
 ## Presupuesto por página
 
