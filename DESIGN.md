@@ -28,7 +28,7 @@ Dirección elegida: **Superficie**. La web construida (`src/`) es la referencia 
 - **Celular primero:** se diseña para 320 a 430 px y se amplía.
 - **Objetivo de Inicio:** dar prestigio ante la universidad y docentes, con el trabajo del club al frente.
 - **Orden de Inicio:** portada, próxima reunión en una línea, proyectos, historia corta, el club y unirse.
-- **Desplazamiento normal.** Solo la tabla de Galton y la historia fijan la vista, tramos cortos que siguen al dedo, sin frenos ni paradas.
+- **Desplazamiento normal.** Solo la tabla de Galton y la historia fijan la vista, tramos cortos que siguen al desplazamiento, sin frenos ni paradas.
 - **Proyectos:** con ejemplos rotulados hasta que el club entregue reales.
 
 ## Idea
@@ -74,17 +74,19 @@ Petróleo:
 
 Contraste mínimo calculado, sobre fondo y sobre hoja: tinta 10,3:1; secundario 6,7:1; botón 9,2:1; borde de campo 3,5:1.
 
-Fuera de la portada, el borde entre una sección clara y una oscura es una **curva normal**: recto al asomar, arqueado a mitad de camino y recto al llegar. Es una silueta fija que solo se estira con `transform`; sin soporte o con movimiento reducido, el borde es recto.
+Todo borde entre una zona clara y una oscura es una **curva normal**: recto al asomar, arqueado a mitad de camino y recto al llegar. Es una silueta fija (`Divisor.astro`) que solo se estira en vertical. Se anima una variable y no `transform`, para que se repinte nítida y no como una imagen ampliada; sin soporte o con movimiento reducido, el borde es recto.
+
+En Inicio hay tres: al pie de la portada, sobre la tabla de Galton y bajo la historia. Este último va en una franja oscura propia de 72 px, para no tapar el texto ni «Saltar la historia». Entre la tabla y la historia no hay borde: las dos son oscuras.
 
 ## Tabla de Galton
 
-Franja oscura antes de la historia. El dibujo queda fijo bajo la barra durante 80svh; la franja da el fondo y lo fijo no lleva ninguno. Las bolas empiezan a caer cuando la tabla ya ocupa casi toda la pantalla y la curva queda terminada al 85 % del tramo, para poder verla. El avance alcanza al desplazamiento con una constante de 120 ms. Con movimiento reducido o poca altura no hay tramo fijo y se ve terminada; sin JS no aparece.
+Franja oscura antes de la historia. El dibujo queda fijo bajo la barra durante 80svh en táctil y 160svh con ratón (`pointer: fine` y 861 px o más); la franja da el fondo y lo fijo no lleva ninguno. Las bolas empiezan a caer cuando la tabla ya ocupa casi toda la pantalla y la curva queda terminada al 85 % del tramo, para poder verla. El avance alcanza al desplazamiento con una constante de 120 ms en táctil y 220 ms con ratón. Con movimiento reducido o poca altura no hay tramo fijo y se ve terminada; sin JS no aparece.
 
 ## Portada e historia
 
 La portada es una página normal: cabecera, titular, «Unirme» y el relieve. En celular el relieve va debajo del texto.
 
-La historia («La encuesta») va después de los proyectos. La vista queda fija durante 200svh y el avance sale directamente del desplazamiento:
+La historia («La encuesta») va después de los proyectos. La vista queda fija durante 200svh en táctil y 320svh con ratón en pantallas de 861 px o más, y el avance sale directamente del desplazamiento:
 
 | Avance `s` | Qué ocurre |
 |---|---|
@@ -96,7 +98,7 @@ La historia («La encuesta») va después de los proyectos. La vista queda fija 
 - Las encuestas se simulan de verdad (sí o no con probabilidad 0,5). No presentarlas como datos del club.
 - WebGL: 2400 puntos en escritorio y 1100 en celular. Los puntos se suben una vez y la tarjeta gráfica los mueve; el eje y el margen son HTML. Se prepara con la página en reposo. Sin WebGL quedan las dos partes de texto.
 - Los datos pasan de la tinta a `#0A6C80` cuando se vuelven encuestas. No hay fondos de color fijos: se atribuye a ellos el color que Safari dejaba tras sus barras.
-- El avance alcanza al desplazamiento con una constante de 100 ms.
+- El avance alcanza al desplazamiento con una constante de 100 ms en táctil y 220 ms con ratón. El desplazamiento del navegador no se toca.
 - En celular los lienzos se limitan a 1,5 píxeles por punto. Lo que no se ve no se dibuja.
 - Los botones 100, 400 y 1600 llevan a cada paso.
 - Con movimiento reducido, o con poca altura, no hay tramo fijo.

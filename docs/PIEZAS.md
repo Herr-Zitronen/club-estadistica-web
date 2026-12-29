@@ -17,6 +17,7 @@ Quién hace qué en `src/`. Diseño: `../DESIGN.md`.
 |---|---|
 | `Flecha.astro` | `<Flecha />`: SVG dentro de `.boton` o `.enlace` |
 | `Relieve.astro` | `<Relieve variante="portada" \| "cierre" prioridad? />`: llena a su padre (posicionado y con alto); imágenes de `src/assets/relieve` |
+| `Divisor.astro` | `<Divisor abajo? dim? />`: borde de curva normal dentro de una sección oscura (con `position:relative` y sin recorte) |
 | `lib/luz.ts` | `luz(relieve: HTMLElement, zona?: HTMLElement): { pon(x: number): void }`; `x` de 0 a 1 mueve la luz de izquierda a derecha. Con ratón la sigue sola |
 | `lib/entradas.ts` | Se importa y actúa: `data-titular` (líneas que suben) y `data-entra` (sube 18 px), una sola vez y solo si aún no estaban en pantalla |
 | `Cabecera.astro` | `<Cabecera />`, la misma en la escena y en las páginas interiores |

@@ -2,6 +2,7 @@
 // Portada: una página normal. El relieve va debajo del texto en celular, para que nada se lea sobre sus laderas.
 import { sitio } from '../lib/datos';
 import Cabecera from './Cabecera.astro';
+import Divisor from './Divisor.astro';
 import Flecha from './Flecha.astro';
 import Relieve from './Relieve.astro';
 ---
@@ -15,6 +16,7 @@ import Relieve from './Relieve.astro';
     </div>
   </div>
   <div class="figura"><Relieve variante="portada" prioridad /><canvas aria-hidden="true"></canvas></div>
+  <Divisor abajo dim="dia" />
 </div>
 
 <style>

@@ -2,6 +2,7 @@
 // La historia: de la forma a los datos y de ahí a la encuesta. La vista queda fija un tramo corto y sigue al
 // desplazamiento, sin frenos ni saltos. Sin JS, o con movimiento reducido, son dos partes normales.
 import { GUION_ESCENA } from '../lib/escena-arranque.mjs';
+import Divisor from './Divisor.astro';
 ---
 <script is:inline set:html={GUION_ESCENA} />
 <section id="encuesta" class="es-pista" data-dim="noche" data-escena aria-labelledby="encuesta-titulo" tabindex="-1">
@@ -36,8 +37,11 @@ import { GUION_ESCENA } from '../lib/escena-arranque.mjs';
     </div>
   </div>
 </section>
+{/* Fuera de la historia: así el borde hacia «El club» no tapa su texto ni sus botones. */}
+<div class="es-cierre" data-dim="noche" aria-hidden="true"><Divisor abajo dim="dia" /></div>
 
 <style>
+  .es-cierre{position:relative;height:72px}
   /* Sin tramo fijo, el gráfico ocupa su sitio debajo del texto. */
   .es-marco{position:relative;overflow:clip;display:flex;flex-direction:column}
   .es-grafico{position:relative;order:1;height:420px}
@@ -60,8 +64,10 @@ import { GUION_ESCENA } from '../lib/escena-arranque.mjs';
   .es-dentro{font-size:1rem;line-height:1.5;min-height:3em;margin-top:12px;max-width:22em}
   .es-tamanos{display:none}
 
-  /* Alto de la pantalla menos la barra, y 200svh de recorrido: src/lib/escena/guion.mjs lo reparte. */
+  /* Alto de la pantalla menos la barra, y el recorrido: 200svh con el dedo y 320svh con rueda.
+     src/lib/escena/guion.mjs lo reparte. */
   :global(.escena-viva) .es-pista{--alto:calc(max(100svh,500px) - 3.5rem);height:calc(var(--alto) + 200svh)}
+  @media(pointer:fine) and (min-width:861px){:global(.escena-viva) .es-pista{height:calc(var(--alto) + 320svh)}}
   :global(.escena-viva) .es-marco{position:sticky;top:3.5rem;height:var(--alto)}
   :global(.escena-viva) .es-grafico{position:absolute;inset:0;height:100%}
   :global(.escena-viva) .es-n{position:absolute;inset:0;padding-block:0}

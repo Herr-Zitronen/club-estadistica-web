@@ -5,8 +5,9 @@ import { crearPersonas } from './personas';
 import { crearEje } from './eje';
 import { crearPintor } from './pintor';
 
-/** Constante de tiempo con la que la historia alcanza al dedo: disimula un cuadro perdido sin sentirse lenta. */
-const SUAVIZADO = 100;
+/** Constante de tiempo con la que la historia alcanza al desplazamiento. Con el dedo disimula un cuadro perdido
+ * sin sentirse lenta; con rueda, más larga, para que sus saltos se deslicen. */
+const SUAVIZADO = matchMedia('(pointer:fine)').matches ? 220 : 100;
 
 /** Deja respirar al navegador entre cálculos: en un celular modesto juntos serían una sola tarea larga. */
 const pausa = () => new Promise((listo) => setTimeout(listo));

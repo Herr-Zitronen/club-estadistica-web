@@ -1,10 +1,11 @@
 ---
 // Transición hacia la encuesta. Es un dibujo: lo que explica va en el texto de la sección siguiente.
 // El dibujo queda fijo mientras caen las bolas; la pista, que da el fondo oscuro, pone el recorrido.
+import Divisor from './Divisor.astro';
 ---
-<div class="galton" data-dim="noche" data-galton aria-hidden="true"><div><canvas></canvas></div></div>
+<div class="galton" data-dim="noche" data-galton aria-hidden="true"><Divisor /><div><canvas></canvas></div></div>
 <style>
-  .galton{margin-top:var(--entre)}
+  .galton{position:relative;margin-top:var(--entre)}
   canvas{display:block;width:100%;height:clamp(26rem,82svh,38rem)}
   /* «tabla-viva» la pone el guion en línea de la escena: ni movimiento reducido ni pantallas bajas. */
   @media(prefers-reduced-motion:no-preference){
@@ -13,5 +14,10 @@
     :global(.tabla-viva) .galton>div{position:sticky;top:3.5rem;display:flex;align-items:center;height:calc(100svh - 3.5rem)}
     :global(.tabla-viva) canvas{max-height:100%}
   }
-  @media(scripting:none){.galton{display:none}}
+  /* Con rueda, el doble de recorrido (160svh): cada muesca avanza la mitad. */
+  @media(prefers-reduced-motion:no-preference) and (pointer:fine) and (min-width:861px){
+    :global(.tabla-viva) .galton{height:calc(260svh - 3.5rem)}
+  }
+  /* Sin JS no hay dibujo, pero queda el borde hacia la encuesta. */
+  @media(scripting:none){.galton>div{display:none}}
 </style>

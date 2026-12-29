@@ -8,6 +8,8 @@ export function galton(caja: HTMLElement) {
   let semilla = 11;
   const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
   const total = innerWidth < 700 ? 240 : 420;
+  // Con rueda se alcanza más despacio, para que sus saltos se deslicen.
+  const suavizado = matchMedia('(pointer:fine)').matches ? 220 : 120;
   const cuenta = new Map<number, number>();
   const bolas = Array.from({ length: total }, (_, i) => {
     let k = 0;
@@ -72,8 +74,8 @@ export function galton(caja: HTMLElement) {
   function paso(t: number) {
     cuadro = 0;
     const r = caja.getBoundingClientRect(), m = meta(r);
-    // Fuera de la pantalla va directo; a la vista, alcanza al dedo en unas décimas.
-    S = p < 0 || r.bottom < 0 || r.top > innerHeight ? m : S + (m - S) * (1 - Math.exp(-(ultimo ? Math.min(64, t - ultimo) : 16) / 120));
+    // Fuera de la pantalla va directo; a la vista, alcanza al desplazamiento en unas décimas.
+    S = p < 0 || r.bottom < 0 || r.top > innerHeight ? m : S + (m - S) * (1 - Math.exp(-(ultimo ? Math.min(64, t - ultimo) : 16) / suavizado));
     if (Math.abs(m - S) < 0.002) S = m;
     ultimo = S === m ? 0 : t;
     if (S !== m) andar();

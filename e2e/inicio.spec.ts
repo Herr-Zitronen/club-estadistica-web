@@ -39,6 +39,12 @@ test('el índice lleva a una sección, y «atrás» devuelve al mismo punto', as
   await expect(page).toHaveURL(/#el-club$/);
   // Se admite el hueco que deja la barra.
   await expect.poll(() => page.locator('#el-club').evaluate((e) => Math.abs(e.getBoundingClientRect().top))).toBeLessThanOrEqual(120);
+  // «Atrás» en pleno desplazamiento suave no restaura la posición: se espera a que termine.
+  await expect.poll(async () => {
+    const y = await posicion(page);
+    await page.waitForTimeout(200);
+    return (await posicion(page)) - y;
+  }).toBe(0);
   await page.goBack();
   await expect.poll(lejosDe(page, antes)).toBeLessThanOrEqual(100);
 });
