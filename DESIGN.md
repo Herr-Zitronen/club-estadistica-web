@@ -7,8 +7,8 @@ Dirección elegida: **Superficie**. La web construida (`src/`) es la referencia 
 | Aspecto | Elección |
 |---|---|
 | Paleta | Petróleo |
-| Fuente | STIX Two con Geologica |
-| Escala de títulos | Hasta 76 px |
+| Fuente | STIX Two con Geologica; IBM Plex Mono en etiquetas |
+| Escala de títulos | Hasta 104 px |
 | Aparición de los titulares | Líneas que suben |
 | Datos destacados | El margen se cierra |
 | Color en los datos | Pasan de la tinta a petróleo claro al convertirse en encuestas |
@@ -60,19 +60,19 @@ Petróleo:
 
 | Token | Día | Noche |
 |---|---|---|
-| `--bg` | `#E4E9EA` | `#0D4653` |
-| `--hoja` | `#FAFCFC` | `#165463` |
+| `--bg` | `#F6F4EE` | `#0B2930` |
+| `--hoja` | `#FFFFFF` | `#12404A` |
 | `--ink` | `#122023` | `#F0F5F6` |
 | `--mut` | `#47575B` | `#B6CBD0` |
 | `--acc` | `#0D4653` | `#E4E9EA` |
 | `--acc2` | `#09343E` | `#FFFFFF` |
 | `--sobre-acc` | `#FFFFFF` | `#0D4653` |
-| `--osc` | `#0D4653` | `#165463` |
-| `--lin` | `#C0CBCE` | `#336875` |
+| `--osc` | `#0D4653` | `#12404A` |
+| `--lin` | `#DDD9CF` | `#2E545D` |
 | `--borde` | `#73848A` | `#84A3AB` |
 | `--error` | `#8A2525` | `#FFC2B8` |
 
-Contraste mínimo calculado, sobre fondo y sobre hoja: tinta 7,6:1; secundario 5,0:1; botón 8,4:1; borde de campo 3,1:1.
+Contraste mínimo calculado, sobre fondo y sobre hoja: tinta 10,3:1; secundario 6,7:1; botón 9,2:1; borde de campo 3,5:1.
 
 Fuera de la portada, el borde entre una sección clara y una oscura es una **curva normal**: recto al asomar, arqueado a mitad de camino y recto al llegar. Es una silueta fija que solo se estira con `transform`; sin soporte o con movimiento reducido, el borde es recto.
 
@@ -98,11 +98,11 @@ La historia («La encuesta») va después de los proyectos. La vista queda fija 
 
 ## Tipografía
 
-**Titulares y cifras grandes:** STIX Two Text (OFL) en 400, nunca en negrita. **Texto:** Geologica (OFL), 300 a 500. Respaldo de los titulares con serifa.
+**Titulares y cifras grandes:** STIX Two Text (OFL) en 400, nunca en negrita. **Texto:** Geologica (OFL), 300 a 500. Respaldo de los titulares con serifa. **Etiquetas y botones de barra:** IBM Plex Mono (OFL) en 400, 12 px, mayúsculas.
 
 | Estilo | Tamaño | Interlínea | Interletra |
 |---|---|---|---|
-| h1 | 40 a 76 px | 1,06 | −0,035 em |
+| h1 | 44 a 104 px | 1 | −0,04 em |
 | h2 | 30 a 46 px | 1,14 | −0,026 em |
 | h3 | 24 px | 1,22 | −0,016 em |
 | Entrada | 18 a 21 px | 1,5 | 0 |
