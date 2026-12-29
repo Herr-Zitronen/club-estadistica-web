@@ -17,11 +17,11 @@ export function crearPersonas(lienzo: HTMLCanvasElement) {
     c.fill();
   };
   for (let i = 0; i < LADO * LADO; i++) punto(t, (i / LADO) | 0, i % LADO, CELDA, 0, 0);
-  let x = 0, y = 0, lado = 0;
+  let x = 0, y = 0, lado = 0, limpio = false;
   return {
     /** `bajo` es dónde termina el texto en móvil: la cuadrícula va debajo. */
     medir(bajo: number) {
-      const w = lienzo.clientWidth, h = lienzo.clientHeight, d = Math.min(devicePixelRatio || 1, 2), movil = w < 861;
+      const w = lienzo.clientWidth, h = lienzo.clientHeight, d = Math.min(devicePixelRatio || 1, w < 700 ? 1.5 : 2), movil = w < 861;
       lienzo.width = w * d; lienzo.height = h * d;
       g.setTransform(d, 0, 0, d, 0, 0);
       const libre = movil ? h - bajo - 80 : h * 0.72;
@@ -32,7 +32,9 @@ export function crearPersonas(lienzo: HTMLCanvasElement) {
     /** Devuelve cuántas personas se ven. */
     pintar(avance: number, opacidad: number) {
       const cuantas = Math.pow(LADO * LADO, avance), porLado = Math.sqrt(cuantas), corte = porLado * CELDA;
-      g.clearRect(0, 0, lienzo.clientWidth, lienzo.clientHeight);
+      // Ya oculto y en blanco, no se vuelve a borrar: borrar el lienzo entero en cada cuadro cuesta.
+      if (opacidad > 0 || !limpio) g.clearRect(0, 0, lienzo.clientWidth, lienzo.clientHeight);
+      limpio = opacidad <= 0;
       if (opacidad > 0) {
         g.globalAlpha = opacidad;
         if (porLado > 16) g.drawImage(todas, 0, 0, corte, corte, x, y, lado, lado);

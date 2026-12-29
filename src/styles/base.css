@@ -32,6 +32,8 @@ button{font:inherit;color:inherit}
 main:focus,section:focus{outline:none}
 
 h1,h2,h3,.t1,.t2,.t3{font-family:var(--f-titulo);font-weight:400;text-wrap:balance}
+p,li,dd,figcaption{text-wrap:pretty}
+dt{text-wrap:balance}
 h1,.t1{font-size:clamp(2.75rem,1.45rem + 5.6vw,6.5rem);line-height:1;letter-spacing:-.04em}
 h2,.t2{font-size:clamp(1.875rem,1.4rem + 1.9vw,2.875rem);line-height:1.14;letter-spacing:-.026em}
 h3,.t3{font-size:1.5rem;line-height:1.22;letter-spacing:-.016em}
@@ -40,13 +42,17 @@ h3,.t3{font-size:1.5rem;line-height:1.22;letter-spacing:-.016em}
 .entrada{font-size:clamp(1.125rem,1.05rem + .35vw,1.3125rem);line-height:1.5;color:var(--mut);max-width:34em;text-wrap:pretty}
 .tenue{color:var(--mut)}
 .etiqueta{font:400 .75rem/1.4 var(--f-etiqueta);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+/* Rótulo de sección entre corchetes. Son adorno: los lectores de pantalla no los leen. */
+.corchete{margin-bottom:12px}
+.corchete::before{content:"[\00a0";content:"[\00a0" / "";color:var(--acc)}
+.corchete::after{content:"\00a0]";content:"\00a0]" / "";color:var(--acc)}
 .apoyo{font-size:1rem;line-height:1.5}
 .hoja{background:var(--hoja);box-shadow:var(--som);border-radius:3px}
 .solo-lector{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 .boton{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:0 26px;background:var(--acc);color:var(--sobre-acc);text-decoration:none;font:400 1.0625rem/1.2 var(--f-texto);border:0;border-radius:3px;cursor:pointer;transition:background .2s,transform .2s var(--sal)}
 /* Variante de barra: ocupa la fila y separa el texto de la flecha. */
-.boton-barra{display:flex;justify-content:space-between;font:400 .75rem/1.4 var(--f-etiqueta);letter-spacing:.08em;text-transform:uppercase}
+.boton-barra{display:flex;justify-content:space-between;max-width:26rem;font:400 .75rem/1.4 var(--f-etiqueta);letter-spacing:.08em;text-transform:uppercase}
 /* El botón se hunde mientras el dedo está encima. */
 .boton:active{transform:scale(.96)}
 .enlace{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:400;text-decoration:underline 1px;text-underline-offset:.35em}

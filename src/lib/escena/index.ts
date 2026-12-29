@@ -6,7 +6,7 @@ import { crearEje } from './eje';
 import { crearPintor } from './pintor';
 
 /** Constante de tiempo con la que la historia alcanza al dedo: disimula un cuadro perdido sin sentirse lenta. */
-const SUAVIZADO = 80;
+const SUAVIZADO = 100;
 
 /** Deja respirar al navegador entre cálculos: en un celular modesto juntos serían una sola tarea larga. */
 const pausa = () => new Promise((listo) => setTimeout(listo));
@@ -67,11 +67,12 @@ export async function iniciarEscena(pista: HTMLElement) {
       ver(uno, e.texto1, (e.texto1 - 1) * 24);
       ver(dos, e.texto2, (1 - e.texto2) * 24);
     }
-    if (!sinDibujo) { pintor!.pintar(e); eje.pintar(e); }
+    // Mientras los puntos no se ven no se dibujan; tras medir sí, para que la gráfica quede preparada.
+    const paso = viva ? tramo(s, 1.55, 1.9) : 1;
+    if (!sinDibujo) { if (paso || muestra < 0) pintor!.pintar(e); eje.pintar(e); }
     // Primer acto: de una persona a 1600. Después se funde con las encuestas.
     let n = 1600;
     if (viva) {
-      const paso = tramo(s, 1.55, 1.9);
       n = personas.pintar(tramo(s, 1, 1.55), 1 - paso);
       lienzo.style.opacity = paso.toFixed(3);
       const f = `scaleY(${(Math.min(tramo(s, 1, 1.1), 1 - paso)).toFixed(3)})`;

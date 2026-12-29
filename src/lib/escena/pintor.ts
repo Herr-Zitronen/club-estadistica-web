@@ -109,7 +109,8 @@ export function crearPintor(lienzo: HTMLCanvasElement, { M, P, R, curvas }: Dato
   /** `bajo` es dónde termina el texto en móvil: el histograma no lo pisa. */
   function medir(ancho: number, alto: number, bajo: number): Eje {
     g = geometria(ancho, alto);
-    D = Math.min(devicePixelRatio || 1, 2);
+    // En celular, 1,5 basta para puntos redondos y son casi la mitad de píxeles.
+    D = Math.min(devicePixelRatio || 1, g.m ? 1.5 : 2);
     lienzo.width = Math.round(g.W * D); lienzo.height = Math.round(g.H * D);
 
     // Histograma de puntos: un punto por encuesta, apilados según su resultado.

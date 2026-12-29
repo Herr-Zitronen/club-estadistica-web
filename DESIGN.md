@@ -28,7 +28,7 @@ Dirección elegida: **Superficie**. La web construida (`src/`) es la referencia 
 - **Celular primero:** se diseña para 320 a 430 px y se amplía.
 - **Objetivo de Inicio:** dar prestigio ante la universidad y docentes, con el trabajo del club al frente.
 - **Orden de Inicio:** portada, próxima reunión en una línea, proyectos, historia corta, el club y unirse.
-- **Desplazamiento normal.** Solo la historia fija la vista, un tramo corto que sigue al dedo, sin frenos ni paradas.
+- **Desplazamiento normal.** Solo la tabla de Galton y la historia fijan la vista, tramos cortos que siguen al dedo, sin frenos ni paradas.
 - **Proyectos:** con ejemplos rotulados hasta que el club entregue reales.
 
 ## Idea
@@ -76,6 +76,10 @@ Contraste mínimo calculado, sobre fondo y sobre hoja: tinta 10,3:1; secundario 
 
 Fuera de la portada, el borde entre una sección clara y una oscura es una **curva normal**: recto al asomar, arqueado a mitad de camino y recto al llegar. Es una silueta fija que solo se estira con `transform`; sin soporte o con movimiento reducido, el borde es recto.
 
+## Tabla de Galton
+
+Franja oscura antes de la historia. El dibujo queda fijo bajo la barra durante 80svh; la franja da el fondo y lo fijo no lleva ninguno. Las bolas empiezan a caer cuando la tabla ya ocupa casi toda la pantalla y la curva queda terminada al 85 % del tramo, para poder verla. El avance alcanza al desplazamiento con una constante de 120 ms. Con movimiento reducido o poca altura no hay tramo fijo y se ve terminada; sin JS no aparece.
+
 ## Portada e historia
 
 La portada es una página normal: cabecera, titular, «Unirme» y el relieve. En celular el relieve va debajo del texto.
@@ -92,13 +96,16 @@ La historia («La encuesta») va después de los proyectos. La vista queda fija 
 - Las encuestas se simulan de verdad (sí o no con probabilidad 0,5). No presentarlas como datos del club.
 - WebGL: 2400 puntos en escritorio y 1100 en celular. Los puntos se suben una vez y la tarjeta gráfica los mueve; el eje y el margen son HTML. Se prepara con la página en reposo. Sin WebGL quedan las dos partes de texto.
 - Los datos pasan de la tinta a `#0A6C80` cuando se vuelven encuestas. No hay fondos de color fijos: se atribuye a ellos el color que Safari dejaba tras sus barras.
-- El avance alcanza al desplazamiento con una constante de 80 ms.
+- El avance alcanza al desplazamiento con una constante de 100 ms.
+- En celular los lienzos se limitan a 1,5 píxeles por punto. Lo que no se ve no se dibuja.
 - Los botones 100, 400 y 1600 llevan a cada paso.
 - Con movimiento reducido, o con poca altura, no hay tramo fijo.
 
 ## Tipografía
 
-**Titulares y cifras grandes:** STIX Two Text (OFL) en 400, nunca en negrita. **Texto:** Geologica (OFL), 300 a 500. Respaldo de los titulares con serifa. **Etiquetas y botones de barra:** IBM Plex Mono (OFL) en 400, 12 px, mayúsculas.
+**Titulares y cifras grandes:** STIX Two Text (OFL) en 400, nunca en negrita. **Texto:** Geologica (OFL), 300 a 500. Respaldo de los titulares con serifa. **Etiquetas y botones de barra:** IBM Plex Mono (OFL) en 400, 12 px, mayúsculas, con 0,08 em de interletra.
+
+En Inicio, el rótulo de sección va entre corchetes en color de acento: «[ Proyectos ]», «[ La encuesta ]», «[ El club ]». En Proyectos y El club el rótulo es el propio h2. El enlace que sigue a una sección es un botón de barra, de 26 rem como máximo.
 
 | Estilo | Tamaño | Interlínea | Interletra |
 |---|---|---|---|
@@ -109,7 +116,7 @@ La historia («La encuesta») va después de los proyectos. La vista queda fija 
 | Cuerpo | 18 px | 1,6 | 0 |
 | Apoyo | 16 px, mínimo | 1,5 | 0 |
 
-Tamaños en `rem`, cifras tabulares, espacio duro entre número y unidad.
+Tamaños en `rem`, cifras tabulares, espacio duro entre número y unidad. Los titulares reparten sus líneas (`balance`) y el texto evita palabras sueltas al final (`pretty`).
 
 ## Espacio y profundidad
 
@@ -139,7 +146,7 @@ Curva única `cubic-bezier(.22,.8,.24,1)`.
 | Entre páginas | Fundido de 0,22 s; nunca en táctil |
 | Portada | Aparecen las líneas y luego la luz; la luz sigue al cursor o, en táctil, al desplazamiento |
 | Ficha | La imagen entra como cortina, 0,52 s, en el sentido de la lista |
-| Secciones | Una curva normal se dibuja (0,7 s) y después sube el contenido 16 px, una vez |
+| Secciones | Una curva normal se dibuja (0,7 s) y después sube el contenido 16 px en 0,6 s, una vez |
 | Botones | Se hunden al 96 % mientras se pulsan |
 
 Límites: solo se mueven `transform`, `opacity` y, en transiciones breves, `clip-path`. Nada en bucle; nada dibuja en reposo. La luz son capas superpuestas que solo cambian de opacidad. Con movimiento reducido todo aparece en su estado final. La historia es la excepción: dibuja con WebGL mientras se desplaza. Sin librerías, `backdrop-filter` ni capas fijas a pantalla completa.

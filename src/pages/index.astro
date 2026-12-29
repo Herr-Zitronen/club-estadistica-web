@@ -41,9 +41,9 @@ const secciones = [
   {proyectos.length > 0 && (
     <section id="proyectos" class="ancho proyectos" aria-labelledby="proyectos-titulo" tabindex="-1">
       <Curva />
-      <h2 id="proyectos-titulo" data-titular>Proyectos</h2>
+      <h2 id="proyectos-titulo" class="etiqueta corchete" data-titular>Proyectos</h2>
       <Proyectos proyectos={proyectos.slice(0, 3)} nivel={3} />
-      <p class="mas"><a class="enlace" href="/proyectos/">Ver todos los proyectos<Flecha /></a></p>
+      <p class="mas"><a class="boton boton-barra" href="/proyectos/">Ver todos los proyectos<Flecha /></a></p>
     </section>
   )}
   <Galton />
@@ -51,9 +51,9 @@ const secciones = [
 
   <section id="el-club" class="ancho club" aria-labelledby="el-club-titulo" tabindex="-1">
     <Curva />
-    <h2 id="el-club-titulo" data-titular>El club</h2>
-    <p class="entrada" data-entra>Qué hacemos y quiénes lo organizan.</p>
-    <p class="mas" data-entra><a class="enlace" href="/el-club/">Conocer el club<Flecha /></a></p>
+    <h2 id="el-club-titulo" class="etiqueta corchete" data-titular>El club</h2>
+    <p class="t2" data-entra>Qué hacemos y quiénes lo organizan.</p>
+    <p class="mas" data-entra><a class="boton boton-barra" href="/el-club/">Conocer el club<Flecha /></a></p>
     <Franjas />
   </section>
 
@@ -111,7 +111,8 @@ const secciones = [
   .proyectos{padding-block:clamp(32px,6vw,80px) 0}
   .club{padding-block:clamp(56px,9vw,128px)}
   .entrada{margin-top:18px}
-  .mas{margin-top:20px}
+  .mas{margin-top:28px}
+  .club .t2{max-width:14em}
   .unirse{position:relative;isolation:isolate;padding-block:var(--entre) 300px}
   .fondo{position:absolute;inset:0;z-index:-1}
   .columnas{display:grid;grid-template-columns:minmax(0,1fr);gap:40px}

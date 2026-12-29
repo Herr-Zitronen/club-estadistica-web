@@ -1,9 +1,17 @@
 ---
 // Transición hacia la encuesta. Es un dibujo: lo que explica va en el texto de la sección siguiente.
+// El dibujo queda fijo mientras caen las bolas; la pista, que da el fondo oscuro, pone el recorrido.
 ---
-<div class="galton" data-dim="noche" data-galton aria-hidden="true"><canvas></canvas></div>
+<div class="galton" data-dim="noche" data-galton aria-hidden="true"><div><canvas></canvas></div></div>
 <style>
-  .galton{height:clamp(26rem,82svh,38rem);margin-top:var(--entre)}
-  canvas{display:block;width:100%;height:100%}
-  @media(scripting:none){.galton{height:0}}
+  .galton{margin-top:var(--entre)}
+  canvas{display:block;width:100%;height:clamp(26rem,82svh,38rem)}
+  /* «tabla-viva» la pone el guion en línea de la escena: ni movimiento reducido ni pantallas bajas. */
+  @media(prefers-reduced-motion:no-preference){
+    :global(.tabla-viva) .galton{height:calc(180svh - 3.5rem)}
+    /* Sin fondo propio: lo fijo y oscuro teñiría las barras de Safari. */
+    :global(.tabla-viva) .galton>div{position:sticky;top:3.5rem;display:flex;align-items:center;height:calc(100svh - 3.5rem)}
+    :global(.tabla-viva) canvas{max-height:100%}
+  }
+  @media(scripting:none){.galton{display:none}}
 </style>

@@ -16,7 +16,7 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
       if (!pasado) curva.animate({ strokeDasharray: ['1', '1'], strokeDashoffset: ['1', '0'] }, { duration: 700, easing: SALIDA });
     }
     if (pasado) return;
-    el.animate({ opacity: [0, 1], transform: ['translateY(16px)', 'none'] }, { duration: 500, delay: curva ? 250 : 0, easing: SALIDA, fill: 'backwards' });
+    el.animate({ opacity: [0, 1], transform: ['translateY(16px)', 'none'] }, { duration: 600, delay: curva ? 250 : 0, easing: SALIDA, fill: 'backwards' });
   }), { rootMargin: '999999px 0px -20px' });
 
   [...document.querySelectorAll<HTMLElement>('[data-titular],[data-entra]')]
